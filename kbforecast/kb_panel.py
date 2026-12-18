@@ -53,6 +53,9 @@ class KBPanel:
     warnings: tuple[str, ...]
     # True where a sale / jeonse value is an actual observation (False = filled by `_fill_short_gaps`); None if unknown
     observed: dict[str, pd.DataFrame] | None = None
+    # where the data came from: workbook hash / last date, and (if applied) the hub weeks, the hub's own update date, a content hash of the
+    # appended values and the sentiment scopes that were estimated rather than observed. None for a panel parsed from a workbook alone.
+    provenance: dict | None = None
 
     @property
     def last_date(self) -> pd.Timestamp:
@@ -61,7 +64,7 @@ class KBPanel:
     def swap_target(self) -> "KBPanel":
         """View of the panel with sale and jeonse swapped, so the same engine can forecast the jeonse index."""
         swapped = None if self.observed is None else {"sale": self.observed["jeonse"], "jeonse": self.observed["sale"]}
-        return KBPanel(self.jeonse, self.sale, self.sentiment, self.hierarchy, self.fingerprint, self.warnings, swapped)
+        return KBPanel(self.jeonse, self.sale, self.sentiment, self.hierarchy, self.fingerprint, self.warnings, swapped, self.provenance)
 
 
 def seoul_region_keys(hierarchy: pd.DataFrame) -> set[str]:
@@ -260,4 +263,5 @@ def parse_kb_panel(file_bytes: bytes) -> KBPanel:
     scopes = set().union(*[set(f.columns) for f in sentiment.values()]) if sentiment else set()
     hierarchy = hierarchy.copy()
     hierarchy["sentiment_scope"] = hierarchy.apply(lambda r: _sentiment_scope_chain(r, scopes), axis=1)
-    return KBPanel(sale, jeonse, sentiment, hierarchy.set_index("key", drop=False), fingerprint, tuple(warnings), observed)
+    provenance = {"workbook_sha256": fingerprint, "workbook_last_date": str(sale.index.max().date()), "hub_applied": False}
+    return KBPanel(sale, jeonse, sentiment, hierarchy.set_index("key", drop=False), fingerprint, tuple(warnings), observed, provenance)

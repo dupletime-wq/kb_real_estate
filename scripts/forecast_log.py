@@ -28,16 +28,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from kbforecast.engine import ENGINE_VERSION, fit_engine  # noqa: E402
 from kbforecast.forecastlog import TARGETS, compare_variants, load_log, score_log, summarize, write_log  # noqa: E402
+from kbforecast.forward_candidates import CANDIDATES  # noqa: E402
 from kbforecast.hub import extend_kb_panel, fetch_hub  # noqa: E402
 from kbforecast.kb_panel import parse_kb_panel, seoul_region_keys  # noqa: E402
 from kbforecast.overlay import load_base_rate, load_cd91  # noqa: E402
 
-# name -> (variant label in the log, fit_engine overrides, targets it applies to)
-VARIANTS = {
-    "current": (ENGINE_VERSION, {}, TARGETS),
-    "off": (f"{ENGINE_VERSION}-off", {"drift_shrink": 0.0, "robust_intervals": False}, TARGETS),
-    "jeonse-centered": (f"{ENGINE_VERSION}-jeonse-centered", {"interval_floor_centered": True}, ("jeonse",)),
-}
+VARIANTS = {name: (label, overrides, applies) for name, (label, overrides, applies, _doc) in CANDIDATES.items()}  # name -> (log label, fit_engine overrides, targets)
 
 
 def load_panel(path: Path, use_hub: bool):

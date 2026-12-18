@@ -22,6 +22,7 @@ from urllib.parse import quote
 import numpy as np
 import pandas as pd
 
+from .hashing import canonical_hash, frame_content_hash
 from .kb_panel import KBPanel
 
 BASE = "https://data-api.kbland.kr/bfmstat/"
@@ -91,6 +92,10 @@ class HubReport:
     matched_regions: int = 0
     total_regions: int = 0
     ended_regions: tuple[str, ...] = field(default_factory=tuple)  # active in the workbook, but their hub series ended
+    proxied_scopes: tuple[str, ...] = field(default_factory=tuple)  # sentiment scopes the hub lacks: new weeks estimated from Seoul / national changes
+    hub_updated: str = ""  # the hub's own 업데이트일자 (YYYYMMDD)
+    content_hash: str = ""  # hash of the appended values (prices, sentiment, masks), so a changed value on the same date is recognisable
+    code: str = "applied"  # applied / no_new_weeks (normal: nothing newer is published) / match_failure / sentiment_scope_missing (data problems)
 
 
 # ----------------------------------------------------------------------------- fetching
@@ -194,8 +199,8 @@ def _match_by_values(target: pd.DataFrame, nodes: dict[str, pd.Series], tol: flo
     return matched
 
 
-def _unchanged(kb: KBPanel, why: str) -> tuple[KBPanel, HubReport]:
-    return kb, HubReport(False, why)
+def _unchanged(kb: KBPanel, why: str, code: str = "match_failure") -> tuple[KBPanel, HubReport]:
+    return kb, HubReport(False, why, code=code)
 
 
 def extend_kb_panel(kb: KBPanel, hub: HubData) -> tuple[KBPanel, HubReport]:
@@ -218,7 +223,7 @@ def extend_kb_panel(kb: KBPanel, hub: HubData) -> tuple[KBPanel, HubReport]:
                 continue
             base = PROXY_BASE.get(column, "전국")
             if base not in sent_matches[key] and base not in frame.columns:
-                return _unchanged(kb, f"심리지표 {key}의 '{column}' 범위를 추정할 기준이 없습니다")
+                return _unchanged(kb, f"심리지표 {key}의 '{column}' 범위를 추정할 기준이 없습니다", "sentiment_scope_missing")
             proxied[column] = base  # estimated below from the base scope's change since the workbook ended
 
     # candidate new weeks: after the workbook, present for every sentiment scope and (almost) every active region
@@ -247,7 +252,7 @@ def extend_kb_panel(kb: KBPanel, hub: HubData) -> tuple[KBPanel, HubReport]:
         elif d > expected:
             break
     if not new_dates:
-        return _unchanged(kb, "워크북 이후에 허브에 새로 공개된 주간 자료가 없습니다")
+        return _unchanged(kb, "워크북 이후에 허브에 새로 공개된 주간 자료가 없습니다", "no_new_weeks")
 
     def extend(frame: pd.DataFrame, nodes: dict[str, pd.Series], mapping: dict[str, str]) -> pd.DataFrame:
         add = pd.DataFrame(index=pd.DatetimeIndex(new_dates), columns=frame.columns, dtype=float)
@@ -272,8 +277,20 @@ def extend_kb_panel(kb: KBPanel, hub: HubData) -> tuple[KBPanel, HubReport]:
         observed = {
             name: pd.concat([kb.observed[name], frame.iloc[-len(new_dates):].notna()]) for name, frame in (("sale", sale), ("jeonse", jeonse))
         }
+    appended = pd.DatetimeIndex(new_dates)
+    content = canonical_hash({
+        "sale": frame_content_hash(sale.loc[appended]), "jeonse": frame_content_hash(jeonse.loc[appended]),
+        "sentiment": {k: frame_content_hash(f.loc[appended]) for k, f in sorted(sentiment.items())},
+        "observed": None if observed is None else {k: frame_content_hash(v.loc[appended]) for k, v in sorted(observed.items())},
+        "proxied": sorted(proxied),
+    })
+    provenance = dict(kb.provenance or {})
+    provenance.update({
+        "hub_applied": True, "hub_new_dates": [str(d.date()) for d in new_dates], "hub_updated": hub.updated, "hub_content_hash": content,
+        "proxied_scopes": sorted(proxied), "hub_matched_regions": len(covered), "hub_total_regions": len(active),
+    })
     extended = replace(
         kb, sale=sale, jeonse=jeonse, sentiment=sentiment, observed=observed,
-        fingerprint=f"{kb.fingerprint}+hub{new_dates[-1]:%Y%m%d}",
+        fingerprint=f"{kb.fingerprint}+hub{new_dates[-1]:%Y%m%d}+{content[:10]}", provenance=provenance,
     )
-    return extended, HubReport(True, text, tuple(new_dates), len(covered), len(active), ended)
+    return extended, HubReport(True, text, tuple(new_dates), len(covered), len(active), ended, tuple(sorted(proxied)), hub.updated, content)

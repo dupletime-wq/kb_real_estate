@@ -1,6 +1,10 @@
 """Backtest of the forecast corrections added in engine v8: jeonse drift correction and long-horizon prediction intervals.
 
-    python scripts/validate_calibration.py path/to/KB_주간시계열.xlsx [--out-dir validation_runs]
+    python scripts/validate_calibration.py path/to/KB_주간시계열.xlsx [--output-dir validation_runs/my_run] [--allow-existing]
+
+Results go to `--output-dir` (default `validation_runs/calibration_<last date>`). A directory that already holds results is never reused
+unless `--allow-existing` is given, so an earlier run is not overwritten. Every run writes `run_metadata.json` (git state, package versions,
+workbook and rate-data hashes, model settings, walk-forward schedule, sample counts, run time, seeds).
 
 For sale and jeonse the engine is fitted twice on the same workbook, exactly as the app does (Seoul rate overlay for sale only, refit every 39
 weeks, observed-only labels): once with the corrections switched off (`drift_shrink=0`, `robust_intervals=False`) and once with the defaults.
@@ -29,7 +33,8 @@ from kbforecast import engine as E  # noqa: E402
 from kbforecast.forecastlog import git_commit  # noqa: E402
 from kbforecast.intervals import interval_score  # noqa: E402
 from kbforecast.kb_panel import parse_kb_panel, seoul_region_keys  # noqa: E402
-from kbforecast.overlay import load_base_rate, load_cd91  # noqa: E402
+from kbforecast.overlay import BASE_RATE_FILE, CD_FILE, load_base_rate, load_cd91  # noqa: E402
+from kbforecast.runmeta import RunTimer, collect_metadata, describe_file, prepare_output_dir, write_metadata  # noqa: E402
 
 HORIZONS = (13, 26, 39, 52, 78, 104)
 PERIODS = {
@@ -90,12 +95,16 @@ def compare(target: str, old: E.EngineFit, new: E.EngineFit) -> tuple[pd.DataFra
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("workbook", type=Path)
-    parser.add_argument("--out-dir", type=Path, default=Path("validation_runs"))
+    parser.add_argument("--out-dir", type=Path, default=Path("validation_runs"), help="parent of the default output directory")
+    parser.add_argument("--output-dir", type=Path, default=None, help="exact output directory (must be new or empty)")
+    parser.add_argument("--allow-existing", action="store_true", help="reuse a non-empty output directory (same-named files are overwritten)")
     args = parser.parse_args()
 
+    timer = RunTimer()
+    timer.__enter__()
     kb = parse_kb_panel(args.workbook.read_bytes())
-    run_dir = args.out_dir / f"calibration_{kb.last_date:%Y%m%d}"
-    run_dir.mkdir(parents=True, exist_ok=True)
+    timer.lap("parse_workbook")
+    run_dir = prepare_output_dir(args.output_dir or args.out_dir / f"calibration_{kb.last_date:%Y%m%d}", args.allow_existing)
     config = {
         "script": "scripts/validate_calibration.py", "git_commit": git_commit(Path(__file__).resolve().parents[1]), "data_fingerprint": kb.fingerprint,
         "last_date": str(kb.last_date.date()), "engine_version": E.ENGINE_VERSION, "drift_shrink": E.DRIFT_SHRINK, "drift_from_horizon": E.DRIFT_FROM_HORIZON,
@@ -109,14 +118,27 @@ def main() -> None:
         rate, cd = (load_base_rate(None), load_cd91(None)) if target == "sale" else (None, None)  # the app's overlay is sale-only
         print(f"[{target}] fitting without the corrections ...", flush=True)
         old = E.fit_engine(model_kb, rate=rate, cd=cd, target=target, drift_shrink=0.0, robust_intervals=False)
+        timer.lap(f"fit_{target}_off")
         print(f"[{target}] fitting with the corrections ...", flush=True)
         new = E.fit_engine(model_kb, rate=rate, cd=cd, target=target)
+        timer.lap(f"fit_{target}_current")
+        feature_columns = list(new.columns)
         p, i = compare(target, old, new)
         points.append(p)
         intervals.append(i)
     point, interval = pd.concat(points), pd.concat(intervals)
     point.to_csv(run_dir / "summary_point.csv", index=False, float_format="%.4f")
     interval.to_csv(run_dir / "summary_interval.csv", index=False, float_format="%.4f")
+    timer.__exit__()
+    counts = {f"{t}_h{h}_rows": int(n) for (t, h), n in point[(point["period"] == "all") & (point["regions"] == "all")].set_index(["target", "horizon"])["n"].items()}
+    meta = collect_metadata(
+        script="scripts/validate_calibration.py", workbook_sha256=kb.fingerprint,
+        external_files={"base_rate.csv": describe_file(BASE_RATE_FILE, note=f"known through {load_base_rate(None).known_through.date()}"),
+                        "cd91.csv": describe_file(CD_FILE, note=f"known through {load_cd91(None).known_through.date()}")},
+        model_settings=config, feature_columns=feature_columns, first_origin="2014-01-06", refit_every=39, eval_step=2,
+        sample_counts={"evaluation_rows_all_regions": counts}, timer=timer,
+    )
+    write_metadata(run_dir, meta)
     for target in ("sale", "jeonse"):
         for regions in ("all", "Seoul 28"):
             sub = point[(point["target"] == target) & (point["regions"] == regions) & (point["period"] == "all")]

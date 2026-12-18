@@ -22,6 +22,7 @@ from . import models as M
 from .drift import apply_drift_correction
 from .evaluation import WFConfig, baseline_predictions, pooled_mean_baseline, walk_forward
 from .features import FeatureSet, build_features, make_targets
+from .hashing import DATA_POLICY_VERSION, panel_content_hash
 from .intervals import closed_abs_quantile, conformal_quantiles, interval_score, scale_from_vol
 from .kb_panel import KBPanel, seoul_region_keys
 from .overlay import RateSeries, apply_seoul_rate_overlay, rate_change_weekly, rate_signal_weekly
@@ -124,6 +125,7 @@ def fit_engine(
     robust_intervals: bool = True,
     interval_floor: float | None = None,
     interval_floor_centered: bool | None = None,
+    base_cache: dict | None = None,
 ) -> EngineFit:
     """Walk-forward fit at every anchor horizon (also yields the live-origin forecasts and calibrated intervals).
 
@@ -136,8 +138,22 @@ def fit_engine(
     (`drift_shrink`, default DRIFT_SHRINK) is applied from DRIFT_FROM_HORIZON weeks on. `robust_intervals=False` restores the plain
     volatility-scaled conformal intervals at every horizon; `interval_floor` / `interval_floor_centered` override the per-target defaults of the
     52+ week intervals.
+
+    `base_cache` (a dict the caller keeps between calls) lets variants of the same data share the expensive part: the feature set and each
+    anchor's walk-forward model predictions are stored under a key made of the panel's content hash and every setting that affects them, and
+    reused by the next call. Drift correction, the rate overlay and the intervals are applied after that point, so variants that differ only
+    there (current / corrections off / centred floor) give the same numbers as independent runs (tests/test_calibration.py checks this).
     """
-    fs = build_features(kb, macro_weekly if use_macro else None)
+    cache_prefix = None
+    if base_cache is not None:
+        cache_prefix = (panel_content_hash(kb), bool(use_macro), observed_only, first_origin, refit_every, eval_step)
+    fs_key = None if cache_prefix is None else ("fs", cache_prefix[0], cache_prefix[1])
+    if fs_key is not None and fs_key in base_cache:
+        fs = base_cache[fs_key]
+    else:
+        fs = build_features(kb, macro_weekly if use_macro else None)
+        if fs_key is not None:
+            base_cache[fs_key] = fs
     cols = model_columns(fs, use_macro)
     dates = fs.log_price.index
     if first_origin is None:
@@ -160,8 +176,14 @@ def fit_engine(
             progress(i, len(anchors), f"{h}주 예측 모델 학습·검증 중")
         cfg = WFConfig(horizon=h, first_origin=first_origin, eval_step=eval_step, refit_every=refit_every)
         y = make_targets(fs.log_price, h, observed)
-        pred = walk_forward(fs, cols, blend_model(h), cfg, y=y)
-        pred = _append_live_origin(fs, cols, blend_model(h), h, pred, cfg, y)
+        pred_key = None if cache_prefix is None else ("pred", h, tuple(cols), cache_prefix)
+        if pred_key is not None and pred_key in base_cache:
+            pred = base_cache[pred_key].copy()
+        else:
+            pred = walk_forward(fs, cols, blend_model(h), cfg, y=y)
+            pred = _append_live_origin(fs, cols, blend_model(h), h, pred, cfg, y)
+            if pred_key is not None:
+                base_cache[pred_key] = pred.copy()
         hist_mean = pooled_mean_baseline(fs, h, y)
         if shrink > 0 and h >= DRIFT_FROM_HORIZON:
             pred = apply_drift_correction(pred, hist_mean, shrink, exempt=seoul)
@@ -207,6 +229,47 @@ def fit_engine(
         if robust_intervals else {}
     )
     return EngineFit(fs.log_price, tuple(anchors), cols, preds, bases, contrib, kb.hierarchy, kb.fingerprint, dates[-1], use_macro, settings, overlay_info)
+
+
+def model_spec(fit: EngineFit) -> dict:
+    """Everything that defines the model apart from the data and the origin: the identity behind `model_spec_hash`.
+
+    Per-origin quantities (the overlay slope, rate values, the last date, estimated coefficients) are deliberately absent, so the same
+    model keeps the same specification as new weeks arrive.
+    """
+    import inspect
+
+    from . import overlay as O
+
+    s = fit.settings
+    hgb_defaults = {k: v.default for k, v in inspect.signature(M.hgb_model).parameters.items() if v.default is not inspect.Parameter.empty}
+    return {
+        "engine_version": ENGINE_VERSION,
+        "target": s.get("target", "sale"),
+        "anchors": list(fit.anchors),
+        "feature_columns": list(fit.columns),
+        "pruned_features": sorted(PRUNED_FEATURES),
+        "external_features": list(s.get("external_features", [])),
+        "external_transform": s.get("external_transform", {}),
+        "ridge": {"alpha_by_horizon": {str(k): v for k, v in RIDGE_ALPHA.items()}, "preprocess": "train-median impute, train mean/std (ddof=1), clip +/-5 sigma"},
+        "hgb": {"defaults": hgb_defaults, "per_horizon_overrides": {str(k): v for k, v in HGB_KW.items()}},
+        "blend": {"weights": "equal", "ridge_only_from_horizon": LONG_HORIZON},
+        "seoul_rate_overlay": {
+            "enabled": bool(s.get("seoul_rate_overlay")), "max_horizon": s.get("overlay_max_horizon"), "sigma_base": O.SIGMA_BASE, "sigma_cd": O.SIGMA_CD,
+            "change_weeks": O.CHANGE_WEEKS, "rate_lag_days": O.RATE_LAG_DAYS, "min_train_rows": O.MIN_TRAIN_ROWS, "slope_sign_constraint": "<=0",
+        },
+        "drift": s.get("drift", {}),
+        "intervals": {
+            "target": s.get("interval_target", INTERVAL_TARGET), "conformal_levels": {str(k): list(v) for k, v in CONFORMAL_LEVELS.items()},
+            "robust": s.get("robust_intervals", {}), "standard_window_weeks": 260, "min_calibration_rows": 400,
+        },
+        "training": {
+            "first_origin": s.get("first_origin"), "refit_every_weeks": s.get("refit_every"), "eval_step_weeks": s.get("eval_step"),
+            "min_train_rows": WFConfig.min_train_rows, "window": "expanding", "sample_weights": None, "observed_only_labels": bool(s.get("observed_only_labels")),
+        },
+        "random_seeds": {"hgb": hgb_defaults.get("seed", 0)},
+        "data_policy": DATA_POLICY_VERSION,
+    }
 
 
 def _feature_group_map(fs: FeatureSet, cols: list[str]) -> dict[str, str]:

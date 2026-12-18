@@ -191,3 +191,43 @@ def test_engine_jeonse_drift_and_long_horizon_intervals():
     both = wide.predictions[52].dropna(subset=["lo", "hi"])
     assert (both["hi"] - both["lo"]).mean() > (d["hi"] - d["lo"]).mean()
     assert jeonse.settings["robust_intervals"]["floor_q90_multiple"] == 1.0 and jeonse.settings["target"] == "jeonse"
+
+
+# ----------------------------------------------------------------------------- regression against the v8 engine (PR #8, commit d511d4d)
+def _golden(name: str) -> dict:
+    import json
+    from pathlib import Path
+
+    return json.loads((Path(__file__).parent / "golden" / name).read_text(encoding="utf-8"))
+
+
+def _check_against_golden(fit, golden: dict) -> None:
+    for h, g in golden.items():
+        df = fit.predictions[int(h)]
+        live = df.xs(fit.last_date, level="date")
+        assert len(df) == g["rows"] and int(df["y"].notna().sum()) == g["realised"] and int(df["lo"].notna().sum()) == g["interval_rows"]
+        np.testing.assert_allclose([df["pred"].sum(), df["lo"].dropna().sum(), df["hi"].dropna().sum()], [g["pred_sum"], g["lo_sum"], g["hi_sum"]], rtol=1e-6, atol=1e-9)
+        for column, key in (("pred", "live_pred"), ("lo", "live_lo"), ("hi", "live_hi")):
+            for region, value in g[key].items():
+                assert np.isclose(live.loc[region, column], value, rtol=1e-6, atol=1e-9), (h, column, region)
+
+
+def test_target_sale_is_unchanged_from_the_v8_engine():
+    """Golden values were produced by the unmodified v8 code (commit d511d4d) on this synthetic panel: the default call must not move."""
+    from kbforecast.engine import fit_engine
+
+    kb = make_panel(extra_cities=60)
+    kw = dict(anchors=(13, 52, 104), first_origin="2013-01-07", refit_every=52, eval_step=4)
+    golden = _golden("v8_synthetic_golden.json")
+    _check_against_golden(fit_engine(kb, **kw), golden["sale"])
+    _check_against_golden(fit_engine(kb.swap_target(), **kw), golden["jeonse"])  # a swapped panel through the default (sale) path
+
+
+def test_target_jeonse_is_unchanged_from_the_v8_engine():
+    from kbforecast.engine import fit_engine
+
+    kb = make_panel(extra_cities=60)
+    kw = dict(anchors=(13, 52, 104), first_origin="2013-01-07", refit_every=52, eval_step=4)
+    golden = _golden("v8_synthetic_golden_target.json")
+    _check_against_golden(fit_engine(kb, target="sale", **kw), golden["sale"])
+    _check_against_golden(fit_engine(kb.swap_target(), target="jeonse", **kw), golden["jeonse"])  # drift correction and interval settings of v8

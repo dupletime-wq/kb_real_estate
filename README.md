@@ -10,6 +10,8 @@ python scripts/validate.py 20260824_주간시계열.xlsx   # walk-forward 검증
 python scripts/validate_calibration.py 20261214_주간시계열.xlsx    # v8 보정(전세 편향·장기 예측구간) 전/후 백테스트 → validation_runs/calibration_<기준일>/
 python scripts/forecast_log.py log 20260824_주간시계열.xlsx --hub   # 전향(사전 등록) 예측 기록: 매매·전세 × (v8, 보정 끈 v8) → forecast_log/
 python scripts/forecast_log.py score 20260824_주간시계열.xlsx --hub # 만기된 기록을 실제 관측값으로 채점
+python scripts/run_weekly.py --workbook 20261214_주간시계열.xlsx --dry-run      # 주간 자동화 1회분 예행(아무것도 쓰지 않음), docs/weekly_automation.md
+python scripts/score_forward.py 20261214_주간시계열.xlsx                        # 전향 성적표 8개 파일 생성 → forward_reports/latest
 ```
 
 ## 어떻게 예측하나
@@ -199,6 +201,10 @@ kbforecast/indicators.py 기술지표 신호
 - 위 보정들은 같은 과거 자료(2014~2026)를 보고 후보를 비교해 채택했으므로 선택 편향이 있습니다. 특히 104주는 독립된 2년 구간이 5개 안팎이고, 보정 방식과 파라미터를 고를 때 2020~21년 급등기를 이미 본 상태였습니다. 실제 성능은 이보다 낮을 수 있습니다.
 - 이 보정은 모형의 *예측력*을 높인 것이 아니라 **편향과 불확실성 표시를 바로잡은 것**입니다. 매매 점 예측은 전혀 바뀌지 않았고(MAE 동일), 전세 점 예측은 평균 수준을 낮춘 것뿐이라 2020~21년 같은 급등기에는 오히려 더 틀립니다.
 - 진짜 검증은 전향 기록뿐입니다. 기록 도구가 이제 매매·전세를 모두 기록·채점하고, 같은 원점에서 v8(`current`)과 보정을 끈 같은 엔진(`off`)을 함께 기록해 짝지어 비교합니다(아래 '전향 검증과 한계'). 이전 엔진의 기록(`forecast_log/2026-09-21_*`, 설정 해시 a7124c6f59f37f45)은 매매 v7 기록으로 그대로 읽힙니다.
+
+## 전향 검증 자동화 (v9, 2026-12)
+
+전향 기록은 이제 **매매·전세 × 변형**(현재 엔진, 보정을 끈 같은 엔진, 전세 구간 후보)을 **전체 지역**으로 기록하고, 사양 해시와 입력 해시로 식별하며, 원자적으로 쓰고, 같은 입력은 다시 기록하지 않습니다. 개정된 자료는 별도 파일로 남고 모델 간 비교는 일대일 대응으로만 합니다. 설계와 규칙은 [`docs/forward_validation.md`](docs/forward_validation.md), GitHub Actions 주간 실행·필요한 설정은 [`docs/weekly_automation.md`](docs/weekly_automation.md)에 있습니다. 연구 후보(K-HAI, 전세 전용 모델 등)는 채택 기준을 통과해 전향 검증 대상으로 선정되기 전에는 매주 실행하지 않습니다(`forward_candidates.json`).
 
 ## 전향 검증과 한계
 
