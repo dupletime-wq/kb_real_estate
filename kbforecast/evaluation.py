@@ -22,6 +22,8 @@ class WFConfig:
     train_regions: tuple[str, ...] | None = None  # None = all regions
     eval_regions: tuple[str, ...] | None = None
     min_train_rows: int = 5000
+    train_window_weeks: int | None = None  # train only on origins within this many weeks before the refit origin (None = every closed label)
+    half_life_weeks: float | None = None  # exponential recency weights with this half-life (None = equal weights)
 
 
 def _usable(X: pd.DataFrame) -> pd.Series:
@@ -55,12 +57,18 @@ def walk_forward(fs: FeatureSet, feature_cols: list[str], model_fn: ModelFn, cfg
         if tr.sum() < cfg.min_train_rows:
             origin = block_end
             continue
+        if cfg.train_window_weeks is not None:
+            tr = tr & (row_date_pos > origin - cfg.train_window_weeks)
+            if tr.sum() < cfg.min_train_rows:
+                origin = block_end
+                continue
         Xtr = X.loc[tr, feature_cols]
         ytr = y.to_numpy()[tr]
+        weights = None if cfg.half_life_weeks is None else np.power(0.5, (origin - row_date_pos[tr]) / float(cfg.half_life_weeks))
         ev = eval_ok & (row_date_pos >= origin) & (row_date_pos < block_end) & ((row_date_pos - origin) % cfg.eval_step == 0)
         if ev.any():
             Xev = X.loc[ev, feature_cols]
-            pred = model_fn(Xtr, ytr, Xev)
+            pred = model_fn(Xtr, ytr, Xev) if weights is None else model_fn(Xtr, ytr, Xev, sample_weight=weights)
             out.append(pd.DataFrame({"y": y.to_numpy()[ev], "pred": pred}, index=Xev.index))
         origin = block_end
     if not out:

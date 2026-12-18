@@ -1,0 +1,52 @@
+{
+  "purpose": "Pre-registration of the jeonse-specific study (point forecasts, drift correction and intervals). Committed BEFORE any candidate has been fitted or scored; the criteria are not changed after results are seen. Sale forecasts are not touched by any candidate.",
+  "baseline": {"name": "J0", "description": "the v8 jeonse engine: swap_target panel, target='jeonse' (50% pooled-mean drift correction from 26 weeks, Seoul 28 exempt; 52+ week interval floor of the sale recipe; no Seoul rate overlay)"},
+  "feature_families": {
+    "own": "unpruned own-momentum set added to the v8 columns: r13, r26, r52, acc8, vol13, vol52, trend_t13, dd26, dd52, up52, gap26, r4_over_vol + jx_run_len (signed run length of the 4-week change)",
+    "sentiment": "restored jeonse-survey features: jeonse_txn_lvl/d4/d8/d13/d26/ma4dev/dev156, jeonse_supply_z52, jeonse_txn_z52, jeonse_*_vs_prov_d13 + jx_supply_mom_gap (supply z-score minus 13-week trend t-stat) + jx_supply_x_txn13 (product of the 13-week changes of the supply and trading indices)",
+    "cross_index": "the engine's 'jeonse' group which, after swap_target, is built from the SALE index: jr4/13/26/52 (sale returns), rc26/rc52 (sale minus jeonse return), sj_dev156/sj_z156 (deviation of log jeonse - log sale; not a real jeonse ratio)",
+    "relative": "jx_rel4, jx_rel8 (return minus the reference aggregate's), jx_vs_seoul_r13, jx_vs_nat_r13"
+  },
+  "candidates": {
+    "J1": "ridge only (no trees) on the v8 columns + family 'own'",
+    "J2": "ridge + HGB blend (as v8) on the v8 columns + family 'own'",
+    "J2D": "blend on the v8 columns + family 'relative'",
+    "J3": "blend on the v8 columns + family 'sentiment'",
+    "J4": "blend on the v8 columns + family 'cross_index'",
+    "J5": "supply / financing external features: NOT RUN (no data could be obtained: see docs/external_data_sources.md)",
+    "J6": "second-stage correction of J0 for non-Seoul regions: residual ~ b1 * national jeonse-supply z-score(52w) + b2 * national 26-week jeonse return z (expanding past mean/std); ridge lambda 1.0, fitted on the national index residuals of closed, non-overlapping labels, minimum 8 observations",
+    "J7": "dynamic drift weight: at every origin pick w in {0, 0.25, 0.5, 0.75, 1.0} that minimises the MAE of (pred_model - w * pooled_mean) on non-Seoul rows whose labels closed within the last 208 weeks; at least 2000 such rows else w = 0.5; Seoul unchanged",
+    "J8a": "J0 with recency weights, half-life 156 weeks (3 years)",
+    "J8b": "J0 with recency weights, half-life 260 weeks (5 years)",
+    "J8c": "J0 trained only on the last 416 weeks (8 years)",
+    "ALPHA03": "J0 with the ridge penalty x 0.3", "ALPHA3": "J0 with the ridge penalty x 3.0",
+    "D0 / D25 / D75": "J0 with the drift share 0 / 25% / 75% instead of 50% (post-hoc on pred_model and the pooled mean; Seoul exempt)",
+    "J9": "50:50 average of J0 and the single candidate (J1-J4, J2D, J6, J7, J8a-c, ALPHA03, ALPHA3) with the lowest national MAE on origins up to 2017 at that horizon"
+  },
+  "interval_candidates": {
+    "I0": "the v8 jeonse interval (buffer 0.001, 260-week window, floor = 1.0 x 90th percentile of closed |return|)",
+    "I1": "the registered jeonse-centered floor (90th percentile of closed |return - mean|)",
+    "I2": "half-width floor = 0.5 x absolute floor + 0.5 x centered floor",
+    "I3": "I0 with adaptive widening from the realised miss rate of intervals whose label window already closed (target miss 0.10, window 52 weeks, gain 3.0, factor bounds 0.85-1.6, at least 300 rows)",
+    "I4": "region-specific floor: 0.5 x the region's own closed |return - mean| 90th percentile (at least 52 closed labels, else the pooled value) + 0.5 x the pooled one, with the I1 centering"
+  },
+  "horizons_weeks": [13, 26, 52, 78, 104],
+  "walk_forward": {"first_origin": "2014-01-06", "refit_every_weeks": 39, "eval_step_weeks": 2, "labels": "observed only", "sensitivity_refit_every_weeks": 26},
+  "selection_protocol": {"selection_origins_until": "2017-12-31", "frozen_from": "2020-01-06", "note": "The earlier jeonse backtests already used the full history: 2020+ is not an untouched test. Candidates are ranked on origins up to 2017; nested yearly selection is also reported."},
+  "adoption_criteria_point": {
+    "primary": "national (all regions) MAE improves by at least 5% over J0 at 26 or 52 weeks",
+    "non_seoul": "MAE over the individual non-Seoul regions improves at the same horizon",
+    "seoul": "Seoul-28 MAE worsens by no more than 2%",
+    "phases": "the 2020-2021 surge and the 2022-2023 decline are reported separately; a worsening of 5% or more in either blocks adoption until explained",
+    "104_weeks": "any 104-week candidate is compared with the no-change MAE and cannot be adopted on a horizon where it is worse than no change over the full sample",
+    "statistics": "origin-level Diebold-Mariano (Newey-West), block bootstrap, non-overlapping origins, Holm adjustment; reported, the point criteria decide"
+  },
+  "adoption_criteria_intervals": {
+    "coverage": "overall coverage within 87-93% at 52, 78 and 104 weeks",
+    "score": "90% interval score at least 5% better than I0",
+    "width": "mean width must not increase unnecessarily (not wider than I0 at the same horizon)",
+    "phases": "coverage below 80% in any of the four phases (2014-2019, 2020-2021, 2022-2023, 2024+) blocks adoption as a default; lower and upper exceedance are reported",
+    "known_issue": "the registered jeonse-centered floor fell to 76.6% coverage at 52 weeks in 2022-2023; a candidate that does not fix that does not become the default"
+  },
+  "decision_rule": "A candidate that meets every criterion is only registered as a forward-validation candidate (forward_candidates.json). The v8 defaults are unchanged. All results, adopted or not, are reported."
+}
