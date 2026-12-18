@@ -1,0 +1,41 @@
+{
+  "purpose": "Pre-registration of the K-HAI study for the Seoul sale forecasts. This file is committed BEFORE any K-HAI candidate has been fitted or scored; the adoption rules below are not changed after results are seen.",
+  "baseline": {"name": "K0", "description": "the v8 engine as it is (target=sale, Seoul rate overlay on, intervals as in v8)"},
+  "data": {
+    "khai": "data/external/khai_regional_qy.csv (HOUSTAT K-HAI, regional, quarterly, 2004Q1-2026Q2, latest vintage only)",
+    "availability_primary": "known press-reported release date where available (2024Q4: 2025-04-09, 2025Q4: 2026-04-06), otherwise observation date + 120 days",
+    "availability_sensitivity_days": [90, 150],
+    "availability_note": "Observed releases came 95-99 days after the quarter end, so the 90-day assumption is earlier than reality and is a leak-prone upper bound on what the data could support; 120 days is the primary assumption; 150 days is conservative. These are assumptions, not a reconstruction of what was public."
+  },
+  "candidates": {
+    "K1a": "pooled model + khai_level",
+    "K1b": "pooled model + khai_yoy",
+    "K2": "pooled model + khai_gap_national + khai_dev20q",
+    "K3": "Seoul-only second stage on the v8 forecast: residual ~ beta * khai_z20q(Seoul), unconstrained",
+    "K3s": "as K3 with beta constrained to be <= 0 (a heavier burden lowers later returns)",
+    "K4": "second stage: residual ~ b1 * z + b2 * z * rate_signal (the overlay's standardised 26-week policy-rate signal), unconstrained",
+    "K4s": "as K4 with b1 <= 0 and b2 <= 0",
+    "K5a": "second stage: residual ~ b1 * z + b2 * z * buyer13 (change of the Seoul KB buyer index over 13 weeks, standardised with past data)",
+    "K5b": "second stage: residual ~ b1 * z + b2 * z * jeonse_supply_dev (deviation of the Seoul jeonse supply index from its past mean, standardised with past data)",
+    "K6": "pooled model + khai_resid (K-HAI after removing, with coefficients estimated on earlier quarters only, the part explained by 4-quarter price change and the policy-rate level)"
+  },
+  "second_stage_rules": {
+    "estimation_rows": "Seoul city index (one series) residuals of the v8 forecast, only labels already closed at the origin (date + h <= origin), thinned to origins at least h weeks apart (non-overlapping labels), so the 28 Seoul series and the weekly repetition of a quarterly value are never counted as independent observations",
+    "estimator": "ridge towards zero, penalty fixed in advance (lambda = 1.0 on standardised signals), minimum 8 thinned observations else no correction",
+    "application": "the same correction is added to the Seoul city index and its 27 related series; other regions are unchanged"
+  },
+  "horizons_weeks": [13, 26, 52, 78, 104],
+  "walk_forward": {"first_origin": "2014-01-06", "refit_every_weeks": 39, "eval_step_weeks": 2, "labels": "observed only", "sensitivity_refit_every_weeks": 26},
+  "selection_protocol": {"selection_origins_until": "2017-12-31", "frozen_from": "2020-01-06", "note": "The earlier README research already looked at the full history, so 2020 onwards is NOT a fresh untouched test. Candidates are first ranked on origins up to 2017 and then evaluated unchanged on 2020+; nested rolling selection is reported in the validation tables where computable."},
+  "adoption_criteria_seoul_sale": {
+    "primary": "Seoul 28-series MAE at 52 weeks improves by at least 3% over K0",
+    "direction": "an improvement in the same direction at 26 or 104 weeks",
+    "all_regions": "MAE over all regions worsens by no more than 1%",
+    "post_2020": "the 2020+ period is checked separately",
+    "phases": "improvement or parity (within 1%) in at least 3 of the 4 phases 2014-2019, 2020-2021, 2022-2023, 2024+",
+    "phase_worsening": "a worsening of 5% or more in any phase requires a cause analysis and blocks adoption until explained",
+    "statistics": "origin-level Diebold-Mariano with Newey-West HAC, moving-block bootstrap interval, non-overlapping origins, Holm adjustment across candidates; reported, but the point criteria above decide"
+  },
+  "decision_rule": "A candidate meeting every criterion is only registered as a forward-validation candidate (forward_candidates.json). Nothing here changes the production default.",
+  "reporting": "All candidates, including rejected ones, are reported with their results and reasons."
+}

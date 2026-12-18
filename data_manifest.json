@@ -1,0 +1,128 @@
+{
+  "datasets": {
+    "khai_regional_qy": {
+      "availability": {
+        "assumed_lag_days": 120,
+        "evidence_file": "data/external/khai_release_evidence.csv",
+        "published_dates_known": [
+          "2024Q4",
+          "2025Q4"
+        ]
+      },
+      "by_region": {
+        "강원": {
+          "first": "2004-03-31",
+          "last": "2026-06-30",
+          "quarters": 90
+        },
+        "경기": {
+          "first": "2004-03-31",
+          "last": "2026-06-30",
+          "quarters": 90
+        },
+        "경남": {
+          "first": "2004-03-31",
+          "last": "2026-06-30",
+          "quarters": 90
+        },
+        "경북": {
+          "first": "2004-03-31",
+          "last": "2026-06-30",
+          "quarters": 90
+        },
+        "광주": {
+          "first": "2004-03-31",
+          "last": "2026-06-30",
+          "quarters": 90
+        },
+        "대구": {
+          "first": "2004-03-31",
+          "last": "2026-06-30",
+          "quarters": 90
+        },
+        "대전": {
+          "first": "2004-03-31",
+          "last": "2026-06-30",
+          "quarters": 90
+        },
+        "부산": {
+          "first": "2004-03-31",
+          "last": "2026-06-30",
+          "quarters": 90
+        },
+        "서울": {
+          "first": "2004-03-31",
+          "last": "2026-06-30",
+          "quarters": 90
+        },
+        "세종": {
+          "first": "2020-12-31",
+          "last": "2026-06-30",
+          "quarters": 23
+        },
+        "울산": {
+          "first": "2004-03-31",
+          "last": "2026-06-30",
+          "quarters": 90
+        },
+        "인천": {
+          "first": "2004-03-31",
+          "last": "2026-06-30",
+          "quarters": 90
+        },
+        "전국": {
+          "first": "2004-03-31",
+          "last": "2026-06-30",
+          "quarters": 90
+        },
+        "전남": {
+          "first": "2004-03-31",
+          "last": "2026-06-30",
+          "quarters": 90
+        },
+        "전북": {
+          "first": "2004-03-31",
+          "last": "2026-06-30",
+          "quarters": 90
+        },
+        "제주": {
+          "first": "2004-03-31",
+          "last": "2026-06-30",
+          "quarters": 90
+        },
+        "충남": {
+          "first": "2004-03-31",
+          "last": "2026-06-30",
+          "quarters": 90
+        },
+        "충북": {
+          "first": "2004-03-31",
+          "last": "2026-06-30",
+          "quarters": 90
+        }
+      },
+      "caveat": "Latest vintage only. The series was re-based/re-estimated over time (e.g. changes of the house-price source around 2013 are documented by HF but not machine-readable here); treat early-sample values as revised, not as real-time.",
+      "description": "주택구입부담지수(K-HAI) 지역별, 분기, 원자료 (높을수록 구입 부담이 큼)",
+      "documented_access": "Open API (인증키 발급 필요): https://houstat.hf.go.kr/research/portal/openapi/openApiIntroPage.do",
+      "endpoint": "https://houstat.hf.go.kr/research/portal/theme/themeStatPage.do",
+      "file": "/home/user/kb_real_estate/data/external/khai_regional_qy.csv",
+      "file_bytes": 676389,
+      "file_sha256": "3d6abc66817fac471763d6b45cc52224ca4a03f0cd33ab113b980a88547f3a78",
+      "first_observation": "2004-03-31",
+      "last_observation": "2026-06-30",
+      "payload_sha256": "b4cc440d371ba371d098d3d0a23cb3c04fb524c7926bee526f55b4abe7a75a68",
+      "regions": 18,
+      "retrieved_at": "2026-12-18T23:11:02+00:00",
+      "revision_status": "latest vintage only; earlier values may have been revised and real-time vintages are not available",
+      "rows": 1553,
+      "series": "KHAI_REGIONAL_OD",
+      "source": "한국주택금융공사, 주택금융통계시스템(HOUSTAT), 주택구입부담지수(K-HAI), 지역별 (통계표 T186503126543136)",
+      "source_url": "https://houstat.hf.go.kr/research/portal/theme/indexStatKHAIPage.do",
+      "terms": "HOUSTAT 서비스이용약관 제10조: 저작자 및 출처 표시 조건으로 자유이용 허락. 출처: 한국주택금융공사 주택금융통계시스템(HOUSTAT)",
+      "validation_problems": [],
+      "vintage": "2026-12-18"
+    }
+  },
+  "note": "External data used by research code. Raw files are committed only where the source terms allow redistribution.",
+  "schema_version": 1
+}
