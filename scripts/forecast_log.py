@@ -1,12 +1,20 @@
 """Pre-registered forward forecast log (see kbforecast/forecastlog.py).
 
     python scripts/forecast_log.py log   path/to/KB_주간시계열.xlsx [--hub] [--log-dir forecast_log] [--all-regions]
+                                         [--targets sale,jeonse] [--variants current,off]
     python scripts/forecast_log.py score path/to/KB_주간시계열.xlsx [--hub] [--log-dir forecast_log]
 
-`log` fits the production engine on the data up to the latest week, and stores the live-origin forecasts of every anchor horizon
-with commit / data fingerprint / model configuration. Run it each time new weeks arrive (the file name carries origin date and data id,
-so a repeat on the same data does nothing and revised data never overwrites an earlier record). `score` compares matured entries with
-prices that were actually observed. Commit the log directory; do not edit entries after the fact.
+`log` fits the production engine on the data up to the latest week for every target (sale and jeonse index) and variant, and stores the
+live-origin forecasts of every anchor horizon with commit / data fingerprint / model configuration. Variants:
+  current          the engine as it is (labelled with ENGINE_VERSION)
+  off              the same engine with the v8 corrections switched off: no jeonse drift correction, plain volatility-scaled intervals
+                   (labelled "<ENGINE_VERSION>-off"); logging both on every origin is what lets `score` compare them on identical rows
+  jeonse-centered  candidate, jeonse only: the 52+ week interval floor measured around the average return instead of around zero
+                   (labelled "<ENGINE_VERSION>-jeonse-centered")
+Run it each time new weeks arrive (the file name carries origin date, data id, target, variant and a configuration hash, so a repeat on the
+same data does nothing, revised data or another model version never overwrites an earlier record). `score` compares matured entries with
+prices that were actually observed, per target and variant, and pairs `current` with `off` on identical rows. Commit the log directory; do
+not edit entries after the fact. A full `log` run fits the engine once per target and variant (about 2-3 minutes each).
 """
 from __future__ import annotations
 
@@ -18,11 +26,18 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kbforecast.engine import fit_engine  # noqa: E402
-from kbforecast.forecastlog import load_log, score_log, summarize, write_log  # noqa: E402
+from kbforecast.engine import ENGINE_VERSION, fit_engine  # noqa: E402
+from kbforecast.forecastlog import TARGETS, compare_variants, load_log, score_log, summarize, write_log  # noqa: E402
 from kbforecast.hub import extend_kb_panel, fetch_hub  # noqa: E402
 from kbforecast.kb_panel import parse_kb_panel, seoul_region_keys  # noqa: E402
 from kbforecast.overlay import load_base_rate, load_cd91  # noqa: E402
+
+# name -> (variant label in the log, fit_engine overrides, targets it applies to)
+VARIANTS = {
+    "current": (ENGINE_VERSION, {}, TARGETS),
+    "off": (f"{ENGINE_VERSION}-off", {"drift_shrink": 0.0, "robust_intervals": False}, TARGETS),
+    "jeonse-centered": (f"{ENGINE_VERSION}-jeonse-centered", {"interval_floor_centered": True}, ("jeonse",)),
+}
 
 
 def load_panel(path: Path, use_hub: bool):
@@ -40,22 +55,45 @@ def main() -> None:
     parser.add_argument("--hub", action="store_true", help="extend the workbook with newer weeks from the KB data hub first")
     parser.add_argument("--log-dir", type=Path, default=Path("forecast_log"))
     parser.add_argument("--all-regions", action="store_true", help="log all 197 regions (default: Seoul series, national and the aggregates)")
+    parser.add_argument("--targets", default=",".join(TARGETS), help="comma-separated: sale, jeonse")
+    parser.add_argument("--variants", default="current,off", help=f"comma-separated, from {', '.join(VARIANTS)}")
     parser.add_argument("--note", default="")
     args = parser.parse_args()
 
     kb = load_panel(args.workbook, args.hub)
     if args.command == "log":
-        fit = fit_engine(kb, rate=load_base_rate(None), cd=load_cd91(None))
+        targets = [t.strip() for t in args.targets.split(",") if t.strip()]
+        variants = [v.strip() for v in args.variants.split(",") if v.strip()]
+        unknown = [t for t in targets if t not in TARGETS] + [v for v in variants if v not in VARIANTS]
+        if unknown:
+            parser.error(f"unknown target or variant: {unknown}")
         regions = None if args.all_regions else seoul_region_keys(kb.hierarchy) | {"전국", "수도권", "6개광역시", "기타지방"}
-        path, message = write_log(fit, kb, args.log_dir, regions, args.note)
-        print(message)
+        for target in targets:
+            model_kb = kb if target == "sale" else kb.swap_target()
+            rate, cd = (load_base_rate(None), load_cd91(None)) if target == "sale" else (None, None)  # the Seoul rate overlay is for the sale index only
+            for name in variants:
+                label, overrides, applies_to = VARIANTS[name]
+                if target not in applies_to:
+                    continue
+                fit = fit_engine(model_kb, rate=rate, cd=cd, target=target, **overrides)
+                _, message = write_log(fit, kb, args.log_dir, regions, args.note, target=target, variant=label)
+                print(f"[{target} / {label}] {message}")
         return
     log = load_log(args.log_dir)
     scored = score_log(log, kb)
-    pd.set_option("display.width", 200)
+    pd.set_option("display.width", 220)
+    pd.set_option("display.max_columns", 30)
     matured = int(scored["y"].notna().sum())
     print(f"기록 {len(log)}행 중 실현된 {matured}행 (데이터 마지막 주 {kb.sale.index.max().date()})")
     print(summarize(scored, kb).round(3).to_string(index=False))
+    for name in ("off", "jeonse-centered"):
+        base, new = VARIANTS["current"][0], VARIANTS[name][0]
+        if name == "off":
+            base, new = new, base  # change = current (new) relative to corrections-off (base)
+        paired = compare_variants(scored, kb, base, new)
+        if not paired.empty:
+            print(f"\n같은 원점·지역·기간에서 '{base}' → '{new}' 짝지어 비교 (변화율 음수 = 후자가 더 좋음)")
+            print(paired.round(3).to_string(index=False))
 
 
 if __name__ == "__main__":

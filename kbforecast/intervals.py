@@ -3,6 +3,14 @@
 At every origin only residuals whose label window has already closed (date + h <= origin) are used, so the
 calibration never sees the future. Residuals are normalised by a volatility scale so intervals widen in turbulent
 regimes and tighten in calm ones.
+
+Long horizons (52+ weeks) get two extra safeguards because 90% intervals built from the volatility scale alone covered only ~74% at
+104 weeks in the walk-forward backtest (too narrow after calm years, far too wide after turbulent ones):
+  * a small constant added to the weekly volatility before it is scaled (the engine passes `vol + 0.001`), so the width depends less on
+    the last year's volatility alone;
+  * a minimum half-width: the 90th percentile of absolute h-week returns over every label that had closed by the origin
+    (`closed_abs_quantile`), applied around the point forecast.
+Both use only information available at the origin.
 """
 from __future__ import annotations
 
@@ -15,6 +23,26 @@ def scale_from_vol(vol_weekly: pd.Series, horizon: int) -> pd.Series:
     return vol_weekly.clip(lower=1e-4) * np.sqrt(float(horizon))
 
 
+def closed_abs_quantile(
+    y: pd.Series, horizon: int, dates: pd.DatetimeIndex, q: float = 0.90, at: pd.DatetimeIndex | None = None, min_rows: int = 400, centered: bool = False
+) -> pd.Series:
+    """Pooled q-quantile of |label| over all labels that had closed at each date (origin + horizon <= date), indexed by date.
+
+    `y` is the long (date, region) label series (NaN where the future is unobserved or not an actual observation). NaN until `min_rows`
+    labels have closed. `at` restricts the computation to the dates that are needed. With `centered`, the spread is measured around the
+    average of the closed labels, |label - mean|, instead of around zero.
+    """
+    wide = (y if centered else y.abs()).unstack("region").reindex(dates).to_numpy(dtype=float)
+    out = pd.Series(np.nan, index=dates)
+    wanted = np.arange(len(dates)) if at is None else dates.get_indexer(pd.DatetimeIndex(at).unique())
+    for i in wanted[wanted >= horizon]:
+        block = wide[: i - horizon + 1]
+        vals = block[np.isfinite(block)]
+        if vals.size >= min_rows:
+            out.iloc[i] = np.quantile(np.abs(vals - vals.mean()) if centered else vals, q)
+    return out
+
+
 def conformal_quantiles(
     pred: pd.DataFrame,
     scale: pd.Series,
@@ -24,10 +52,13 @@ def conformal_quantiles(
     upper_q: float = 0.90,
     window_weeks: int | None = 260,
     min_calib: int = 400,
+    half_width_floor: pd.Series | None = None,
 ) -> pd.DataFrame:
     """Add columns [lo, hi] (return space) to `pred` (index (date, region), columns y/pred).
 
     lo/hi = pred + z_quantile * scale, where z = (y - pred) / scale over previously-realised rows.
+    `half_width_floor` (date-indexed, return units, see `closed_abs_quantile`) widens any interval that is narrower than
+    pred -/+ floor; rows without a calibrated interval stay NaN.
     """
     df = pred.copy()
     df["scale"] = scale.reindex(df.index).to_numpy()
@@ -50,6 +81,11 @@ def conformal_quantiles(
         hi[rows] = np.quantile(zc, upper_q)
     df["lo"] = df["pred"] + lo * df["scale"]
     df["hi"] = df["pred"] + hi * df["scale"]
+    if half_width_floor is not None:
+        floor = half_width_floor.reindex(date_index).to_numpy(dtype=float)
+        ok = np.isfinite(floor) & np.isfinite(df["lo"].to_numpy()) & np.isfinite(df["hi"].to_numpy())
+        df["lo"] = np.where(ok, np.minimum(df["lo"].to_numpy(), df["pred"].to_numpy() - floor), df["lo"].to_numpy())
+        df["hi"] = np.where(ok, np.maximum(df["hi"].to_numpy(), df["pred"].to_numpy() + floor), df["hi"].to_numpy())
     return df.drop(columns=["z"])
 
 
