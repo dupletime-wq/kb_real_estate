@@ -6,8 +6,8 @@ regimes and tighten in calm ones.
 
 Long horizons (52+ weeks) get two extra safeguards because 90% intervals built from the volatility scale alone covered only ~74% at
 104 weeks in the walk-forward backtest (too narrow after calm years, far too wide after turbulent ones):
-  * `buffered_vol`: the scale is the weekly volatility plus a multiple of the region's own long-run mean volatility, so the width
-    depends less on the last year's volatility alone;
+  * a small constant added to the weekly volatility before it is scaled (the engine passes `vol + 0.001`), so the width depends less on
+    the last year's volatility alone;
   * a minimum half-width: the 90th percentile of absolute h-week returns over every label that had closed by the origin
     (`closed_abs_quantile`), applied around the point forecast.
 Both use only information available at the origin.
@@ -23,31 +23,23 @@ def scale_from_vol(vol_weekly: pd.Series, horizon: int) -> pd.Series:
     return vol_weekly.clip(lower=1e-4) * np.sqrt(float(horizon))
 
 
-def long_run_vol(vol: pd.Series) -> pd.Series:
-    """Each region's mean weekly volatility over its own history up to and including the date (causal; same index as `vol`)."""
-    wide = vol.unstack("region")
-    return wide.expanding(min_periods=1).mean().stack(future_stack=True).reindex(vol.index)
-
-
-def buffered_vol(vol: pd.Series, buffer: float) -> pd.Series:
-    """Weekly volatility + `buffer` x the region's long-run mean volatility (NaN where `vol` is NaN)."""
-    return vol if buffer == 0 else vol + buffer * long_run_vol(vol)
-
-
-def closed_abs_quantile(y: pd.Series, horizon: int, dates: pd.DatetimeIndex, q: float = 0.90, at: pd.DatetimeIndex | None = None, min_rows: int = 400) -> pd.Series:
+def closed_abs_quantile(
+    y: pd.Series, horizon: int, dates: pd.DatetimeIndex, q: float = 0.90, at: pd.DatetimeIndex | None = None, min_rows: int = 400, centered: bool = False
+) -> pd.Series:
     """Pooled q-quantile of |label| over all labels that had closed at each date (origin + horizon <= date), indexed by date.
 
     `y` is the long (date, region) label series (NaN where the future is unobserved or not an actual observation). NaN until `min_rows`
-    labels have closed. `at` restricts the computation to the dates that are needed.
+    labels have closed. `at` restricts the computation to the dates that are needed. With `centered`, the spread is measured around the
+    average of the closed labels, |label - mean|, instead of around zero.
     """
-    wide = y.abs().unstack("region").reindex(dates).to_numpy(dtype=float)
+    wide = (y if centered else y.abs()).unstack("region").reindex(dates).to_numpy(dtype=float)
     out = pd.Series(np.nan, index=dates)
     wanted = np.arange(len(dates)) if at is None else dates.get_indexer(pd.DatetimeIndex(at).unique())
     for i in wanted[wanted >= horizon]:
         block = wide[: i - horizon + 1]
         vals = block[np.isfinite(block)]
         if vals.size >= min_rows:
-            out.iloc[i] = np.quantile(vals, q)
+            out.iloc[i] = np.quantile(np.abs(vals - vals.mean()) if centered else vals, q)
     return out
 
 

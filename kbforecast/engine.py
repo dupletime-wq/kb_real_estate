@@ -6,7 +6,7 @@ Design decisions are the ones that survived walk-forward validation (see tests/v
     (broadcast macro / market-level features overfit in out-of-time tests and are excluded by default)
   * one direct model per anchor horizon; the weekly path is interpolated between anchors
   * intervals: online conformal on walk-forward residuals, normalised by trailing volatility; from 52 weeks on with a volatility
-    buffer, a minimum width from past absolute returns and an expanding calibration window (see intervals.py)
+    buffer and a minimum width from past absolute returns, with settings per target (see intervals.py)
   * jeonse (target="jeonse"): from 26 weeks on, half of the pooled average return is taken off non-Seoul forecasts (see drift.py)
   * the live forecast (latest origin) is always produced by a model refit on every label that has closed by then
 """
@@ -22,7 +22,7 @@ from . import models as M
 from .drift import apply_drift_correction
 from .evaluation import WFConfig, baseline_predictions, pooled_mean_baseline, walk_forward
 from .features import FeatureSet, build_features, make_targets
-from .intervals import buffered_vol, closed_abs_quantile, conformal_quantiles, interval_score, scale_from_vol
+from .intervals import closed_abs_quantile, conformal_quantiles, interval_score, scale_from_vol
 from .kb_panel import KBPanel, seoul_region_keys
 from .overlay import RateSeries, apply_seoul_rate_overlay, rate_change_weekly, rate_signal_weekly
 
@@ -55,12 +55,16 @@ OVERLAY_MAX_HORIZON = 52
 # at 13 weeks, and none for sale). Sale forecasts get no correction by default.
 DRIFT_FROM_HORIZON = 26
 DRIFT_SHRINK = {"sale": 0.0, "jeonse": 0.5}
-# Intervals from 52 weeks on: scale = weekly vol + INTERVAL_VOL_BUFFER x the region's long-run mean vol; every interval is at least
-# +/- INTERVAL_FLOOR x the 90th percentile of |h-week return| over all labels closed at the origin; the conformal window is expanding.
-# At 39 weeks and shorter the old intervals are kept (the floor over-widens them in calm years and does not improve the interval score).
+# Intervals from 52 weeks on: scale = (weekly vol + INTERVAL_VOL_BUFFER) x sqrt(h); every interval is at least +/- INTERVAL_FLOOR[target] x the
+# 90th percentile of |h-week return| over all labels closed at the origin (INTERVAL_FLOOR_CENTERED[target]: of |return - mean| instead).
+# The conformal window stays 260 weeks. At 39 weeks and shorter the old intervals are kept (the floor over-widens them in calm years and
+# does not improve the interval score). The two targets have separate settings; today they are equal: for jeonse the intervals come out
+# wider than 90% (coverage 96-98%), and the centred floor that fixes that overall loses coverage in the 2020-23 stress years (README), so it
+# stays a forward-test candidate (scripts/forecast_log.py --variants ...) rather than the default.
 ROBUST_INTERVAL_FROM = 52
-INTERVAL_VOL_BUFFER = 1.0
-INTERVAL_FLOOR = 1.0
+INTERVAL_VOL_BUFFER = 0.001
+INTERVAL_FLOOR = {"sale": 1.0, "jeonse": 1.0}
+INTERVAL_FLOOR_CENTERED = {"sale": False, "jeonse": False}
 HGB_KW = {
     "default": dict(),
     26: dict(max_iter=300, learning_rate=0.03, max_leaf_nodes=6, min_samples_leaf=400, l2=10.0),
@@ -118,6 +122,8 @@ def fit_engine(
     target: str = "sale",
     drift_shrink: float | None = None,
     robust_intervals: bool = True,
+    interval_floor: float | None = None,
+    interval_floor_centered: bool | None = None,
 ) -> EngineFit:
     """Walk-forward fit at every anchor horizon (also yields the live-origin forecasts and calibrated intervals).
 
@@ -128,7 +134,8 @@ def fit_engine(
 
     `target` names the index the (possibly swapped) panel's "sale" frame holds: "sale" or "jeonse". For "jeonse" the drift correction
     (`drift_shrink`, default DRIFT_SHRINK) is applied from DRIFT_FROM_HORIZON weeks on. `robust_intervals=False` restores the plain
-    volatility-scaled conformal intervals at every horizon.
+    volatility-scaled conformal intervals at every horizon; `interval_floor` / `interval_floor_centered` override the per-target defaults of the
+    52+ week intervals.
     """
     fs = build_features(kb, macro_weekly if use_macro else None)
     cols = model_columns(fs, use_macro)
@@ -142,6 +149,8 @@ def fit_engine(
     overlay_info: dict = {}
     vol = 0.5 * fs.X["vol52"] + 0.5 * fs.X["vol13"]
     shrink = DRIFT_SHRINK.get(target, 0.0) if drift_shrink is None else float(drift_shrink)
+    floor_mult = INTERVAL_FLOOR.get(target, 1.0) if interval_floor is None else float(interval_floor)
+    floor_centered = INTERVAL_FLOOR_CENTERED.get(target, False) if interval_floor_centered is None else bool(interval_floor_centered)
     observed = kb.observed["sale"] if (observed_only and kb.observed is not None) else None
     preds: dict[int, pd.DataFrame] = {}
     bases: dict[int, pd.DataFrame] = {}
@@ -169,9 +178,8 @@ def fit_engine(
             }
         lq, uq = CONFORMAL_LEVELS.get(h, (0.05, 0.95))
         if robust_intervals and h >= ROBUST_INTERVAL_FROM:
-            floor = INTERVAL_FLOOR * closed_abs_quantile(y, h, dates, at=pred.index.get_level_values("date"))
-            scale = scale_from_vol(buffered_vol(vol, INTERVAL_VOL_BUFFER), h)
-            preds[h] = conformal_quantiles(pred, scale, h, dates, lower_q=lq, upper_q=uq, window_weeks=None, half_width_floor=floor)
+            floor = floor_mult * closed_abs_quantile(y, h, dates, at=pred.index.get_level_values("date"), centered=floor_centered)
+            preds[h] = conformal_quantiles(pred, scale_from_vol(vol + INTERVAL_VOL_BUFFER, h), h, dates, lower_q=lq, upper_q=uq, window_weeks=260, half_width_floor=floor)
         else:
             preds[h] = conformal_quantiles(pred, scale_from_vol(vol, h), h, dates, lower_q=lq, upper_q=uq, window_weeks=260)
         bases[h] = pd.DataFrame(
@@ -195,7 +203,8 @@ def fit_engine(
     settings["target"] = target
     settings["drift"] = {"shrink": shrink, "from_horizon": DRIFT_FROM_HORIZON, "exempt": "서울 28개 시계열"} if shrink > 0 else {}
     settings["robust_intervals"] = (
-        {"from_horizon": ROBUST_INTERVAL_FROM, "vol_buffer": INTERVAL_VOL_BUFFER, "floor_q90_multiple": INTERVAL_FLOOR, "window_weeks": None} if robust_intervals else {}
+        {"from_horizon": ROBUST_INTERVAL_FROM, "vol_buffer": INTERVAL_VOL_BUFFER, "floor_q90_multiple": floor_mult, "floor_centered": floor_centered, "window_weeks": 260}
+        if robust_intervals else {}
     )
     return EngineFit(fs.log_price, tuple(anchors), cols, preds, bases, contrib, kb.hierarchy, kb.fingerprint, dates[-1], use_macro, settings, overlay_info)
 

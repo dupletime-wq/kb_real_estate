@@ -1,0 +1,181 @@
+{
+  "origin": "2026-12-14",
+  "target": "jeonse",
+  "variant": "v8-jeonse-centered",
+  "logged_at_utc": "2026-12-18T15:04:45+00:00",
+  "git_commit": "13b33cd9d48ac7a9d32aed188ab29ccf052e5eef+dirty",
+  "data_fingerprint": "6efa44fdc13de455edb1e86d9858c34770e307af55f8ad5891d01dd916d02fc1",
+  "workbook_last_date": "2026-12-14",
+  "rows": 288,
+  "regions": 32,
+  "model_config": {
+    "engine_version": "v8",
+    "anchors": [
+      4,
+      8,
+      13,
+      20,
+      26,
+      39,
+      52,
+      78,
+      104
+    ],
+    "feature_columns": [
+      "r1",
+      "r4",
+      "r8",
+      "acc13",
+      "acc26",
+      "r2",
+      "r6",
+      "r39",
+      "buyer_lvl",
+      "buyer_d4",
+      "buyer_d13",
+      "sale_txn_lvl",
+      "sale_txn_d4",
+      "sale_txn_d13",
+      "jeonse_supply_lvl",
+      "jeonse_supply_d4",
+      "jeonse_supply_d13",
+      "buyer_d8",
+      "buyer_d26",
+      "buyer_ma4dev",
+      "buyer_dev156",
+      "sale_txn_d8",
+      "sale_txn_d26",
+      "sale_txn_ma4dev",
+      "sale_txn_dev156",
+      "jeonse_supply_d8",
+      "jeonse_supply_d26",
+      "jeonse_supply_ma4dev",
+      "jeonse_supply_dev156",
+      "buyer_dd26",
+      "buyer_dd52",
+      "buyer_up26",
+      "sale_txn_dd26",
+      "jeonse_supply_dd26",
+      "jeonse_txn_dd26",
+      "rel13",
+      "rel26",
+      "cs_rank13",
+      "cs_rank26"
+    ],
+    "pruned_features": [
+      "acc8",
+      "buyer_vs_prov_d13",
+      "buyer_z52",
+      "dd26",
+      "dd52",
+      "gap26",
+      "jeonse_supply_vs_prov_d13",
+      "jeonse_supply_z52",
+      "jeonse_txn_d13",
+      "jeonse_txn_d26",
+      "jeonse_txn_d4",
+      "jeonse_txn_d8",
+      "jeonse_txn_dev156",
+      "jeonse_txn_lvl",
+      "jeonse_txn_ma4dev",
+      "jeonse_txn_vs_prov_d13",
+      "jeonse_txn_z52",
+      "r13",
+      "r26",
+      "r4_over_vol",
+      "r52",
+      "sale_txn_vs_prov_d13",
+      "sale_txn_z52",
+      "trend_t13",
+      "up52",
+      "vol13",
+      "vol52"
+    ],
+    "ridge_alpha": {
+      "4": 10000.0,
+      "8": 30000.0,
+      "13": 30000.0,
+      "20": 100000.0,
+      "26": 100000.0,
+      "39": 100000.0,
+      "52": 100000.0,
+      "78": 100000.0,
+      "104": 100000.0
+    },
+    "conformal_levels": {
+      "4": [
+        0.04999999999999999,
+        0.95
+      ],
+      "8": [
+        0.04999999999999999,
+        0.95
+      ],
+      "13": [
+        0.04999999999999999,
+        0.95
+      ],
+      "20": [
+        0.04999999999999999,
+        0.95
+      ],
+      "26": [
+        0.04999999999999999,
+        0.95
+      ],
+      "39": [
+        0.04999999999999999,
+        0.95
+      ],
+      "52": [
+        0.04999999999999999,
+        0.95
+      ],
+      "78": [
+        0.04999999999999999,
+        0.95
+      ],
+      "104": [
+        0.04999999999999999,
+        0.95
+      ]
+    },
+    "long_horizon_ridge_only_from": 78,
+    "settings": {
+      "first_origin": "2014-01-06",
+      "refit_every": 39,
+      "eval_step": 2,
+      "anchors": [
+        4,
+        8,
+        13,
+        20,
+        26,
+        39,
+        52,
+        78,
+        104
+      ],
+      "seoul_rate_overlay": false,
+      "overlay_max_horizon": 52,
+      "observed_only_labels": true,
+      "interval_target": 0.9,
+      "target": "jeonse",
+      "drift": {
+        "shrink": 0.5,
+        "from_horizon": 26,
+        "exempt": "서울 28개 시계열"
+      },
+      "robust_intervals": {
+        "from_horizon": 52,
+        "vol_buffer": 0.001,
+        "floor_q90_multiple": 1.0,
+        "floor_centered": true,
+        "window_weeks": 260
+      }
+    },
+    "overlay": {},
+    "hash": "564a7ab6b8762303"
+  },
+  "note": "first v8 record: sale + jeonse, v8 vs corrections-off, jeonse centred-floor candidate; workbook only (no hub)"
+}

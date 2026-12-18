@@ -10,7 +10,7 @@ import pytest
 from kbforecast.drift import apply_drift_correction
 from kbforecast.evaluation import WFConfig, walk_forward
 from kbforecast.features import build_features, make_targets
-from kbforecast.intervals import buffered_vol, closed_abs_quantile, conformal_quantiles, long_run_vol
+from kbforecast.intervals import closed_abs_quantile, conformal_quantiles
 from kbforecast.kb_panel import _is_model_sheet, seoul_region_keys
 from kbforecast.xlsx_reader import read_workbook_rows
 from tests.synthetic import make_panel
@@ -76,16 +76,18 @@ def test_closed_abs_quantile_at_matches_the_full_series_and_ignores_unobserved_l
     assert part.drop(some).isna().all()
 
 
-def test_long_run_vol_is_each_regions_causal_expanding_mean():
-    y, dates = _labels(weeks=40, regions=3, seed=1)
-    vol = y.abs()
-    lr = long_run_vol(vol)
-    wide = vol.unstack("region")
-    np.testing.assert_allclose(lr.unstack("region")["r1"].to_numpy(), wide["r1"].expanding().mean().to_numpy())
-    cut = vol[vol.index.get_level_values("date") <= dates[20]]
-    pd.testing.assert_series_equal(long_run_vol(cut), lr.loc[cut.index])  # cutting the future changes nothing earlier
-    assert buffered_vol(vol, 0.0) is vol
-    np.testing.assert_allclose(buffered_vol(vol, 1.0).to_numpy(), (vol + lr).to_numpy())
+def test_centered_quantile_measures_the_spread_around_the_closed_mean():
+    y, dates = _labels(seed=2)
+    y = y + 0.30  # a strong average return: the spread around zero is far larger than the spread around the mean
+    h, i = 13, 50
+    plain = closed_abs_quantile(y, h, dates, 0.9, min_rows=20).iloc[i]
+    centred = closed_abs_quantile(y, h, dates, 0.9, min_rows=20, centered=True).iloc[i]
+    closed = y[y.index.get_level_values("date") <= dates[i - h]]
+    assert np.isclose(centred, np.quantile((closed - closed.mean()).abs(), 0.9))
+    assert centred < 0.5 * plain
+    tampered = y.copy()
+    tampered[tampered.index.get_level_values("date") > dates[i - h]] += 10.0  # open labels must not move the mean either
+    assert np.isclose(closed_abs_quantile(tampered, h, dates, 0.9, min_rows=20, centered=True).iloc[i], centred)
 
 
 def test_half_width_floor_widens_narrow_intervals_and_leaves_uncalibrated_rows_alone():
@@ -177,5 +179,15 @@ def test_engine_jeonse_drift_and_long_horizon_intervals():
     assert (d["lo"].to_numpy() <= d["pred"].to_numpy() - f + 1e-12).all() and (d["hi"].to_numpy() >= d["pred"].to_numpy() + f - 1e-12).all()
     plain = fit_engine(kb, robust_intervals=False, **kw)
     pd.testing.assert_frame_equal(plain.predictions[13], sale.predictions[13])
-    assert plain.settings["robust_intervals"] == {} and sale.settings["robust_intervals"]["from_horizon"] == 52
+    assert plain.settings["robust_intervals"] == {}
+    assert sale.settings["robust_intervals"] == {"from_horizon": 52, "vol_buffer": 0.001, "floor_q90_multiple": 1.0, "floor_centered": False, "window_weeks": 260}
     assert ((d["hi"] - d["lo"]).mean() != (plain.predictions[52].dropna(subset=["lo"]).eval("hi - lo")).mean())
+
+    # the two targets have separate interval settings, and the per-fit overrides reach the intervals
+    centred = fit_engine(kb, interval_floor_centered=True, **kw)
+    assert centred.settings["robust_intervals"]["floor_centered"] is True
+    wide = fit_engine(kb, interval_floor=2.0, **kw)
+    assert wide.settings["robust_intervals"]["floor_q90_multiple"] == 2.0
+    both = wide.predictions[52].dropna(subset=["lo", "hi"])
+    assert (both["hi"] - both["lo"]).mean() > (d["hi"] - d["lo"]).mean()
+    assert jeonse.settings["robust_intervals"]["floor_q90_multiple"] == 1.0 and jeonse.settings["target"] == "jeonse"

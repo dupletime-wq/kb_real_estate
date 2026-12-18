@@ -99,7 +99,7 @@ def main() -> None:
     config = {
         "script": "scripts/validate_calibration.py", "git_commit": git_commit(Path(__file__).resolve().parents[1]), "data_fingerprint": kb.fingerprint,
         "last_date": str(kb.last_date.date()), "engine_version": E.ENGINE_VERSION, "drift_shrink": E.DRIFT_SHRINK, "drift_from_horizon": E.DRIFT_FROM_HORIZON,
-        "robust_interval_from": E.ROBUST_INTERVAL_FROM, "interval_vol_buffer": E.INTERVAL_VOL_BUFFER, "interval_floor": E.INTERVAL_FLOOR,
+        "robust_interval_from": E.ROBUST_INTERVAL_FROM, "interval_vol_buffer": E.INTERVAL_VOL_BUFFER, "interval_floor": E.INTERVAL_FLOOR, "interval_floor_centered": E.INTERVAL_FLOOR_CENTERED,
         "refit_every": 39, "eval_step": 2, "first_origin": "2014-01-06", "labels": "observed only",
     }
     (run_dir / "config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
