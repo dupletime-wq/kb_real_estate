@@ -43,6 +43,10 @@ MUTATIONS = [
     ("the ECOS key is not scrubbed from errors", "kbforecast/rates_update.py", "return text.replace(secret, \"***\") if secret else text", "return text", "tests/test_weekly.py -k scrubbed"),
     ("stale rates are not flagged", "kbforecast/rates_update.py", "stale = lag > STALE_AFTER_DAYS", "stale = False", "tests/test_weekly.py -k stale_series"),
     ("hub content hash left out of the fingerprint", "kbforecast/hub.py", "fingerprint=f\"{kb.fingerprint}+hub{new_dates[-1]:%Y%m%d}+{content[:10]}\"", "fingerprint=f\"{kb.fingerprint}+hub{new_dates[-1]:%Y%m%d}\"", "tests/test_hub.py -k same_date"),
+    ("the dynamic drift share peeks at labels that have not closed", "kbforecast/research/jeonse_post.py", "closed = usable & (dpos + horizon <= o) & (dpos + horizon > o - window_weeks)", "closed = usable & (dpos <= o + 10**6) & (dpos + horizon > o - window_weeks)", "tests/test_jeonse_post.py -k dynamic"),
+    ("the regional interval floor uses labels that have not closed", "kbforecast/research/jeonse_post.py", "block = arr[: i - horizon + 1]\n        vals = block[np.isfinite(block)]\n        if vals.size < min_rows:", "block = arr[: i + 1]\n        vals = block[np.isfinite(block)]\n        if vals.size < min_rows:", "tests/test_jeonse_post.py -k closed"),
+    ("Seoul is adjusted by the drift variants", "kbforecast/research/jeonse_post.py", "skip = np.asarray(out.index.get_level_values(\"region\").isin(exempt))", "skip = np.zeros(len(out), bool)", "tests/test_jeonse_post.py -k drift_variants"),
+    ("recency weights ignore the purge (train on rows after the refit origin)", "kbforecast/evaluation.py", "weights = None if cfg.half_life_weeks is None else np.power(0.5, (origin - row_date_pos[tr]) / float(cfg.half_life_weeks))", "weights = None", "tests/test_jeonse_features.py -k weights"),
     ("the causal rate hash looks past the origin", "kbforecast/hashing.py", "frame = s.frame if as_of is None else s.frame[pd.to_datetime(s.frame[\"date\"]) <= pd.Timestamp(as_of)]", "frame = s.frame", "tests/test_forecastlog.py -k rate_refresh"),
 ]
 

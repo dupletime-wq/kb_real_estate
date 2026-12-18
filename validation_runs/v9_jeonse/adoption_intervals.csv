@@ -1,0 +1,5 @@
+candidate,coverage_52w,score_change_52w_pct,width_change_52w_pct,worst_phase_coverage_52w,coverage_78w,score_change_78w_pct,width_change_78w_pct,worst_phase_coverage_78w,coverage_104w,score_change_104w_pct,width_change_104w_pct,worst_phase_coverage_104w,c1_coverage_87_93,c2_score_5pct_better,c3_not_wider,c4_every_phase_ge_80,meets_all_criteria
+I1,0.92718,-7.01313,-21.18987,0.76624,0.90824,-10.00069,-24.30369,0.76918,0.92441,-17.39172,-25.32313,0.85659,True,True,True,False,False
+I2,0.94596,-4.55830,-10.84444,0.80794,0.93766,-6.34096,-12.57036,0.83071,0.96373,-10.83362,-13.29533,0.90789,False,False,True,True,False
+I3,0.94590,0.01377,-5.01131,0.81489,0.93896,0.99137,-4.51673,0.81645,0.95616,-5.33433,-9.70121,0.87237,False,False,True,True,False
+I4,0.92700,-5.83467,-20.55882,0.76889,0.90517,-8.04153,-23.41628,0.76607,0.90903,-14.94209,-25.11626,0.84468,True,True,True,False,False
