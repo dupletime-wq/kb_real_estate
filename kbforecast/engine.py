@@ -12,7 +12,7 @@ Design decisions are the ones that survived walk-forward validation (see tests/v
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Callable
 
 import numpy as np
@@ -22,7 +22,7 @@ from . import models as M
 from .drift import apply_drift_correction
 from .evaluation import WFConfig, baseline_predictions, pooled_mean_baseline, walk_forward
 from .features import FeatureSet, build_features, make_targets
-from .hashing import DATA_POLICY_VERSION, panel_content_hash
+from .hashing import DATA_POLICY_VERSION, frame_content_hash, panel_content_hash
 from .intervals import closed_abs_quantile, conformal_quantiles, interval_score, scale_from_vol
 from .kb_panel import KBPanel, seoul_region_keys
 from .overlay import RateSeries, apply_seoul_rate_overlay, rate_change_weekly, rate_signal_weekly
@@ -126,6 +126,8 @@ def fit_engine(
     interval_floor: float | None = None,
     interval_floor_centered: bool | None = None,
     base_cache: dict | None = None,
+    extra_features: pd.DataFrame | None = None,
+    extra_transform: dict | None = None,
 ) -> EngineFit:
     """Walk-forward fit at every anchor horizon (also yields the live-origin forecasts and calibrated intervals).
 
@@ -143,10 +145,14 @@ def fit_engine(
     anchor's walk-forward model predictions are stored under a key made of the panel's content hash and every setting that affects them, and
     reused by the next call. Drift correction, the rate overlay and the intervals are applied after that point, so variants that differ only
     there (current / corrections off / centred floor) give the same numbers as independent runs (tests/test_calibration.py checks this).
+
+    `extra_features` adds columns to the model: a long frame indexed like the feature set (date, region) whose values at each date may use only
+    information published by that date (the caller guarantees this; see kbforecast/external). Rows missing in it are NaN, which the models impute.
+    `extra_transform` describes how they were built and becomes part of the model specification, next to the column names. Nothing is added by default.
     """
     cache_prefix = None
     if base_cache is not None:
-        cache_prefix = (panel_content_hash(kb), bool(use_macro), observed_only, first_origin, refit_every, eval_step)
+        cache_prefix = (panel_content_hash(kb), bool(use_macro), observed_only, first_origin, refit_every, eval_step, frame_content_hash(extra_features))
     fs_key = None if cache_prefix is None else ("fs", cache_prefix[0], cache_prefix[1])
     if fs_key is not None and fs_key in base_cache:
         fs = base_cache[fs_key]
@@ -155,6 +161,13 @@ def fit_engine(
         if fs_key is not None:
             base_cache[fs_key] = fs
     cols = model_columns(fs, use_macro)
+    if extra_features is not None:
+        extra = extra_features.reindex(fs.X.index).astype("float32")
+        clash = [c for c in extra.columns if c in fs.X.columns]
+        if clash:
+            raise ValueError(f"extra feature name(s) already used by the engine: {clash}")
+        fs = replace(fs, X=pd.concat([fs.X, extra], axis=1))
+        cols = cols + list(extra.columns)
     dates = fs.log_price.index
     if first_origin is None:
         first_origin = "2014-01-06"  # the validated walk-forward start; the overlay slope needs the 2022-23 tightening in-sample
@@ -223,6 +236,8 @@ def fit_engine(
     settings["observed_only_labels"] = observed is not None
     settings["interval_target"] = INTERVAL_TARGET
     settings["target"] = target
+    settings["external_features"] = [] if extra_features is None else list(extra_features.columns)
+    settings["external_transform"] = extra_transform or {}
     settings["drift"] = {"shrink": shrink, "from_horizon": DRIFT_FROM_HORIZON, "exempt": "서울 28개 시계열"} if shrink > 0 else {}
     settings["robust_intervals"] = (
         {"from_horizon": ROBUST_INTERVAL_FROM, "vol_buffer": INTERVAL_VOL_BUFFER, "floor_q90_multiple": floor_mult, "floor_centered": floor_centered, "window_weeks": 260}

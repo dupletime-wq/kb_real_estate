@@ -231,3 +231,27 @@ def test_target_jeonse_is_unchanged_from_the_v8_engine():
     golden = _golden("v8_synthetic_golden_target.json")
     _check_against_golden(fit_engine(kb, target="sale", **kw), golden["sale"])
     _check_against_golden(fit_engine(kb.swap_target(), target="jeonse", **kw), golden["jeonse"])  # drift correction and interval settings of v8
+
+
+# ----------------------------------------------------------------------------- external feature hook
+def test_extra_features_reach_the_models_the_spec_and_the_cache_key_and_are_off_by_default():
+    from kbforecast.engine import fit_engine, model_spec
+    from kbforecast.hashing import canonical_hash
+
+    kb = make_panel(extra_cities=60)
+    kw = dict(anchors=(13,), first_origin="2013-01-07", refit_every=52, eval_step=4)
+    base = fit_engine(kb, **kw)
+    assert base.settings["external_features"] == [] and not any(c.startswith("ext_") for c in base.columns)
+    fs = build_features(kb)
+    rng = np.random.default_rng(0)
+    signal = pd.DataFrame({"ext_signal": (fs.X["r8"].fillna(0) * 5 + rng.normal(0, 0.01, len(fs.X))).to_numpy()}, index=fs.X.index)  # informative by construction
+    cache: dict = {}
+    with_ext = fit_engine(kb, extra_features=signal, extra_transform={"name": "unit-test", "lag_days": 0}, base_cache=cache, **kw)
+    assert "ext_signal" in with_ext.columns and with_ext.settings["external_features"] == ["ext_signal"]
+    assert not np.allclose(with_ext.predictions[13]["pred"].to_numpy(), base.predictions[13]["pred"].to_numpy())  # the column changes the forecast
+    assert canonical_hash(model_spec(with_ext)) != canonical_hash(model_spec(base))
+    other = fit_engine(kb, extra_features=signal * 2, extra_transform={"name": "unit-test", "lag_days": 0}, base_cache=cache, **kw)
+    assert other.settings["external_features"] == with_ext.settings["external_features"]  # same names ...
+    assert sum(1 for k in cache if k[0] == "pred") == 2  # ... different values (scaled): a different cache entry, never a stale reuse
+    with pytest.raises(ValueError):
+        fit_engine(kb, extra_features=pd.DataFrame({"r1": 0.0}, index=fs.X.index), **kw)
