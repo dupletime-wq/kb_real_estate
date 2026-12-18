@@ -130,6 +130,12 @@ def test_the_residual_feature_uses_only_coefficients_estimated_on_earlier_quarte
     pd.testing.assert_frame_equal(base.loc[: levels.index[35]], other.loc[: levels.index[35]])  # changing the future does not move earlier residuals
     assert base.iloc[:12].isna().all().all()  # not enough earlier quarters for the first coefficients
     assert base["서울"].notna().sum() > 10
+    # the coefficients used at quarter t come from quarters before t only: raising that quarter's level by 10 raises its residual by exactly 10
+    t = levels.index[30]
+    bumped = long.copy()
+    bumped.loc[(bumped.observation_date == t) & (bumped.region == "서울"), "value"] += 10.0
+    shifted = khai_residual_features(bumped, price, rate, min_quarters=16)
+    assert shifted.loc[t, "서울"] - base.loc[t, "서울"] == pytest.approx(10.0, abs=1e-9)
 
 
 # ----------------------------------------------------------------------------- 3. vintages, collection and adapters

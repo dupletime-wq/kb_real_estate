@@ -105,7 +105,7 @@
       "description": "주택구입부담지수(K-HAI) 지역별, 분기, 원자료 (높을수록 구입 부담이 큼)",
       "documented_access": "Open API (인증키 발급 필요): https://houstat.hf.go.kr/research/portal/openapi/openApiIntroPage.do",
       "endpoint": "https://houstat.hf.go.kr/research/portal/theme/themeStatPage.do",
-      "file": "/home/user/kb_real_estate/data/external/khai_regional_qy.csv",
+      "file": "data/external/khai_regional_qy.csv",
       "file_bytes": 676389,
       "file_sha256": "3d6abc66817fac471763d6b45cc52224ca4a03f0cd33ab113b980a88547f3a78",
       "first_observation": "2004-03-31",

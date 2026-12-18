@@ -15,9 +15,15 @@ def load_manifest(path: Path) -> dict:
 
 
 def update_manifest(path: Path, dataset_id: str, entry: dict, data_file: Path | None = None) -> dict:
+    """Record a dataset. The file path is stored relative to the manifest's directory so the manifest does not depend on where the repository lives."""
     manifest = load_manifest(path)
     if data_file is not None:
-        entry = {**entry, "file": str(data_file), "file_sha256": sha256_file(data_file), "file_bytes": Path(data_file).stat().st_size}
+        data_file = Path(data_file).resolve()
+        try:
+            shown = str(data_file.relative_to(Path(path).resolve().parent))
+        except ValueError:
+            shown = str(data_file)
+        entry = {**entry, "file": shown, "file_sha256": sha256_file(data_file), "file_bytes": data_file.stat().st_size}
     manifest["datasets"][dataset_id] = entry
     Path(path).write_text(json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8")
     return manifest

@@ -60,11 +60,14 @@ def _long_for_asof(features: dict[str, pd.DataFrame], names: list[str], khai_lon
     return merged.dropna(subset=["available_at"])
 
 
+def weekly_from_features(features: dict[str, pd.DataFrame], khai_long: pd.DataFrame, weekly_index: pd.DatetimeIndex, names: list[str], lag_days: int) -> dict[str, pd.DataFrame]:
+    """{K-HAI region: weekly frame} for quarter x region feature frames already computed from past-only data; the availability rule is applied here."""
+    return asof_weekly(_long_for_asof(features, names, khai_long, lag_days), weekly_index)
+
+
 def weekly_khai(khai_long: pd.DataFrame, weekly_index: pd.DatetimeIndex, names: list[str], lag_days: int) -> dict[str, pd.DataFrame]:
     """{K-HAI region: weekly frame of the requested features}, with the availability rule applied (known publication date, else `lag_days`)."""
-    feats = quarterly_features(wide_levels(khai_long))
-    frame = _long_for_asof(feats, names, khai_long, lag_days)
-    return asof_weekly(frame, weekly_index)
+    return weekly_from_features(quarterly_features(wide_levels(khai_long)), khai_long, weekly_index, names, lag_days)
 
 
 def to_kb_panel_index(per_region: dict[str, pd.DataFrame], hierarchy: pd.DataFrame, index: pd.MultiIndex, names: list[str], prefix: str = "") -> pd.DataFrame:
