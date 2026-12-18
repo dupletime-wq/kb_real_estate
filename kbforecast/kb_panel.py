@@ -37,6 +37,12 @@ INDICATOR_SHEETS = {
 SENTIMENT_ALIAS = {"제주도": "제주특별자치도"}
 
 
+def _is_model_sheet(name: str) -> bool:
+    """The six sheets the panel is built from (sale / jeonse index and the four sentiment sheets). The workbook's other sheets
+    (작업장, 요약 and the two change-rate sheets '1.매매증감' / '2.전세증감') are never read."""
+    return "매매지수" in name or "전세지수" in name or any(name.startswith(prefix) for prefix in INDICATOR_SHEETS)
+
+
 @dataclass(frozen=True)
 class KBPanel:
     sale: pd.DataFrame
@@ -217,7 +223,7 @@ def _parse_indicator_sheet(rows: list[dict[int, str]]) -> pd.DataFrame:
 
 def parse_kb_panel(file_bytes: bytes) -> KBPanel:
     fingerprint = hashlib.sha256(file_bytes).hexdigest()
-    sheets = read_workbook_rows(file_bytes)
+    sheets = read_workbook_rows(file_bytes, _is_model_sheet)
     warnings: list[str] = []
     sale_name = next((s for s in sheets if "매매지수" in s), None)
     jeonse_name = next((s for s in sheets if "전세지수" in s), None)

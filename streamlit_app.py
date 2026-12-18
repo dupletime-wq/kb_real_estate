@@ -133,7 +133,7 @@ def get_engine(
             def progress(done: int, total: int, message: str) -> None:
                 bar.progress(min(1.0, done / max(total, 1)), text=message)
 
-            fit = fit_engine(model_kb, macro_w, use_macro=use_macro, rate=rate, cd=cd, progress=progress)
+            fit = fit_engine(model_kb, macro_w, use_macro=use_macro, rate=rate, cd=cd, progress=progress, target=target)
             status.update(label="예측 엔진 준비 완료", state="complete", expanded=False)
         _save_engine_to_disk(path, fit)
     store[key] = fit
@@ -325,6 +325,27 @@ def _overlay_note(fit: EngineFit, region: str, horizon: int) -> None:
     )
 
 
+def _drift_note(fit: EngineFit, region: str, horizon: int) -> None:
+    """Explain the jeonse upward-bias correction for the selected region's forecast (only shown when the fit applies it)."""
+    drift = fit.settings.get("drift") or {}
+    anchor = min(fit.anchors, key=lambda a: abs(a - horizon))
+    if not drift or anchor < drift["from_horizon"]:
+        return
+    if region in seoul_region_keys(fit.hierarchy):
+        st.caption("전세 상승 편향 보정은 서울 시리즈에는 적용하지 않습니다(최근 상승세를 되돌릴 위험).")
+        return
+    try:
+        live = fit.predictions[anchor].xs(fit.last_date, level="date").loc[region]
+    except KeyError:
+        return
+    adj = float(live.get("drift_adj", 0.0)) * 100
+    st.info(
+        f"**전세 상승 편향 보정** · {anchor}주 예측 수익률에 **{adj:+.2f}%p** 반영 (그 시점까지 확정된 전국 패널 평균 수익률의 {drift['shrink']:.0%}를 차감). "
+        "전세 모델이 과거의 높은 상승률을 계속 이어 붙여 상승폭을 과대 예측하던 편향을 줄이려는 것으로, 과거 검증(전국 평균오차)에서 26·52·104주 각각 약 13%·23%·29% 줄었습니다. "
+        "다만 개선은 2014~19년에 집중되었고, 전세가 급등한 2020~21년에는 26·52주 오차가 오히려 약 8~10% 커졌습니다. 보정 전후 비교는 '검증' 탭에 있습니다."
+    )
+
+
 def _four_year_scenarios(series: pd.Series, region: str) -> None:
     """4-year (208-week) planning arithmetic under stated annual growth assumptions. Not a forecast, no probabilities attached."""
     with st.expander("4년 가정 시나리오 (예측이 아님)"):
@@ -424,12 +445,29 @@ def _validation_tab(fit: EngineFit, kb: KBPanel, region: str, horizon: int) -> N
                 "보정은 서울 시리즈의 과거 검증 잔차를 '기준금리와 CD91의 26주 변화(표준화 평균)'에 회귀한 단일 계수(≤0)로 만듭니다. 각 시점에서는 그때까지 라벨이 확정된 잔차만 씁니다. "
                 "개선은 금리 인상기(2022–23)에 집중되어 있고 통계적으로는 단측 p≈0.1 수준이라, 경제적 판단(서울의 유동성 민감도)에 근거해 적용한 것입니다."
             )
+    drift_rows = table[table["pre_drift_MAE_pp"].notna()].copy() if (fit.settings.get("drift") and "pre_drift_MAE_pp" in table) else table.iloc[0:0]
+    if not drift_rows.empty:
+        drift_rows["보정 효과(%)"] = (drift_rows["모델 평균오차(%p)"] / drift_rows["pre_drift_MAE_pp"] - 1) * 100
+        st.markdown("**전세 상승 편향 보정 전/후 (평균오차, %p)**")
+        st.dataframe(
+            drift_rows[["대상", "예측 기간(주)", "pre_drift_MAE_pp", "모델 평균오차(%p)", "보정 효과(%)"]].rename(columns={"pre_drift_MAE_pp": "보정 전", "모델 평균오차(%p)": "보정 후"}),
+            width="stretch", hide_index=True,
+            column_config={c: st.column_config.NumberColumn(format="%.3f") for c in ("보정 전", "보정 후", "보정 효과(%)")},
+        )
+        st.caption("서울 시리즈는 보정하지 않으므로 '서울 28개 지역 평균'의 보정 전후는 같습니다. 개선은 주로 2014~19년에 나타났고 2020~21년 급등기에는 오히려 오차가 커졌습니다(README 참고).")
     first, last = table["from"].min().date(), table["to"].max().date()
+    robust = fit.settings.get("robust_intervals") or {}
     st.caption(
         f"매 시점마다 그 시점까지의 데이터만으로 다시 학습해 미래를 예측하고 실제와 비교한 결과입니다 (walk-forward, {first} ~ {last}). "
         "평균오차는 예측 기간 누적 수익률의 절대오차(%p)이며, '추세연장'은 최근 26주 상승률을 그대로 이어 붙인 단순 기준선입니다. "
-        "예측구간의 목표 적중률은 모든 기간에서 90%입니다(각 시점에 이미 실현된 잔차의 5%·95% 분위로 계산, 과거 결과에 맞춰 넓히지 않음). '구간 적중률'은 실제로 들어온 비율이라 "
-        "목표보다 낮으면 낮은 대로 표시합니다. 구간 평균 폭과 90% 구간점수(낮을수록 좋음, 폭 + 벗어난 거리에 대한 벌점)를 함께 보세요. 검증에는 시점·목표 시점 가격이 모두 실제 관측인 표본만 쓰는 것이 기본입니다."
+        "예측구간의 목표 적중률은 모든 기간에서 90%입니다(각 시점에 이미 실현된 잔차의 5%·95% 분위로 계산). "
+        + (
+            f"{robust['from_horizon']}주 이상에서는 변동성에 지역별 장기 평균 변동성을 더해 쓰고(완충), 그 시점까지 확정된 모든 {robust['from_horizon']}주 이상 구간 수익률 절댓값의 90분위수를 최소 반폭으로 두며, "
+            "보정 표본은 과거 전체를 씁니다. 이 설정은 같은 과거 자료에서 후보를 비교해 고른 것이라 실제 성능은 이보다 낮을 수 있습니다. "
+            if robust else ""
+        )
+        + "'구간 적중률'은 실제로 들어온 비율이라 목표보다 낮으면 낮은 대로 표시합니다. 구간 평균 폭과 90% 구간점수(낮을수록 좋음, 폭 + 벗어난 거리에 대한 벌점)를 함께 보세요. "
+        "검증에는 시점·목표 시점 가격이 모두 실제 관측인 표본만 쓰는 것이 기본입니다."
     )
 
 
@@ -583,9 +621,16 @@ def main() -> None:
                 st.warning(
                     "104주(2년) 예측은 검증 표본이 적습니다(중첩 없는 원점 5개 안팎). 2~4년 뒤에는 '무변화'가 아니라 '과거 평균 상승률'이 현실적인 비교 기준이며, "
                     "관측값 전용 검증에서 그 기준 대비 개선은 서울 약 18%(평균오차 7.9%p vs 9.7%p), 전국 약 10%(8.6%p vs 9.6%p)이고 전국은 2020년 이후 구간에서 무변화보다 낫지 않았습니다. "
-                    "서울은 과소예측 편향(−2.6%p)도 있습니다. 예측구간의 목표 적중률은 90%지만 실제로는 서울 약 78%, 전국 약 75%였습니다(검증 탭). 참고용으로만 보세요."
+                    "서울은 과소예측 편향(−2.6%p)도 있습니다. "
+                    + (
+                        "예측구간(목표 90%)은 2014년 이후 검증 전체에서 실제로 서울·전국 모두 약 90% 들어왔지만, 2020~21년 상승기에는 81~87%에 그쳤습니다(검증 탭). "
+                        if target == "sale"
+                        else "예측구간의 실제 적중률은 검증 탭에서 확인하세요(전세는 구간이 넓게 잡혀 목표 90%보다 높게 나옵니다). "
+                    )
+                    + "참고용으로만 보세요."
                 )
             _overlay_note(fit, region, horizon)
+            _drift_note(fit, region, horizon)
             _rate_scenario(fit, region, horizon, rate, cd)
             _four_year_scenarios(series, region)
             with st.expander("기간별 예측 수익률", expanded=False):

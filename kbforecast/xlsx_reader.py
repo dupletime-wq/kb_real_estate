@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from io import BytesIO
+from typing import Callable
 from zipfile import ZipFile
 from xml.etree import ElementTree as ET
 
@@ -54,12 +55,18 @@ def _sheet_paths(zf: ZipFile) -> list[tuple[str, str]]:
     return out
 
 
-def read_workbook_rows(file_bytes: bytes) -> dict[str, list[dict[int, str]]]:
-    """Return {sheet_name: [ {col_index: text}, ... ]} (empty cells omitted)."""
+def read_workbook_rows(file_bytes: bytes, sheet_filter: Callable[[str], bool] | None = None) -> dict[str, list[dict[int, str]]]:
+    """Return {sheet_name: [ {col_index: text}, ... ]} (empty cells omitted).
+
+    With `sheet_filter`, only sheets whose name it accepts are parsed; the others are never decompressed. The KB weekly workbook
+    carries two change-rate sheets that are as large as the index sheets and are not used by the model.
+    """
     result: dict[str, list[dict[int, str]]] = {}
     with ZipFile(BytesIO(file_bytes)) as zf:
         shared = _load_shared_strings(zf)
         for name, path in _sheet_paths(zf):
+            if sheet_filter is not None and not sheet_filter(name):
+                continue
             root = ET.fromstring(zf.read(path))
             rows: list[dict[int, str]] = []
             for row in root.findall("m:sheetData/m:row", NS_MAIN):
