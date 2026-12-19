@@ -1,0 +1,175 @@
+{
+  "script": "scripts/validate_jeonse.py report",
+  "created_utc": "2026-12-18T23:51:59+00:00",
+  "git": {
+    "commit": "400380c86510793370250399e3bf8e7cde1db51c",
+    "dirty": false,
+    "branch": "claude/v9-jeonse-research-1766097000"
+  },
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+  "packages": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1",
+    "requests": "2.34.2",
+    "streamlit": "1.68.0",
+    "plotly": "6.9.0",
+    "pytest": "9.1.1"
+  },
+  "workbook_sha256": "6efa44fdc13de455edb1e86d9858c34770e307af55f8ad5891d01dd916d02fc1",
+  "external_files": {},
+  "model_settings": {
+    "horizons": [
+      13,
+      26,
+      52,
+      78,
+      104
+    ],
+    "selection_end": "2017-12-31"
+  },
+  "feature_columns": [],
+  "first_origin": "2014-01-06",
+  "refit_every_weeks": 39,
+  "eval_step_weeks": 2,
+  "sample_counts": {
+    "candidates": [
+      "ALPHA03",
+      "ALPHA3",
+      "D0",
+      "D25",
+      "D75",
+      "J0",
+      "J1",
+      "J2",
+      "J2D",
+      "J3",
+      "J4",
+      "J6",
+      "J7",
+      "J8a",
+      "J8b",
+      "J8c"
+    ]
+  },
+  "runtime_seconds": 86.4,
+  "runtime_stages_seconds": {},
+  "random_seeds": {
+    "hgb_model": 0,
+    "numpy": null
+  },
+  "fit_runs": {
+    "ALPHA03_r39.meta.json": {
+      "git": {
+        "commit": "400380c86510793370250399e3bf8e7cde1db51c",
+        "dirty": false,
+        "branch": "claude/v9-jeonse-research-1766097000"
+      },
+      "runtime_seconds": 84.8,
+      "feature_count": 39,
+      "workbook_sha256": "6efa44fdc13de455edb1e86d9858c34770e307af55f8ad5891d01dd916d02fc1"
+    },
+    "ALPHA3_r39.meta.json": {
+      "git": {
+        "commit": "400380c86510793370250399e3bf8e7cde1db51c",
+        "dirty": false,
+        "branch": "claude/v9-jeonse-research-1766097000"
+      },
+      "runtime_seconds": 83.1,
+      "feature_count": 39,
+      "workbook_sha256": "6efa44fdc13de455edb1e86d9858c34770e307af55f8ad5891d01dd916d02fc1"
+    },
+    "J0_r39.meta.json": {
+      "git": {
+        "commit": "400380c86510793370250399e3bf8e7cde1db51c",
+        "dirty": false,
+        "branch": "claude/v9-jeonse-research-1766097000"
+      },
+      "runtime_seconds": 89.5,
+      "feature_count": 39,
+      "workbook_sha256": "6efa44fdc13de455edb1e86d9858c34770e307af55f8ad5891d01dd916d02fc1"
+    },
+    "J1_r39.meta.json": {
+      "git": {
+        "commit": "400380c86510793370250399e3bf8e7cde1db51c",
+        "dirty": false,
+        "branch": "claude/v9-jeonse-research-1766097000"
+      },
+      "runtime_seconds": 27.1,
+      "feature_count": 52,
+      "workbook_sha256": "6efa44fdc13de455edb1e86d9858c34770e307af55f8ad5891d01dd916d02fc1"
+    },
+    "J2D_r39.meta.json": {
+      "git": {
+        "commit": "400380c86510793370250399e3bf8e7cde1db51c",
+        "dirty": false,
+        "branch": "claude/v9-jeonse-research-1766097000"
+      },
+      "runtime_seconds": 99.9,
+      "feature_count": 43,
+      "workbook_sha256": "6efa44fdc13de455edb1e86d9858c34770e307af55f8ad5891d01dd916d02fc1"
+    },
+    "J2_r39.meta.json": {
+      "git": {
+        "commit": "400380c86510793370250399e3bf8e7cde1db51c",
+        "dirty": false,
+        "branch": "claude/v9-jeonse-research-1766097000"
+      },
+      "runtime_seconds": 111.8,
+      "feature_count": 52,
+      "workbook_sha256": "6efa44fdc13de455edb1e86d9858c34770e307af55f8ad5891d01dd916d02fc1"
+    },
+    "J3_r39.meta.json": {
+      "git": {
+        "commit": "400380c86510793370250399e3bf8e7cde1db51c",
+        "dirty": false,
+        "branch": "claude/v9-jeonse-research-1766097000"
+      },
+      "runtime_seconds": 115.9,
+      "feature_count": 52,
+      "workbook_sha256": "6efa44fdc13de455edb1e86d9858c34770e307af55f8ad5891d01dd916d02fc1"
+    },
+    "J4_r39.meta.json": {
+      "git": {
+        "commit": "400380c86510793370250399e3bf8e7cde1db51c",
+        "dirty": false,
+        "branch": "claude/v9-jeonse-research-1766097000"
+      },
+      "runtime_seconds": 99.2,
+      "feature_count": 47,
+      "workbook_sha256": "6efa44fdc13de455edb1e86d9858c34770e307af55f8ad5891d01dd916d02fc1"
+    },
+    "J8a_r39.meta.json": {
+      "git": {
+        "commit": "400380c86510793370250399e3bf8e7cde1db51c",
+        "dirty": false,
+        "branch": "claude/v9-jeonse-research-1766097000"
+      },
+      "runtime_seconds": 92.8,
+      "feature_count": 39,
+      "workbook_sha256": "6efa44fdc13de455edb1e86d9858c34770e307af55f8ad5891d01dd916d02fc1"
+    },
+    "J8b_r39.meta.json": {
+      "git": {
+        "commit": "400380c86510793370250399e3bf8e7cde1db51c",
+        "dirty": false,
+        "branch": "claude/v9-jeonse-research-1766097000"
+      },
+      "runtime_seconds": 95.9,
+      "feature_count": 39,
+      "workbook_sha256": "6efa44fdc13de455edb1e86d9858c34770e307af55f8ad5891d01dd916d02fc1"
+    },
+    "J8c_r39.meta.json": {
+      "git": {
+        "commit": "400380c86510793370250399e3bf8e7cde1db51c",
+        "dirty": false,
+        "branch": "claude/v9-jeonse-research-1766097000"
+      },
+      "runtime_seconds": 60.1,
+      "feature_count": 39,
+      "workbook_sha256": "6efa44fdc13de455edb1e86d9858c34770e307af55f8ad5891d01dd916d02fc1"
+    }
+  }
+}

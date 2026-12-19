@@ -81,9 +81,11 @@ def model_columns(fs: FeatureSet, use_macro: bool = False) -> list[str]:
     return [c for c in cols if c not in PRUNED_FEATURES]
 
 
-def blend_model(horizon: int) -> M.ModelFn:
-    alpha = RIDGE_ALPHA.get(horizon, 100000.0)
-    if horizon >= LONG_HORIZON:
+def blend_model(horizon: int, model_kind: str = "blend", alpha_scale: float = 1.0) -> M.ModelFn:
+    """The production model of an anchor: ridge alone from LONG_HORIZON on, otherwise the ridge + HGB blend. `model_kind="ridge"` forces ridge alone
+    and `alpha_scale` multiplies the ridge penalty (research options; the defaults are the production model)."""
+    alpha = RIDGE_ALPHA.get(horizon, 100000.0) * alpha_scale
+    if horizon >= LONG_HORIZON or model_kind == "ridge":
         return M.ridge_model(alpha)
     hgb_kw = HGB_KW.get(horizon, HGB_KW["default"])
     return M.blend([M.ridge_model(alpha), M.hgb_model(**hgb_kw)])
@@ -128,6 +130,11 @@ def fit_engine(
     base_cache: dict | None = None,
     extra_features: pd.DataFrame | None = None,
     extra_transform: dict | None = None,
+    columns: list[str] | None = None,
+    model_kind: str = "blend",
+    ridge_alpha_scale: float = 1.0,
+    train_window_weeks: int | None = None,
+    half_life_weeks: float | None = None,
 ) -> EngineFit:
     """Walk-forward fit at every anchor horizon (also yields the live-origin forecasts and calibrated intervals).
 
@@ -149,10 +156,15 @@ def fit_engine(
     `extra_features` adds columns to the model: a long frame indexed like the feature set (date, region) whose values at each date may use only
     information published by that date (the caller guarantees this; see kbforecast/external). Rows missing in it are NaN, which the models impute.
     `extra_transform` describes how they were built and becomes part of the model specification, next to the column names. Nothing is added by default.
+
+    Research options, all off by default (the defaults are the v8 model exactly): `columns` replaces the model's feature list, `model_kind="ridge"` drops
+    the trees, `ridge_alpha_scale` scales the ridge penalty, `train_window_weeks` trains only on the most recent origins and `half_life_weeks` weights
+    training rows by recency. Whatever is set is recorded in the settings and therefore in the model specification and its hash.
     """
     cache_prefix = None
     if base_cache is not None:
-        cache_prefix = (panel_content_hash(kb), bool(use_macro), observed_only, first_origin, refit_every, eval_step, frame_content_hash(extra_features))
+        cache_prefix = (panel_content_hash(kb), bool(use_macro), observed_only, first_origin, refit_every, eval_step, frame_content_hash(extra_features),
+                        model_kind, ridge_alpha_scale, train_window_weeks, half_life_weeks)
     fs_key = None if cache_prefix is None else ("fs", cache_prefix[0], cache_prefix[1])
     if fs_key is not None and fs_key in base_cache:
         fs = base_cache[fs_key]
@@ -160,7 +172,10 @@ def fit_engine(
         fs = build_features(kb, macro_weekly if use_macro else None)
         if fs_key is not None:
             base_cache[fs_key] = fs
-    cols = model_columns(fs, use_macro)
+    cols = model_columns(fs, use_macro) if columns is None else list(columns)
+    missing = [c for c in cols if c not in fs.X.columns]
+    if missing:
+        raise ValueError(f"unknown model column(s): {missing}")
     if extra_features is not None:
         extra = extra_features.reindex(fs.X.index).astype("float32")
         clash = [c for c in extra.columns if c in fs.X.columns]
@@ -187,14 +202,15 @@ def fit_engine(
     for i, h in enumerate(anchors):
         if progress:
             progress(i, len(anchors), f"{h}주 예측 모델 학습·검증 중")
-        cfg = WFConfig(horizon=h, first_origin=first_origin, eval_step=eval_step, refit_every=refit_every)
+        cfg = WFConfig(horizon=h, first_origin=first_origin, eval_step=eval_step, refit_every=refit_every, train_window_weeks=train_window_weeks, half_life_weeks=half_life_weeks)
+        model = blend_model(h, model_kind, ridge_alpha_scale)
         y = make_targets(fs.log_price, h, observed)
         pred_key = None if cache_prefix is None else ("pred", h, tuple(cols), cache_prefix)
         if pred_key is not None and pred_key in base_cache:
             pred = base_cache[pred_key].copy()
         else:
-            pred = walk_forward(fs, cols, blend_model(h), cfg, y=y)
-            pred = _append_live_origin(fs, cols, blend_model(h), h, pred, cfg, y)
+            pred = walk_forward(fs, cols, model, cfg, y=y)
+            pred = _append_live_origin(fs, cols, model, h, pred, cfg, y)
             if pred_key is not None:
                 base_cache[pred_key] = pred.copy()
         hist_mean = pooled_mean_baseline(fs, h, y)
@@ -236,6 +252,10 @@ def fit_engine(
     settings["observed_only_labels"] = observed is not None
     settings["interval_target"] = INTERVAL_TARGET
     settings["target"] = target
+    research = {"columns_override": list(columns)} if columns is not None else {}
+    research.update({k: v for k, v in (("model_kind", model_kind if model_kind != "blend" else None), ("ridge_alpha_scale", ridge_alpha_scale if ridge_alpha_scale != 1.0 else None),
+                                       ("train_window_weeks", train_window_weeks), ("half_life_weeks", half_life_weeks)) if v is not None})
+    settings["research_options"] = research
     settings["external_features"] = [] if extra_features is None else list(extra_features.columns)
     settings["external_transform"] = extra_transform or {}
     settings["drift"] = {"shrink": shrink, "from_horizon": DRIFT_FROM_HORIZON, "exempt": "서울 28개 시계열"} if shrink > 0 else {}
@@ -284,6 +304,7 @@ def model_spec(fit: EngineFit) -> dict:
         },
         "random_seeds": {"hgb": hgb_defaults.get("seed", 0)},
         "data_policy": DATA_POLICY_VERSION,
+        **({"research_options": s["research_options"]} if s.get("research_options") else {}),
     }
 
 
@@ -343,7 +364,15 @@ def _append_live_origin(fs: FeatureSet, cols: list[str], model_fn: M.ModelFn, h:
     live = usable & (row_pos == len(date_pos) - 1)
     if not live.any() or tr.sum() < cfg.min_train_rows:
         return pred
-    p = model_fn(X.loc[tr, cols], y.to_numpy()[tr], X.loc[live, cols])
+    last_pos = len(date_pos) - 1
+    if cfg.train_window_weeks is not None:
+        tr = tr & (row_pos > last_pos - cfg.train_window_weeks)
+        if tr.sum() < cfg.min_train_rows:
+            return pred
+    if cfg.half_life_weeks is None:
+        p = model_fn(X.loc[tr, cols], y.to_numpy()[tr], X.loc[live, cols])
+    else:
+        p = model_fn(X.loc[tr, cols], y.to_numpy()[tr], X.loc[live, cols], sample_weight=np.power(0.5, (last_pos - row_pos[tr]) / float(cfg.half_life_weeks)))
     extra = pd.DataFrame({"y": y.to_numpy()[live], "pred": p}, index=X.index[live])
     kept = pred[pred.index.get_level_values("date") != last] if len(pred) else pred
     return pd.concat([kept, extra]).sort_index()
