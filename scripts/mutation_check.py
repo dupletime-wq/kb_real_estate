@@ -43,6 +43,13 @@ MUTATIONS = [
     ("the ECOS key is not scrubbed from errors", "kbforecast/rates_update.py", "return text.replace(secret, \"***\") if secret else text", "return text", "tests/test_weekly.py -k scrubbed"),
     ("stale rates are not flagged", "kbforecast/rates_update.py", "stale = lag > STALE_AFTER_DAYS", "stale = False", "tests/test_weekly.py -k stale_series"),
     ("hub content hash left out of the fingerprint", "kbforecast/hub.py", "fingerprint=f\"{kb.fingerprint}+hub{new_dates[-1]:%Y%m%d}+{content[:10]}\"", "fingerprint=f\"{kb.fingerprint}+hub{new_dates[-1]:%Y%m%d}\"", "tests/test_hub.py -k same_date"),
+    ("K-HAI becomes available on its quarter-end date (no publication lag)", "kbforecast/external/availability.py", "assumed = obs + pd.Timedelta(days=int(lag_days))", "assumed = obs",
+     "tests/test_khai.py -k 'not_available_on_its_period_end or switch_exactly or not_yet_available or longer_assumed'"),
+    ("the as-of join looks forward in time", "kbforecast/external/availability.py", "direction=\"backward\"", "direction=\"forward\"", "tests/test_khai.py -k 'switch_exactly or not_yet_available or cutting_off'"),
+    ("trailing K-HAI statistics include future quarters", "kbforecast/external/khai_features.py", "out[\"khai_yoy\"] = levels / levels.shift(4) - 1.0", "out[\"khai_yoy\"] = levels / levels.shift(-4) - 1.0", "tests/test_khai.py -k 'trailing_statistics'"),
+    ("the K6 residual uses the current quarter in its own regression", "kbforecast/external/khai_features.py", "hist = data.iloc[:i].dropna()", "hist = data.iloc[: i + 1].dropna()", "tests/test_khai.py -k residual_feature"),
+    ("the second stage trains on labels that have not closed", "kbforecast/research/second_stage.py", "closed = np.flatnonzero(positions + horizon <= origin_pos)", "closed = np.flatnonzero(positions <= origin_pos)", "tests/test_research_tools.py -k second_stage"),
+    ("a second K-HAI vintage is accepted silently", "kbforecast/external/khai.py", "if df.duplicated([\"region\", \"observation_period\"]).any():", "if False:", "tests/test_khai.py -k second_vintage"),
     ("the causal rate hash looks past the origin", "kbforecast/hashing.py", "frame = s.frame if as_of is None else s.frame[pd.to_datetime(s.frame[\"date\"]) <= pd.Timestamp(as_of)]", "frame = s.frame", "tests/test_forecastlog.py -k rate_refresh"),
 ]
 
