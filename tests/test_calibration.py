@@ -191,3 +191,67 @@ def test_engine_jeonse_drift_and_long_horizon_intervals():
     both = wide.predictions[52].dropna(subset=["lo", "hi"])
     assert (both["hi"] - both["lo"]).mean() > (d["hi"] - d["lo"]).mean()
     assert jeonse.settings["robust_intervals"]["floor_q90_multiple"] == 1.0 and jeonse.settings["target"] == "jeonse"
+
+
+# ----------------------------------------------------------------------------- regression against the v8 engine (PR #8, commit d511d4d)
+def _golden(name: str) -> dict:
+    import json
+    from pathlib import Path
+
+    return json.loads((Path(__file__).parent / "golden" / name).read_text(encoding="utf-8"))
+
+
+def _check_against_golden(fit, golden: dict) -> None:
+    for h, g in golden.items():
+        df = fit.predictions[int(h)]
+        live = df.xs(fit.last_date, level="date")
+        assert len(df) == g["rows"] and int(df["y"].notna().sum()) == g["realised"] and int(df["lo"].notna().sum()) == g["interval_rows"]
+        np.testing.assert_allclose([df["pred"].sum(), df["lo"].dropna().sum(), df["hi"].dropna().sum()], [g["pred_sum"], g["lo_sum"], g["hi_sum"]], rtol=1e-6, atol=1e-9)
+        for column, key in (("pred", "live_pred"), ("lo", "live_lo"), ("hi", "live_hi")):
+            for region, value in g[key].items():
+                assert np.isclose(live.loc[region, column], value, rtol=1e-6, atol=1e-9), (h, column, region)
+
+
+def test_target_sale_is_unchanged_from_the_v8_engine():
+    """Golden values were produced by the unmodified v8 code (commit d511d4d) on this synthetic panel: the default call must not move."""
+    from kbforecast.engine import fit_engine
+
+    kb = make_panel(extra_cities=60)
+    kw = dict(anchors=(13, 52, 104), first_origin="2013-01-07", refit_every=52, eval_step=4)
+    golden = _golden("v8_synthetic_golden.json")
+    _check_against_golden(fit_engine(kb, **kw), golden["sale"])
+    _check_against_golden(fit_engine(kb.swap_target(), **kw), golden["jeonse"])  # a swapped panel through the default (sale) path
+
+
+def test_target_jeonse_is_unchanged_from_the_v8_engine():
+    from kbforecast.engine import fit_engine
+
+    kb = make_panel(extra_cities=60)
+    kw = dict(anchors=(13, 52, 104), first_origin="2013-01-07", refit_every=52, eval_step=4)
+    golden = _golden("v8_synthetic_golden_target.json")
+    _check_against_golden(fit_engine(kb, target="sale", **kw), golden["sale"])
+    _check_against_golden(fit_engine(kb.swap_target(), target="jeonse", **kw), golden["jeonse"])  # drift correction and interval settings of v8
+
+
+# ----------------------------------------------------------------------------- external feature hook
+def test_extra_features_reach_the_models_the_spec_and_the_cache_key_and_are_off_by_default():
+    from kbforecast.engine import fit_engine, model_spec
+    from kbforecast.hashing import canonical_hash
+
+    kb = make_panel(extra_cities=60)
+    kw = dict(anchors=(13,), first_origin="2013-01-07", refit_every=52, eval_step=4)
+    base = fit_engine(kb, **kw)
+    assert base.settings["external_features"] == [] and not any(c.startswith("ext_") for c in base.columns)
+    fs = build_features(kb)
+    rng = np.random.default_rng(0)
+    signal = pd.DataFrame({"ext_signal": (fs.X["r8"].fillna(0) * 5 + rng.normal(0, 0.01, len(fs.X))).to_numpy()}, index=fs.X.index)  # informative by construction
+    cache: dict = {}
+    with_ext = fit_engine(kb, extra_features=signal, extra_transform={"name": "unit-test", "lag_days": 0}, base_cache=cache, **kw)
+    assert "ext_signal" in with_ext.columns and with_ext.settings["external_features"] == ["ext_signal"]
+    assert not np.allclose(with_ext.predictions[13]["pred"].to_numpy(), base.predictions[13]["pred"].to_numpy())  # the column changes the forecast
+    assert canonical_hash(model_spec(with_ext)) != canonical_hash(model_spec(base))
+    other = fit_engine(kb, extra_features=signal * 2, extra_transform={"name": "unit-test", "lag_days": 0}, base_cache=cache, **kw)
+    assert other.settings["external_features"] == with_ext.settings["external_features"]  # same names ...
+    assert sum(1 for k in cache if k[0] == "pred") == 2  # ... different values (scaled): a different cache entry, never a stale reuse
+    with pytest.raises(ValueError):
+        fit_engine(kb, extra_features=pd.DataFrame({"r1": 0.0}, index=fs.X.index), **kw)

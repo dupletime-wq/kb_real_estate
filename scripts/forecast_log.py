@@ -11,7 +11,7 @@ live-origin forecasts of every anchor horizon with commit / data fingerprint / m
                    (labelled "<ENGINE_VERSION>-off"); logging both on every origin is what lets `score` compare them on identical rows
   jeonse-centered  candidate, jeonse only: the 52+ week interval floor measured around the average return instead of around zero
                    (labelled "<ENGINE_VERSION>-jeonse-centered")
-Run it each time new weeks arrive (the file name carries origin date, data id, target, variant and a configuration hash, so a repeat on the
+Run it each time new weeks arrive (or let `scripts/run_weekly.py` / the weekly workflow do it) (the file name carries origin date, data id, target, variant and a configuration hash, so a repeat on the
 same data does nothing, revised data or another model version never overwrites an earlier record). `score` compares matured entries with
 prices that were actually observed, per target and variant, and pairs `current` with `off` on identical rows. Commit the log directory; do
 not edit entries after the fact. A full `log` run fits the engine once per target and variant (about 2-3 minutes each).
@@ -28,16 +28,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from kbforecast.engine import ENGINE_VERSION, fit_engine  # noqa: E402
 from kbforecast.forecastlog import TARGETS, compare_variants, load_log, score_log, summarize, write_log  # noqa: E402
+from kbforecast.forward_candidates import CANDIDATES  # noqa: E402
 from kbforecast.hub import extend_kb_panel, fetch_hub  # noqa: E402
 from kbforecast.kb_panel import parse_kb_panel, seoul_region_keys  # noqa: E402
 from kbforecast.overlay import load_base_rate, load_cd91  # noqa: E402
 
-# name -> (variant label in the log, fit_engine overrides, targets it applies to)
-VARIANTS = {
-    "current": (ENGINE_VERSION, {}, TARGETS),
-    "off": (f"{ENGINE_VERSION}-off", {"drift_shrink": 0.0, "robust_intervals": False}, TARGETS),
-    "jeonse-centered": (f"{ENGINE_VERSION}-jeonse-centered", {"interval_floor_centered": True}, ("jeonse",)),
-}
+VARIANTS = {name: (label, overrides, applies) for name, (label, overrides, applies, _doc) in CANDIDATES.items()}  # name -> (log label, fit_engine overrides, targets)
 
 
 def load_panel(path: Path, use_hub: bool):
@@ -54,7 +50,8 @@ def main() -> None:
     parser.add_argument("workbook", type=Path)
     parser.add_argument("--hub", action="store_true", help="extend the workbook with newer weeks from the KB data hub first")
     parser.add_argument("--log-dir", type=Path, default=Path("forecast_log"))
-    parser.add_argument("--all-regions", action="store_true", help="log all 197 regions (default: Seoul series, national and the aggregates)")
+    parser.add_argument("--seoul-only", action="store_true", help="log only the Seoul series, the national series and the aggregates (the default is every region that has a forecast)")
+    parser.add_argument("--dry-run", action="store_true", help="compute and report what would be logged, write nothing")
     parser.add_argument("--targets", default=",".join(TARGETS), help="comma-separated: sale, jeonse")
     parser.add_argument("--variants", default="current,off", help=f"comma-separated, from {', '.join(VARIANTS)}")
     parser.add_argument("--note", default="")
@@ -67,7 +64,8 @@ def main() -> None:
         unknown = [t for t in targets if t not in TARGETS] + [v for v in variants if v not in VARIANTS]
         if unknown:
             parser.error(f"unknown target or variant: {unknown}")
-        regions = None if args.all_regions else seoul_region_keys(kb.hierarchy) | {"전국", "수도권", "6개광역시", "기타지방"}
+        regions = seoul_region_keys(kb.hierarchy) | {"전국", "수도권", "6개광역시", "기타지방"} if args.seoul_only else None
+        cache: dict = {}  # variants of one target share the feature set and the base predictions
         for target in targets:
             model_kb = kb if target == "sale" else kb.swap_target()
             rate, cd = (load_base_rate(None), load_cd91(None)) if target == "sale" else (None, None)  # the Seoul rate overlay is for the sale index only
@@ -75,8 +73,8 @@ def main() -> None:
                 label, overrides, applies_to = VARIANTS[name]
                 if target not in applies_to:
                     continue
-                fit = fit_engine(model_kb, rate=rate, cd=cd, target=target, **overrides)
-                _, message = write_log(fit, kb, args.log_dir, regions, args.note, target=target, variant=label)
+                fit = fit_engine(model_kb, rate=rate, cd=cd, target=target, base_cache=cache, **overrides)
+                _, message = write_log(fit, kb, args.log_dir, regions, args.note, target=target, variant=label, rate=rate, cd=cd, dry_run=args.dry_run)
                 print(f"[{target} / {label}] {message}")
         return
     log = load_log(args.log_dir)

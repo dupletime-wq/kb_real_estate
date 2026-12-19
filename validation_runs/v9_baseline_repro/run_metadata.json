@@ -1,0 +1,138 @@
+{
+  "script": "scripts/validate_calibration.py",
+  "created_utc": "2026-12-18T22:47:19+00:00",
+  "git": {
+    "commit": "d511d4d60f19c3adbbabfb7d2ba6c56d0b2fc1a2",
+    "dirty": true,
+    "branch": "claude/v9-forward-automation-1766095000"
+  },
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+  "packages": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1",
+    "requests": "2.34.2",
+    "streamlit": "1.68.0",
+    "plotly": "6.9.0",
+    "pytest": "9.1.1"
+  },
+  "workbook_sha256": "6efa44fdc13de455edb1e86d9858c34770e307af55f8ad5891d01dd916d02fc1",
+  "external_files": {
+    "base_rate.csv": {
+      "path": "/home/user/kb_real_estate/kbforecast/data/base_rate.csv",
+      "sha256": "e6c6b15dfec47219c7b99d2ccb18ca6939d196b3e4fde04b82f447e0cd26446a",
+      "bytes": 862,
+      "retrieved_at": null,
+      "modified_utc": "2026-12-18T13:48:34+00:00",
+      "note": "known through 2026-09-26"
+    },
+    "cd91.csv": {
+      "path": "/home/user/kb_real_estate/kbforecast/data/cd91.csv",
+      "sha256": "edf9f3855f60404e9375cd31e1d05af5f18cd72f2c4617039b8cde217d21d943",
+      "bytes": 93440,
+      "retrieved_at": null,
+      "modified_utc": "2026-12-18T13:48:34+00:00",
+      "note": "known through 2026-09-28"
+    }
+  },
+  "model_settings": {
+    "script": "scripts/validate_calibration.py",
+    "git_commit": "d511d4d60f19c3adbbabfb7d2ba6c56d0b2fc1a2+dirty",
+    "data_fingerprint": "6efa44fdc13de455edb1e86d9858c34770e307af55f8ad5891d01dd916d02fc1",
+    "last_date": "2026-12-14",
+    "engine_version": "v8",
+    "drift_shrink": {
+      "sale": 0.0,
+      "jeonse": 0.5
+    },
+    "drift_from_horizon": 26,
+    "robust_interval_from": 52,
+    "interval_vol_buffer": 0.001,
+    "interval_floor": {
+      "sale": 1.0,
+      "jeonse": 1.0
+    },
+    "interval_floor_centered": {
+      "sale": false,
+      "jeonse": false
+    },
+    "refit_every": 39,
+    "eval_step": 2,
+    "first_origin": "2014-01-06",
+    "labels": "observed only"
+  },
+  "feature_columns": [
+    "r1",
+    "r4",
+    "r8",
+    "acc13",
+    "acc26",
+    "r2",
+    "r6",
+    "r39",
+    "buyer_lvl",
+    "buyer_d4",
+    "buyer_d13",
+    "sale_txn_lvl",
+    "sale_txn_d4",
+    "sale_txn_d13",
+    "jeonse_supply_lvl",
+    "jeonse_supply_d4",
+    "jeonse_supply_d13",
+    "buyer_d8",
+    "buyer_d26",
+    "buyer_ma4dev",
+    "buyer_dev156",
+    "sale_txn_d8",
+    "sale_txn_d26",
+    "sale_txn_ma4dev",
+    "sale_txn_dev156",
+    "jeonse_supply_d8",
+    "jeonse_supply_d26",
+    "jeonse_supply_ma4dev",
+    "jeonse_supply_dev156",
+    "buyer_dd26",
+    "buyer_dd52",
+    "buyer_up26",
+    "sale_txn_dd26",
+    "jeonse_supply_dd26",
+    "jeonse_txn_dd26",
+    "rel13",
+    "rel26",
+    "cs_rank13",
+    "cs_rank26"
+  ],
+  "first_origin": "2014-01-06",
+  "refit_every_weeks": 39,
+  "eval_step_weeks": 2,
+  "sample_counts": {
+    "evaluation_rows_all_regions": {
+      "sale_h13_rows": 56169,
+      "sale_h26_rows": 57044,
+      "sale_h39_rows": 55341,
+      "sale_h52_rows": 52785,
+      "sale_h78_rows": 51966,
+      "sale_h104_rows": 50091,
+      "jeonse_h13_rows": 56169,
+      "jeonse_h26_rows": 57044,
+      "jeonse_h39_rows": 55341,
+      "jeonse_h52_rows": 52785,
+      "jeonse_h78_rows": 51966,
+      "jeonse_h104_rows": 50091
+    }
+  },
+  "runtime_seconds": 657.7,
+  "runtime_stages_seconds": {
+    "parse_workbook": 6.2,
+    "fit_sale_off": 153.8,
+    "fit_sale_current": 171.4,
+    "fit_jeonse_off": 163.7,
+    "fit_jeonse_current": 161.4
+  },
+  "random_seeds": {
+    "hgb_model": 0,
+    "numpy": null
+  }
+}

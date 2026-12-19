@@ -109,3 +109,28 @@ def test_price_crawl_aligns_prices_with_dates_and_descends_into_named_cities():
     assert set(nodes) == {"0000000000", "4100000000", "4111000000", "4111100000"}
     assert list(nodes["4111100000"]) == [100.0, 101.0, 102.0]  # the trailing 0.15 is not a price
     assert nodes["0000000000"].index[-1] == pd.Timestamp("2026-09-21")
+
+
+def test_a_changed_value_on_the_same_hub_date_changes_the_fingerprint_and_is_reported():
+    """The old fingerprint (workbook hash + last hub date) did not move when the hub revised a value of a week it had already published."""
+    kb = make_panel()
+    first, report_a = extend_kb_panel(kb, _hub_for(kb))
+    hub = _hub_for(kb)
+    key = next(iter(hub.prices["sale"]))
+    hub.prices["sale"][key].iloc[-1] *= 1.0001  # same dates, one revised value
+    second, report_b = extend_kb_panel(kb, hub)
+    assert report_a.new_dates == report_b.new_dates  # the same weeks ...
+    assert first.fingerprint != second.fingerprint and report_a.content_hash != report_b.content_hash  # ... but a different snapshot
+    assert first.fingerprint.startswith(kb.fingerprint) and second.provenance["hub_content_hash"] == report_b.content_hash
+    assert second.provenance["hub_applied"] and second.provenance["hub_new_dates"] == [str(d.date()) for d in report_b.new_dates]
+    again, report_c = extend_kb_panel(kb, _hub_for(kb))
+    assert again.fingerprint == first.fingerprint  # an identical hub gives an identical fingerprint
+
+
+def test_estimated_sentiment_scopes_are_recorded_in_the_provenance():
+    kb = make_panel()
+    ext, report = extend_kb_panel(kb, _hub_for(kb))
+    assert set(report.proxied_scopes) == {"강북14개구", "강남11개구"} == set(ext.provenance["proxied_scopes"])
+    assert report.code == "applied" and ext.provenance["hub_updated"] == "20990101"
+    unchanged, nothing = extend_kb_panel(ext, _hub_for(kb))  # the hub has nothing newer than the extended panel
+    assert nothing.applied is False and nothing.code == "no_new_weeks" and unchanged is ext

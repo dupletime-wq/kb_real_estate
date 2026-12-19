@@ -1,0 +1,4 @@
+{
+  "enabled": ["current", "off", "jeonse-centered"],
+  "note": "Only candidates chosen for forward validation run every week. current = the engine as it is; off = v8 corrections switched off (reference); jeonse-centered = the jeonse interval candidate registered in PR #8. Research candidates are added here only after they pass the adoption criteria in docs/research_v9.md."
+}

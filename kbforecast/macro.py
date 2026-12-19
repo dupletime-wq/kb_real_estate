@@ -56,9 +56,12 @@ def fetch_series(spec: MacroSpec, api_key: str, end: pd.Timestamp | None = None,
     daily = spec.cycle == "D"
     start_s, end_s = ("20030101", end.strftime("%Y%m%d")) if daily else ("200301", end.strftime("%Y%m"))
     url = "/".join([ECOS_URL, api_key, "json", "kr", "1", "100000", spec.stat_code, spec.cycle, start_s, end_s, *spec.items])
-    response = requests.get(url, timeout=timeout)
-    response.raise_for_status()
-    payload = response.json()
+    try:
+        response = requests.get(url, timeout=timeout)
+        response.raise_for_status()
+        payload = response.json()
+    except Exception as exc:  # the key is part of the URL and requests puts the URL in its error messages: scrub it
+        raise RuntimeError(str(exc).replace(api_key, "***")) from None
     block = payload.get("StatisticSearch")
     if block is None:
         raise RuntimeError(payload.get("RESULT", {}).get("MESSAGE", "ECOS 응답을 해석하지 못했습니다."))

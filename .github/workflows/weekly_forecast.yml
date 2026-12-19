@@ -1,0 +1,95 @@
+name: weekly-forecast
+
+# Weekly forward validation: fetch the KB workbook, extend it with the newest hub weeks, refresh the rates, log every enabled
+# candidate once per origin, score what has matured and build the report.
+#
+# Schedule: KB's weekly series is dated on Mondays and its data hub reports the Monday as its own update date (checked 2026-12-18), so the run
+# starts Monday 11:17 KST (02:17 UTC) and repeats Tuesday and Wednesday. The exact publication hour is not verified, and the run is idempotent:
+# if nothing newer than what is logged exists it fits nothing and writes nothing, so the repeats cost a minute.
+#
+# Nothing is pushed to the default branch. New entries are written to a working copy of the data branch `forward-log-data` and uploaded as an
+# artifact; they are pushed to that branch only when publishing is switched on (repository variable FORWARD_LOG_PUBLISH=true, or the manual
+# input `publish`). Required configuration: see docs/weekly_automation.md.
+on:
+  schedule:
+    - cron: "17 2 * * 1"
+    - cron: "17 2 * * 2"
+    - cron: "17 2 * * 3"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Compute and report, but write no log entry"
+        type: boolean
+        default: true
+      publish:
+        description: "Push new entries to the forward-log-data branch"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly-forecast
+  cancel-in-progress: false
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write  # only used by the publish step, and only for the forward-log-data branch
+    env:
+      KB_WORKBOOK_URL: ${{ secrets.KB_WORKBOOK_URL }}
+      KB_WORKBOOK_TOKEN: ${{ secrets.KB_WORKBOOK_TOKEN }}
+      ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      PUBLISH: ${{ (github.event_name == 'workflow_dispatch' && inputs.publish) || vars.FORWARD_LOG_PUBLISH == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Working copy of the data branch
+        run: |
+          if git ls-remote --exit-code --heads origin forward-log-data >/dev/null 2>&1; then
+            git fetch --no-tags origin forward-log-data
+            git worktree add data FETCH_HEAD
+          else
+            echo "::notice::branch forward-log-data does not exist yet; starting it as an empty orphan branch"
+            git worktree add --orphan -b forward-log-data data
+          fi
+      - name: Weekly run
+        run: |
+          args=(--log-dir data/forward_log --existing-log-dir forecast_log --report-dir data/forward_reports/latest)
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          python scripts/run_weekly.py "${args[@]}"
+      - name: Upload logs and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: forward-validation-${{ github.run_id }}
+          path: |
+            data/forward_log
+            data/forward_reports
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Publish to the forward-log-data branch
+        if: env.PUBLISH == 'true' && env.DRY_RUN != 'true'
+        run: |
+          cd data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A forward_log forward_reports
+          if git diff --cached --quiet; then echo "nothing new to publish"; exit 0; fi
+          git commit -m "Forward validation data: ${GITHUB_RUN_ID}"
+          git push origin HEAD:forward-log-data
