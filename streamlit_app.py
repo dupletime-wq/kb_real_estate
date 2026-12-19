@@ -12,6 +12,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import streamlit as st
 
+from kbforecast import dashboard as dash
 from kbforecast.engine import ENGINE_VERSION, EngineFit, fit_engine, forecast_region, validation_summary
 from kbforecast.hub import HubData, HubReport, extend_kb_panel, fetch_hub
 from kbforecast.indicators import IndicatorResult, evaluate_indicators
@@ -24,6 +25,7 @@ APP_TITLE = "KB 부동산 시세 예측 대시보드"
 CACHE_DIR = Path(".cache")
 HUB_TTL_SECONDS = 6 * 3600
 HORIZONS = (13, 26, 52, 104)
+VIEWS = ("예측·검증", "전향 검증", "데이터 상태", "보조지표 연구")  # only the first one fits the engine; the others read logs and data files
 PROVINCE_ORDER = (
     "서울특별시", "경기도", "인천광역시", "부산광역시", "대구광역시", "대전광역시", "울산광역시", "(구)광주광역시",
     "전남광주통합특별시", "세종특별자치시", "강원특별자치도", "충청북도", "충청남도", "전북특별자치도",
@@ -499,6 +501,136 @@ def _rank_tab(fit: EngineFit, kb: KBPanel, horizon: int) -> None:
     st.caption(f"{anchor}주 후 누적 수익률 예측(기준일 {fit.last_date.date()}). 하단·상단은 예측구간입니다.")
 
 
+# ----------------------------------------------------------------------------- forward validation, data status and research views (no engine fit)
+@st.cache_data(show_spinner=False)
+def _scored_cached(signature: tuple, kb_fingerprint: str, _kb: KBPanel, _dirs: tuple[str, ...]) -> pd.DataFrame:
+    return dash.load_scored([Path(d) for d in _dirs], _kb)
+
+
+def _forward_view(kb: KBPanel, hub_report: HubReport | None, hub_problem: str | None) -> None:
+    st.subheader("전향 검증 — 실제 미래 예측 성적")
+    st.info(
+        "이 화면의 성적은 **결과가 나오기 전에 기록한 예측**을 이후 실제 관측값으로 채점한 것입니다. '예측·검증' 화면의 과거 백테스트(walk-forward)와는 다릅니다. "
+        "후보를 같은 과거 자료에서 고른 선택 편향이 없는 유일한 증거이지만, 성숙한 원점이 적을 때는 우열을 판단하지 마세요."
+    )
+    dirs = dash.default_log_dirs()
+    if not dirs:
+        st.warning("전향 기록 디렉터리(`forecast_log/`, `forward_log/`)를 찾지 못했습니다. `scripts/forecast_log.py log` 또는 주간 자동화(docs/weekly_automation.md)로 기록을 만드세요.")
+        return
+    scored = _scored_cached(dash.log_signature(dirs), kb.fingerprint, kb, tuple(str(d) for d in dirs))
+    ov = dash.overview(scored)
+    cols = st.columns(4)
+    cols[0].metric("성숙한 예측 원점", f"{ov['origins_matured']}개", help="채점된 예측이 있는 원점 수(전체 기록 원점 %d개)" % ov["origins"])
+    cols[1].metric("성숙한 예측 건수", f"{ov['matured']:,}")
+    cols[2].metric("만기 전 예측", f"{ov['pending']:,}", help=f"채점에서 제외된 무효·소급 건수 {ov['excluded']:,}")
+    cols[3].metric("다음 만기일", "-" if ov["next_maturity"] is None else str(pd.Timestamp(ov["next_maturity"]).date()))
+    opts = dash.options(scored)
+    if not opts:
+        st.info("기록된 예측이 없습니다.")
+        return
+    c1, c2, c3 = st.columns(3)
+    target = c1.selectbox("대상", list(opts), format_func=lambda t: dash.TARGET_LABELS.get(t, t), key="fwd_target")
+    regions = dash.regions_for(kb, scored, target)
+    region = c2.selectbox("지역", regions, index=regions.index("서울특별시") if "서울특별시" in regions else 0, key="fwd_region")
+    horizons = opts[target]["horizons"]
+    horizon = c3.selectbox("예측 기간", horizons, index=horizons.index(dash.default_horizon(scored, target)), format_func=lambda h: f"{h}주", key="fwd_horizon")
+    variants = st.multiselect("비교할 모델", opts[target]["variants"], default=opts[target]["variants"], key="fwd_variants")
+    if not variants:
+        st.info("비교할 모델을 하나 이상 고르세요.")
+        return
+    scope = st.radio("집계 범위", ["선택 지역", "서울 28개 시리즈 평균"], horizontal=True, key="fwd_scope")
+    seoul = dash.seoul_keys(kb)
+    kind = "region" if scope == "선택 지역" else "seoul"
+    table = dash.summary_by_variant(scored[scored["variant"].isin(variants)], target, horizon, region, seoul, kind)
+    if table.empty:
+        nxt = ov["next_maturity"]
+        st.info("선택한 조건에서 아직 성숙해 채점된 예측이 없습니다." + (f" 가장 이른 만기일은 {pd.Timestamp(nxt).date()}입니다." if nxt is not None else ""))
+    else:
+        shown = table.rename(columns={"variant": "모델", "origins": "원점 수", "n": "건수", "MAE_pp": "평균오차(%p)", "bias_pp": "편향(%p)", "no_change_MAE_pp": "무변화 평균오차(%p)",
+                                       "direction_hit": "방향 적중률", "interval_coverage": "구간 적중률", "interval_width_pp": "구간 폭(%p)", "winkler90_pp": "구간점수(%p)", "improve_vs_no_change_pct": "무변화 대비 개선(%)", "sample": "표본"})
+        st.dataframe(shown, hide_index=True, width="stretch", column_config={c: st.column_config.NumberColumn(format="%.2f") for c in ("평균오차(%p)", "편향(%p)", "무변화 평균오차(%p)", "구간 폭(%p)", "구간점수(%p)", "무변화 대비 개선(%)")}
+                     | {"방향 적중률": st.column_config.NumberColumn(format="%.2f"), "구간 적중률": st.column_config.NumberColumn(format="%.2f")})
+        if (table["origins"] < dash.MIN_ORIGINS_FOR_INFERENCE).any():
+            st.warning(f"**표본 부족**: 성숙한 원점이 {dash.MIN_ORIGINS_FOR_INFERENCE}개 미만이라 모델 간 우열이나 구간 적중률의 높고 낮음을 해석하지 않습니다.")
+    cum = dash.cumulative_mae(scored, target, horizon, region, variants, seoul, kind)
+    if not cum.empty:
+        fig = go.Figure()
+        for variant, g in cum.groupby("variant"):
+            fig.add_trace(go.Scatter(x=g["target_date"], y=g["cumulative_mae_pp"], mode="lines+markers", name=variant))
+        fig.update_layout(title="누적 평균오차(성숙한 원점 기준, %p)", yaxis_title="%p", xaxis_title="만기일", height=360, margin=dict(l=10, r=10, t=50, b=10))
+        st.plotly_chart(fig, width="stretch")
+    pva = dash.prediction_vs_actual(scored, target, horizon, region, variants)
+    if not pva.empty:
+        fig = go.Figure()
+        for variant, g in pva.groupby("variant"):
+            fig.add_trace(go.Scatter(x=g["target_date"], y=g["pred_pct"], mode="lines+markers", name=f"{variant} 예측"))
+        done = pva[pva["matured"]].drop_duplicates(["target_date"])
+        if not done.empty:
+            fig.add_trace(go.Scatter(x=done["target_date"], y=done["y_pct"], mode="markers", name="실현값", marker=dict(color="black", size=9, symbol="diamond")))
+        fig.update_layout(title=f"{region} {horizon}주 후 수익률(%): 예측과 실현", yaxis_title="%", xaxis_title="만기일", height=380, margin=dict(l=10, r=10, t=50, b=10))
+        st.plotly_chart(fig, width="stretch")
+        with st.expander("예측·실현 값"):
+            st.dataframe(pva[["variant", "origin", "target_date", "pred_pct", "lo_pct", "hi_pct", "y_pct", "matured", "invalid_reason"]], hide_index=True, width="stretch")
+
+
+def _status_view(kb: KBPanel, hub_report: HubReport | None, hub_problem: str | None) -> None:
+    st.subheader("데이터 상태")
+    key = ecos_api_key()
+    rows = dash.data_status(kb, load_rate(key), load_cd(key), hub_report, hub_problem)
+    icons = {"ok": "✅", "warn": "⚠️", "missing": "⛔", "info": "ℹ️"}
+    table = pd.DataFrame([{"상태": icons.get(r["state"], ""), "항목": r["item"], "값": r["value"], "설명": r["note"]} for r in rows])
+    st.dataframe(table, hide_index=True, width="stretch")
+    summary = dash.automation_status()
+    if summary and summary.get("steps"):
+        with st.expander("마지막 자동화 실행의 단계별 결과"):
+            st.dataframe(pd.DataFrame(summary["steps"])[["name", "status", "seconds", "message"]], hide_index=True, width="stretch")
+    st.caption("금리 자료가 KB 자료보다 오래되었으면 최근 금리 변화가 서울 금리 보정에 들어가지 않습니다. 자동 갱신에는 ECOS 인증키가 필요합니다(docs/weekly_automation.md).")
+
+
+def _research_view(kb: KBPanel, hub_report: HubReport | None, hub_problem: str | None) -> None:
+    st.subheader("보조지표 연구 (예측에 사용되지 않음)")
+    st.warning(
+        "이 화면의 지표는 **연구용 후보**입니다. 운영 모델에는 쓰이지 않으며, 사전 등록한 평가에서 K-HAI가 서울 매매 예측을 개선하지 못했습니다(docs/research_v9_khai.md). "
+        "아래 그래프는 현황 참고용이고 예측이 개선되었다는 뜻이 아닙니다."
+    )
+    khai = dash.khai_series()
+    if khai is None:
+        st.info("K-HAI 데이터 파일(`data/external/khai_regional_qy.csv`)이 없어 이 화면을 표시하지 않습니다. `python scripts/fetch_external.py khai`로 받을 수 있습니다.")
+    else:
+        levels = khai.pivot(index="observation_date", columns="region", values="value").sort_index()
+        seoul = levels["서울"]
+        pct = seoul.rolling(20, min_periods=20).apply(lambda w: float((w <= w[-1]).mean()) * 100, raw=True)
+        c = st.columns(3)
+        c[0].metric("서울 K-HAI 최신", f"{seoul.iloc[-1]:.1f}", help=f"{seoul.index[-1].date()} 분기 말 기준(발표는 보통 분기 종료 후 약 3개월)")
+        c[1].metric("최근 20분기 내 백분위", "-" if pd.isna(pct.iloc[-1]) else f"{pct.iloc[-1]:.0f}%")
+        c[2].metric("서울 − 전국", f"{seoul.iloc[-1] - levels['전국'].iloc[-1]:+.1f}")
+        fig = go.Figure()
+        for name in ("서울", "경기", "인천", "전국"):
+            if name in levels:
+                fig.add_trace(go.Scatter(x=levels.index, y=levels[name], mode="lines", name=name))
+        fig.update_layout(title="K-HAI 장기 추이(높을수록 구입 부담이 큼)", height=380, margin=dict(l=10, r=10, t=50, b=10))
+        st.plotly_chart(fig, width="stretch")
+        gap = go.Figure()
+        for name in ("전국", "경기"):
+            if name in levels:
+                gap.add_trace(go.Scatter(x=levels.index, y=seoul - levels[name], mode="lines", name=f"서울 − {name}"))
+        gap.update_layout(title="서울과 다른 지역의 부담 차이", height=320, margin=dict(l=10, r=10, t=50, b=10))
+        st.plotly_chart(gap, width="stretch")
+        st.caption("출처: 한국주택금융공사, 주택금융통계시스템(HOUSTAT). 최신 개정본이며 당시 공개된 값이 아닐 수 있습니다.")
+    sent = go.Figure()
+    for name, label in (("buyer", "매수우위지수"), ("jeonse_supply", "전세수급지수")):
+        frame = kb.sentiment.get(name)
+        if frame is not None and "서울특별시" in frame:
+            s = frame["서울특별시"].dropna().iloc[-156:]
+            sent.add_trace(go.Scatter(x=s.index, y=s.values, mode="lines", name=f"서울 {label}"))
+    if sent.data:
+        sent.update_layout(title="KB 심리지표(서울, 최근 3년)", height=320, margin=dict(l=10, r=10, t=50, b=10))
+        st.plotly_chart(sent, width="stretch")
+    api_key = ecos_api_key()
+    rate, cd = load_rate(api_key), load_cd(api_key)
+    st.caption(f"기준금리 {rate.known_through.date()}까지, CD91 {cd.known_through.date()}까지(출처: {rate.source}). 금리 자료가 오래되면 '변동 없음'이 아니라 '수집되지 않음'입니다.")
+
+
 # ----------------------------------------------------------------------------- main
 def main() -> None:
     st.set_page_config(page_title=APP_TITLE, page_icon="KB", layout="wide")
@@ -549,6 +681,12 @@ def main() -> None:
         st.info(hub_report.message + f" · 원본 워크북 기준일 {(hub_report.new_dates[0] - pd.Timedelta(weeks=1)).date()}")
     elif hub_problem:
         st.caption(f"KB 데이터허브 보강 미적용: {hub_problem}")
+
+    with st.sidebar:
+        view = st.radio("화면", VIEWS, index=0, help="'예측·검증' 화면만 예측 엔진을 학습합니다. 나머지 화면은 기록 파일과 자료 파일만 읽어서 바로 열립니다.")
+    if view != VIEWS[0]:
+        {"전향 검증": _forward_view, "데이터 상태": _status_view, "보조지표 연구": _research_view}[view](kb, hub_report, hub_problem)
+        return
 
     groups = region_groups(kb)
     with st.sidebar:
