@@ -25,8 +25,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from kbforecast.engine import ENGINE_VERSION, EngineFit, fit_engine  # noqa: E402
 from kbforecast.kb_panel import parse_kb_panel, seoul_region_keys  # noqa: E402
-from kbforecast.relative_price import APPLIED, SPEC, apply_relative_price  # noqa: E402
+from kbforecast.relative_price import APPLIED, CANDIDATES, PARTIAL, SPEC, apply_relative_price  # noqa: E402
 
+PERIODS = {"전체": ("2000-01-01", "2100-01-01"), "2014-19": ("2014-01-01", "2020-01-01"), "2020-21": ("2020-01-01", "2022-01-01"),
+           "2022-23": ("2022-01-01", "2024-01-01"), "2024+": ("2024-01-01", "2100-01-01")}  # by forecast origin date
 V8_WALK_FORWARD = {"first_origin": "2014-01-06", "refit_every": 39, "eval_step": 2, "observed_only_labels": True, "target": "sale"}
 
 
@@ -61,6 +63,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("workbook", type=Path)
     ap.add_argument("--output-dir", type=Path, required=True, help="must be new or empty; nothing existing is overwritten")
+    ap.add_argument("--candidates", default=",".join(CANDIDATES), help=f"comma-separated, from {', '.join(CANDIDATES)}; or 'relative-price' for the original single-signal 50%% candidate")
     ap.add_argument("--predictions", type=Path, help="cached v8 walk-forward predictions (pickle), reused if they match this workbook and the v8 settings")
     args = ap.parse_args()
     out = args.output_dir
@@ -91,38 +94,41 @@ def main() -> None:
     horizons = tuple(h for h in SPEC["horizons"] if h in predictions)
     fit = EngineFit(pd.DataFrame(columns=kb.sale.columns), horizons, list(columns), {h: predictions[h] for h in horizons}, {h: baselines[h] for h in horizons}, {},
                     kb.hierarchy, kb.fingerprint, kb.sale.index.max(), False, dict(settings), {})
-    cand, diagnostics = apply_relative_price(fit, kb)
-
+    names = [c.strip() for c in args.candidates.split(",") if c.strip()]
+    unknown = [n for n in names if n != "relative-price" and n not in CANDIDATES]
+    if unknown:
+        sys.exit(f"unknown candidate: {unknown}")
     seoul = seoul_region_keys(kb.hierarchy)
     rows = []
-    for h in horizons:
-        a, b = fit.predictions[h], cand.predictions[h]
-        keep = np.asarray(a.index.get_level_values("region").isin(seoul)) & a["y"].notna().to_numpy() & a["pred"].notna().to_numpy()  # identical rows for both
-        ea, eb = (a.loc[keep, "pred"] - a.loc[keep, "y"]).abs() * 100, (b.loc[keep, "pred"] - b.loc[keep, "y"]).abs() * 100
-        status = b.loc[keep, "rp_status"]
-        applied = (status == APPLIED).to_numpy()
-        origins = a.index.get_level_values("date")[keep]
-        rows.append({
-            "horizon": h, "series": int(a.index.get_level_values("region")[keep].nunique()), "eval_rows": int(keep.sum()), "eval_origins": int(origins.nunique()),
-            "first_origin": str(origins.min().date()), "last_origin": str(origins.max().date()),
-            "MAE_v8_pp": float(ea.mean()), "MAE_candidate_pp": float(eb.mean()), "change_pct": float((eb.mean() / ea.mean() - 1) * 100),
-            "applied_rows": int(applied.sum()), "applied_origins": int(pd.Series(origins[applied]).nunique()),
-            "fallback_insufficient_origins_rows": int((status == "v8_fallback:insufficient_origins").sum()),
-            "fallback_no_signal_rows": int((status == "v8_fallback:no_signal").sum()), "fallback_zero_denominator_rows": int((status == "v8_fallback:zero_denominator").sum()),
-            "MAE_v8_applied_rows_pp": float(ea[applied].mean()) if applied.any() else float("nan"), "MAE_candidate_applied_rows_pp": float(eb[applied].mean()) if applied.any() else float("nan"),
-        })
-        diagnostics[h]["table"].to_csv(out / f"origin_table_h{h}.csv", float_format="%.6f")
+    for name in names:
+        cand, diagnostics = apply_relative_price(fit, kb, signals=CANDIDATES.get(name))  # the same v8 predictions for every candidate: nothing is refitted
+        for h in horizons:
+            diagnostics[h]["table"].to_csv(out / f"origin_table_{name}_h{h}.csv", float_format="%.6f")
+            a, b = fit.predictions[h], cand.predictions[h]
+            keep = np.asarray(a.index.get_level_values("region").isin(seoul)) & a["y"].notna().to_numpy() & a["pred"].notna().to_numpy()  # identical rows for both
+            origin = a.index.get_level_values("date")
+            ea, eb = (a["pred"] - a["y"]).abs() * 100, (b["pred"] - b["y"]).abs() * 100
+            status = b["rp_status"]
+            for period, (lo, hi) in PERIODS.items():
+                m = keep & np.asarray((origin >= lo) & (origin < hi))
+                if not m.any():
+                    continue
+                rows.append({
+                    "candidate": name, "horizon": h, "period": period, "series": int(a.index.get_level_values("region")[m].nunique()), "eval_rows": int(m.sum()),
+                    "eval_origins": int(origin[m].nunique()), "MAE_v8_pp": float(ea[m].mean()), "MAE_pp": float(eb[m].mean()), "change_pct": float((eb[m].mean() / ea[m].mean() - 1) * 100),
+                    "applied_rows": int((status[m] == APPLIED).sum()), "partial_rows": int(status[m].str.startswith(PARTIAL).sum()), "fallback_rows": int(status[m].str.startswith("v8_fallback").sum()),
+                })
     summary = pd.DataFrame(rows)
     summary.to_csv(out / "summary.csv", index=False, float_format="%.4f")
     meta = {
         "script": "scripts/validate_relative_price.py", "git": _git(), "python": platform.python_version(), "workbook_sha256": workbook_sha, "workbook": args.workbook.name,
-        "v8_predictions": source, "cache_problems": problems, "engine_version": ENGINE_VERSION, "walk_forward": V8_WALK_FORWARD, "candidate_spec": SPEC,
+        "v8_predictions": source, "cache_problems": problems, "engine_version": ENGINE_VERSION, "walk_forward": V8_WALK_FORWARD, "candidate_spec": SPEC, "candidates": {n: CANDIDATES.get(n, "legacy: Seoul/Gyeonggi 0.5") for n in names}, "periods_by_origin": PERIODS,
         "packages": {m: __import__(m).__version__ for m in ("numpy", "pandas", "sklearn", "scipy")}, "runtime_seconds": round(time.time() - t0, 1),
         "last_origin_in_data": str(kb.sale.index.max().date()),
     }
     (out / "run.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     pd.set_option("display.width", 200)
-    print(summary[["horizon", "eval_rows", "eval_origins", "MAE_v8_pp", "MAE_candidate_pp", "change_pct", "applied_rows", "applied_origins"]].round(3).to_string(index=False))
+    print(summary.round(3).to_string(index=False))
     print(f"v8 predictions: {source}; {meta['runtime_seconds']} s; output {out}")
 
 

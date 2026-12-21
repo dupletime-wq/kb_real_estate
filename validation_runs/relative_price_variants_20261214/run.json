@@ -1,0 +1,91 @@
+{
+  "script": "scripts/validate_relative_price.py",
+  "git": {
+    "commit": "d26cbcd8262b2ba3fe50d5eff786592ea9fce903",
+    "dirty": false
+  },
+  "python": "3.13.18",
+  "workbook_sha256": "6efa44fdc13de455edb1e86d9858c34770e307af55f8ad5891d01dd916d02fc1",
+  "workbook": "20261214_주간시계열.xlsx",
+  "v8_predictions": "cache K0_lag0_r39.pkl (sha256 c3e074785551d1c7)",
+  "cache_problems": [],
+  "engine_version": "v8",
+  "walk_forward": {
+    "first_origin": "2014-01-06",
+    "refit_every": 39,
+    "eval_step": 2,
+    "observed_only_labels": true,
+    "target": "sale"
+  },
+  "candidate_spec": {
+    "horizons": [
+      78,
+      104
+    ],
+    "numerator": "서울특별시",
+    "denominator": "경기도",
+    "window_weeks": 260,
+    "min_signal_obs": 156,
+    "z_clip": 3.0,
+    "min_origins": 25,
+    "weight": 0.5
+  },
+  "candidates": {
+    "relative-price-50": [
+      [
+        "서울특별시",
+        "경기도",
+        0.5
+      ]
+    ],
+    "relative-price-100": [
+      [
+        "서울특별시",
+        "경기도",
+        1.0
+      ]
+    ],
+    "relative-gangnam": [
+      [
+        "서울특별시",
+        "경기도",
+        0.5
+      ],
+      [
+        "강남11개구",
+        "강북14개구",
+        0.5
+      ]
+    ]
+  },
+  "periods_by_origin": {
+    "전체": [
+      "2000-01-01",
+      "2100-01-01"
+    ],
+    "2014-19": [
+      "2014-01-01",
+      "2020-01-01"
+    ],
+    "2020-21": [
+      "2020-01-01",
+      "2022-01-01"
+    ],
+    "2022-23": [
+      "2022-01-01",
+      "2024-01-01"
+    ],
+    "2024+": [
+      "2024-01-01",
+      "2100-01-01"
+    ]
+  },
+  "packages": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "sklearn": "1.10.0",
+    "scipy": "1.18.1"
+  },
+  "runtime_seconds": 6.6,
+  "last_origin_in_data": "2026-12-14"
+}
