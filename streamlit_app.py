@@ -17,7 +17,7 @@ from kbforecast.hub import HubData, HubReport, extend_kb_panel, fetch_hub
 from kbforecast.indicators import IndicatorResult, evaluate_indicators
 from kbforecast.kb_panel import KBPanel, parse_kb_panel, seoul_region_keys
 from kbforecast.macro import ecos_api_key, load_macro, macro_weekly
-from kbforecast.relative_momentum import HORIZONS as RM_HORIZONS, apply_relative_momentum
+from kbforecast.relative_momentum import HORIZONS as RM_HORIZONS, apply_relative_momentum_interval, candidate_path, late_surge
 from kbforecast.sale_signals import DESTINATIONS, HORIZON, apply_diffusion, reversal_state
 from kbforecast.report import validation_table
 from kbforecast.overlay import RateSeries, load_base_rate, load_cd91, scenario_adjustments
@@ -174,7 +174,7 @@ def region_groups(kb: KBPanel) -> dict[str, list[str]]:
 
 
 # ----------------------------------------------------------------------------- charts
-def make_forecast_chart(history: pd.Series, path: pd.DataFrame, y_title: str) -> go.Figure:
+def make_forecast_chart(history: pd.Series, path: pd.DataFrame, y_title: str, candidate: pd.DataFrame | None = None) -> go.Figure:
     history = history.tail(420)
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=history.index, y=history.values, mode="lines", name="실제 지수", line=dict(color="#263238", width=2)))
@@ -186,6 +186,8 @@ def make_forecast_chart(history: pd.Series, path: pd.DataFrame, y_title: str) ->
         )
     )
     fig.add_trace(go.Scatter(x=path["date"], y=path["p50"], mode="lines", name="예측 중앙값", line=dict(color="#1e88e5", width=3)))
+    if candidate is not None and not candidate.empty:
+        fig.add_trace(go.Scatter(x=candidate["date"], y=candidate["level"], mode="lines", name="상대 모멘텀 후보 경로(실험)", line=dict(color="#e65100", width=3, dash="dash")))
     fig.update_layout(
         height=470, margin=dict(l=20, r=20, t=40, b=20), hovermode="x unified", yaxis_title=y_title,
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
@@ -528,11 +530,22 @@ def show_sale_signals(kb: KBPanel, fit: EngineFit, region: str, horizon: int) ->
         st.caption("서울 연계 지역과 경기도의 52주 상승률 차이를 반영한 실험값입니다. 차트와 예측구간은 기본 모델 기준입니다.")
 
 
+def relative_momentum_path(kb: KBPanel, fit: EngineFit, region: str) -> pd.DataFrame | None:
+    """Candidate path (weeks 52-104) for the chart, only where both the 52- and 104-week candidates were applied."""
+    if region not in seoul_region_keys(kb.hierarchy) or not {52, 104} <= set(fit.anchors):
+        return None
+    candidate, _ = apply_relative_momentum_interval(fit, kb)
+    key = (fit.last_date, region)
+    if any(key not in candidate.predictions[h].index or candidate.predictions[h].at[key, "rp_status"] != "applied" for h in (52, 104)):
+        return None
+    return candidate_path(candidate, region)
+
+
 def show_relative_momentum(kb: KBPanel, fit: EngineFit, region: str, horizon: int) -> None:
     """Seoul 52- and 104-week candidate next to the engine forecast (an experiment: the chart and the intervals stay those of the base model)."""
     if horizon not in RM_HORIZONS or horizon not in fit.anchors or region not in seoul_region_keys(kb.hierarchy):
         return
-    candidate, diagnostics = apply_relative_momentum(fit, kb)
+    candidate, diagnostics = apply_relative_momentum_interval(fit, kb)
     key = (fit.last_date, region)
     frame = candidate.predictions[horizon]
     if key not in frame.index:
@@ -546,6 +559,17 @@ def show_relative_momentum(kb: KBPanel, fit: EngineFit, region: str, horizon: in
         st.caption(f"상대 모멘텀 후보 · 기본 예측 사용 ({row['rp_status'].split(':')[-1]})")
         return
     cols[1].metric("상대 모멘텀 후보 (실험)", f"{np.exp(start + row['pred']):,.2f}", delta=f"{row['rp_adjustment'] * 100:+.2f}%p")
+    if horizon == 104:
+        k78 = candidate.predictions[78].loc[key] if 78 in candidate.predictions and key in candidate.predictions[78].index else None
+        extra = st.columns(2)
+        extra[0].metric("104주 후보 예측구간 (하단 ~ 상단)", f"{np.exp(start + row['lo']):,.1f} ~ {np.exp(start + row['hi']):,.1f}",
+                        help="기본 구간의 반폭을 0.8배로 줄여 후보 예측 주위에 놓은 구간입니다(로그수익률 기준).")
+        if k78 is not None:
+            extra[1].metric("78주 후 후보 지수", f"{np.exp(start + k78['pred']):,.2f}", help="52주와 104주 후보의 누적 로그수익률 평균입니다.")
+    if region == "서울특별시" and 52 in candidate.predictions and 104 in candidate.predictions:
+        surge = late_surge(candidate.predictions[52].at[key, "pred"], candidate.predictions[104].at[key, "pred"])
+        if surge and surge["flag"]:
+            st.warning(f"후보 경로가 과거 관측에서 드문 후반부 급등 경로입니다(첫해 {surge['first_year'] * 100:+.1f}%, 둘째해 {surge['second_year'] * 100:+.1f}%). 예측값은 수정하지 않았습니다.")
     if np.isfinite(live["unclipped"]) and abs(live["unclipped"]) > abs(live["adjustment"]) + 1e-12:  # the live row is the one shown above
         st.caption(f"보정이 상한(±{abs(live['adjustment']) * 100:.0f}%p)에 도달해 잘렸습니다(제한 전 {live['unclipped'] * 100:+.1f}%p).")
     if live["out_of_range"]:
@@ -672,7 +696,8 @@ def main() -> None:
             if target == "sale":
                 show_sale_signals(kb, fit, region, horizon)
                 show_relative_momentum(kb, fit, region, horizon)
-            st.plotly_chart(make_forecast_chart(series, fc.path, f"KB {target_label}"), width="stretch")
+            overlay = relative_momentum_path(kb, fit, region) if (target == "sale" and horizon == 104) else None
+            st.plotly_chart(make_forecast_chart(series, fc.path, f"KB {target_label}", overlay), width="stretch")
             if horizon >= 78:
                 st.warning(
                     "104주(2년) 예측은 검증 표본이 적습니다(중첩 없는 원점 5개 안팎). 2~4년 뒤에는 '무변화'가 아니라 '과거 평균 상승률'이 현실적인 비교 기준이며, "

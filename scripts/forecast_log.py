@@ -11,6 +11,7 @@ live-origin forecasts of every anchor horizon with commit / data fingerprint / m
                    (labelled "<ENGINE_VERSION>-off"); logging both on every origin is what lets `score` compare them on identical rows
   diffusion        sale only, paired Gyeonggi 52-week baseline and diffusion candidate from one fit
   relative-momentum sale only, Seoul 28 series at 52 and 104 weeks: v8 + clipped slope x 104-week Seoul-vs-Gyeonggi momentum; paired baseline from one fit
+  relative-momentum-interval  sale only: relative-momentum plus a 78-week forecast (mean of the 52- and 104-week candidates) and a 104-week interval (0.8 x the base half-widths around the candidate)
   short-momentum   sale only, non-Seoul city/gu series at 13 and 26 weeks: 0.85 * current + 0.15 * 4-week trend; paired baseline from one fit
   relative-price   candidate, sale only: Seoul 28 series at 78 and 104 weeks, v8 plus a correction from Seoul/Gyeonggi relative price
                    (labelled "<ENGINE_VERSION>-relative-price"; derived from the `current` fit, intervals unchanged)
@@ -36,7 +37,7 @@ from kbforecast.forecastlog import TARGETS, compare_variants, load_log, score_lo
 from kbforecast.hub import extend_kb_panel, fetch_hub  # noqa: E402
 from kbforecast.kb_panel import parse_kb_panel, seoul_region_keys  # noqa: E402
 from kbforecast.sale_signals import DESTINATIONS, HORIZON, apply_diffusion  # noqa: E402
-from kbforecast.relative_momentum import HORIZONS as RM_HORIZONS, apply_relative_momentum  # noqa: E402
+from kbforecast.relative_momentum import HORIZONS as RM_HORIZONS, apply_relative_momentum, apply_relative_momentum_interval  # noqa: E402
 from kbforecast.short_momentum import HORIZONS as SM_HORIZONS, apply_short_momentum, scope as sm_scope  # noqa: E402
 from kbforecast.relative_price import CANDIDATES, SPEC, apply_relative_price, live_summary  # noqa: E402
 from kbforecast.overlay import load_base_rate, load_cd91  # noqa: E402
@@ -44,14 +45,16 @@ from kbforecast.overlay import load_base_rate, load_cd91  # noqa: E402
 # name -> (variant label in the log, fit_engine overrides, targets it applies to)
 # candidates logged next to a baseline of the same series from one fit: name -> (apply, regions(kb), horizons)
 PAIRED = {"diffusion": (apply_diffusion, lambda kb: DESTINATIONS, {HORIZON}), "short-momentum": (apply_short_momentum, sm_scope, set(SM_HORIZONS)),
-          "relative-momentum": (lambda fit, kb: apply_relative_momentum(fit, kb)[0], lambda kb: seoul_region_keys(kb.hierarchy), set(RM_HORIZONS))}
+          "relative-momentum": (lambda fit, kb: apply_relative_momentum(fit, kb)[0], lambda kb: seoul_region_keys(kb.hierarchy), set(RM_HORIZONS)),
+          "relative-momentum-interval": (lambda fit, kb: apply_relative_momentum_interval(fit, kb)[0], lambda kb: seoul_region_keys(kb.hierarchy), {*RM_HORIZONS, 78})}
 RELATIVE = ("relative-price", *CANDIDATES)  # candidates derived from the `current` fit by relative_price.apply_relative_price
 VARIANTS = {
     "current": (ENGINE_VERSION, {}, TARGETS),
     "off": (f"{ENGINE_VERSION}-off", {"drift_shrink": 0.0, "robust_intervals": False}, TARGETS),
     "jeonse-centered": (f"{ENGINE_VERSION}-jeonse-centered", {"interval_floor_centered": True}, ("jeonse",)),
     "diffusion": (f"{ENGINE_VERSION}-diffusion", {}, ("sale",)),
-    "relative-momentum": (f"{ENGINE_VERSION}-relative-momentum", {}, ("sale",)),  # Seoul 52 and 104 weeks, from the `current` fit only
+    "relative-momentum": (f"{ENGINE_VERSION}-relative-momentum", {}, ("sale",)),
+    "relative-momentum-interval": (f"{ENGINE_VERSION}-relative-momentum-interval", {}, ("sale",)),  # + derived 78-week forecast and a candidate 104-week interval  # Seoul 52 and 104 weeks, from the `current` fit only
     "short-momentum": (f"{ENGINE_VERSION}-short-momentum", {}, ("sale",)),  # non-Seoul city/gu, 13 and 26 weeks
     "relative-price": (f"{ENGINE_VERSION}-relative-price", {}, ("sale",)),  # post-step on the `current` fit, no separate fit
     **{name: (f"{ENGINE_VERSION}-{name}", {}, ("sale",)) for name in CANDIDATES},  # relative-price-50 / -100 / relative-gangnam: same, with their own signals and weights
