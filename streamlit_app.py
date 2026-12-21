@@ -17,6 +17,7 @@ from kbforecast.hub import HubData, HubReport, extend_kb_panel, fetch_hub
 from kbforecast.indicators import IndicatorResult, evaluate_indicators
 from kbforecast.kb_panel import KBPanel, parse_kb_panel, seoul_region_keys
 from kbforecast.macro import ecos_api_key, load_macro, macro_weekly
+from kbforecast.sale_signals import DESTINATIONS, HORIZON, apply_diffusion, reversal_state
 from kbforecast.report import validation_table
 from kbforecast.overlay import RateSeries, load_base_rate, load_cd91, scenario_adjustments
 
@@ -500,6 +501,32 @@ def _rank_tab(fit: EngineFit, kb: KBPanel, horizon: int) -> None:
 
 
 # ----------------------------------------------------------------------------- main
+def show_sale_signals(kb: KBPanel, fit: EngineFit, region: str, horizon: int) -> None:
+    state = reversal_state(kb, region)
+    if state is None:
+        st.caption("전환 신호 · 관측 자료 부족")
+    elif not state[0]:
+        st.caption("전환 신호 · 현재 감지된 반전 없음")
+    else:
+        direction, move = state
+        level = "추세 변화" if move >= 0.20 else "전환 경계" if move >= 0.10 else "전환 주의"
+        extreme = "고점" if direction == "하락" else "저점"
+        st.warning(f"{direction} {level} · 최근 7주 {extreme} 대비 {move:.3f}% {direction}")
+        st.caption("13주간 0.3% 이상 움직인 뒤의 반전입니다. 로그 변화율 기준이며 예측값에는 반영하지 않습니다.")
+
+    if horizon == HORIZON and region in DESTINATIONS and HORIZON in fit.anchors:
+        candidate = apply_diffusion(fit, kb).predictions[HORIZON]
+        key = (fit.last_date, region)
+        if key not in candidate.index or candidate.at[key, "rp_status"] != "applied":
+            st.caption("경기 확산 후보 · 자료 부족으로 기본 예측 사용")
+            return
+        row = candidate.loc[key]
+        level = np.exp(fit.log_price.at[fit.last_date, region] + row["pred"])
+        st.info(f"경기 확산 후보 · 52주 후 지수 {level:,.2f} "
+                f"(기본 예측 대비 로그수익률 {row['rp_adjustment'] * 100:+.2f}%p)")
+        st.caption("서울 연계 지역과 경기도의 52주 상승률 차이를 반영한 실험값입니다. 차트와 예측구간은 기본 모델 기준입니다.")
+
+
 def main() -> None:
     st.set_page_config(page_title=APP_TITLE, page_icon="KB", layout="wide")
     _style()
@@ -616,6 +643,8 @@ def main() -> None:
             cols[0].metric(f"{horizon}주 후 예측 지수", _format_value(end["p50"], 2), delta=_format_pct((end["p50"] / fc.last_value - 1) * 100, 2))
             cols[1].metric("예측구간 (하단 ~ 상단)", f"{_format_value(end['p10'], 1)} ~ {_format_value(end['p90'], 1)}")
             cols[2].metric("기준일", str(fc.origin.date()))
+            if target == "sale":
+                show_sale_signals(kb, fit, region, horizon)
             st.plotly_chart(make_forecast_chart(series, fc.path, f"KB {target_label}"), width="stretch")
             if horizon >= 78:
                 st.warning(
