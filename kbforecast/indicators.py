@@ -138,9 +138,13 @@ def _holm(p_values: list[float]) -> list[float]:
 
 
 def evaluate_indicators(series: pd.Series, horizon: int) -> IndicatorResult:
-    """Each signal is judged by one pre-specified test: a one-sided t-test that the mean signed forward return is above zero, on signal weeks thinned so
+    """Each signal is judged by one pre-specified test: a one-sided t-test that the mean signed forward return is above ZERO, on signal weeks thinned so
     that their forward windows do not overlap (overlapping windows would make the usual p-value far too small). Holm correction over all signals;
-    significant means Holm p < 0.05. Fewer than 10 non-overlapping signals: judgement withheld. The hit rate is shown but does not decide anything."""
+    significant means Holm p < 0.05. Fewer than 10 non-overlapping signals: judgement withheld. The hit rate is shown but does not decide anything.
+
+    This is significance against zero, not evidence of predictive power beyond the market: in a rising market a bullish signal can be "significant"
+    simply because prices rose after any week. `excess_vs_market_pct` (mean signed forward return of the signal weeks minus that of all weeks with a
+    known outcome, in percentage points) is shown next to it as a descriptive reference; it is not tested and does not decide anything."""
     indicators = compute_indicator_frame(series)
     forward_horizon = min(13, horizon)
     future_return = indicators["value"].shift(-forward_horizon) / indicators["value"] - 1.0
@@ -154,10 +158,12 @@ def evaluate_indicators(series: pd.Series, horizon: int) -> IndicatorResult:
         signed_all = -signal_returns if direction == "bearish" else signal_returns
         hit = signal_returns < 0 if direction == "bearish" else signal_returns > 0
         sample_size = int(valid.sum())
+        sign = -1.0 if direction == "bearish" else 1.0
+        market_mean = float(future_return.mean()) if future_return.notna().any() else np.nan
         independent = signed_all.iloc[np.searchsorted(np.flatnonzero(valid.to_numpy()), _non_overlapping(valid, forward_horizon))] if sample_size else signed_all
-        n_indep = int(len(independent))
+        n_nonoverlap = int(len(independent))
         p_primary = np.nan
-        if n_indep >= MIN_INDEPENDENT_EVENTS and independent.std(ddof=1) > 0:
+        if n_nonoverlap >= MIN_INDEPENDENT_EVENTS and independent.std(ddof=1) > 0:
             try:
                 p_primary = float(stats.ttest_1samp(independent, 0.0, alternative="greater").pvalue)
             except TypeError:  # old scipy without `alternative`
@@ -169,9 +175,10 @@ def evaluate_indicators(series: pd.Series, horizon: int) -> IndicatorResult:
                 "signal": signal_name,
                 "direction": "상승 기대" if direction == "bullish" else "하락/둔화 경계",
                 "samples": sample_size,
-                "independent_events": n_indep,
+                "nonoverlapping_events": n_nonoverlap,
                 "hit_rate_pct": float(hit.mean() * 100.0) if sample_size else 0.0,
                 "mean_forward_return_pct": float(signal_returns.mean() * 100.0) if sample_size else np.nan,
+                "excess_vs_market_pct": float(sign * (signal_returns.mean() - market_mean) * 100.0) if sample_size else np.nan,
                 "p_value": p_primary,
             }
         )
@@ -179,7 +186,7 @@ def evaluate_indicators(series: pd.Series, horizon: int) -> IndicatorResult:
     p_holm = _holm([r["p_value"] for r in summary_rows])
     for row, p in zip(summary_rows, p_holm):
         row["p_holm"] = p
-        row["status"] = ("판단 보류(표본 부족)" if row["independent_events"] < MIN_INDEPENDENT_EVENTS or not np.isfinite(row["p_value"])
+        row["status"] = ("판단 보류(표본 부족)" if row["nonoverlapping_events"] < MIN_INDEPENDENT_EVENTS or not np.isfinite(row["p_value"])
                          else "통계적으로 유의" if p < ALPHA else "근거 부족")
         row["passed"] = row["status"] == "통계적으로 유의"
         if row["passed"]:
@@ -191,7 +198,7 @@ def evaluate_indicators(series: pd.Series, horizon: int) -> IndicatorResult:
     summary = pd.DataFrame(summary_rows)
     passed_summary = (
         summary.loc[summary["passed"]]
-        .sort_values(["p_holm", "independent_events"], ascending=[True, False])
+        .sort_values(["p_holm", "nonoverlapping_events"], ascending=[True, False])
         .reset_index(drop=True)
     )
     passed_events = pd.concat(event_rows, ignore_index=True) if event_rows else pd.DataFrame()
