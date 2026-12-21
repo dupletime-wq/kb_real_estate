@@ -9,11 +9,17 @@ import pandas as pd
 from scipy import stats
 
 
+ALPHA = 0.05  # Holm-adjusted threshold of the single pre-specified test
+MIN_INDEPENDENT_EVENTS = 10  # fewer non-overlapping events: judgement withheld
+
+
 @dataclass(frozen=True)
 class IndicatorResult:
     frame: pd.DataFrame
     passed_summary: pd.DataFrame
     passed_events: pd.DataFrame
+    summary: pd.DataFrame | None = None  # every signal with its status, not only the ones that passed
+    period: dict | None = None  # the weeks that were actually evaluated
 
 
 def _rsi(series: pd.Series, window: int = 14) -> pd.Series:
@@ -110,71 +116,95 @@ def _indicator_definitions(indicators: pd.DataFrame) -> list[tuple[str, str, str
     ]
 
 
+def _non_overlapping(valid: pd.Series, spacing: int) -> np.ndarray:
+    """Positions of signal weeks kept so that no two kept signals are closer than `spacing` weeks: their forward-return windows then do not overlap."""
+    kept, last = [], -10**9
+    for pos in np.flatnonzero(valid.to_numpy()):
+        if pos - last >= spacing:
+            kept.append(pos)
+            last = pos
+    return np.asarray(kept, dtype=int)
+
+
+def _holm(p_values: list[float]) -> list[float]:
+    """Holm step-down over the whole list (a missing p counts as 1 in the ordering and stays missing)."""
+    m = len(p_values)
+    raw = np.array([1.0 if not np.isfinite(p) else p for p in p_values])
+    adjusted, running = np.empty(m), 0.0
+    for rank, i in enumerate(np.argsort(raw, kind="stable")):
+        running = max(running, min(1.0, (m - rank) * raw[i]))
+        adjusted[i] = running
+    return [float(adjusted[i]) if np.isfinite(p_values[i]) else float("nan") for i in range(m)]
+
+
 def evaluate_indicators(series: pd.Series, horizon: int) -> IndicatorResult:
+    """Each signal is judged by one pre-specified test: a one-sided t-test that the mean signed forward return is above ZERO, on signal weeks thinned so
+    that their forward windows do not overlap (overlapping windows would make the usual p-value far too small). Holm correction over all signals;
+    significant means Holm p < 0.05. Fewer than 10 non-overlapping signals: judgement withheld. The hit rate is shown but does not decide anything.
+
+    This is significance against zero, not evidence of predictive power beyond the market: in a rising market a bullish signal can be "significant"
+    simply because prices rose after any week. `excess_vs_market_pct` (mean signed forward return of the signal weeks minus that of all weeks with a
+    known outcome, in percentage points) is shown next to it as a descriptive reference; it is not tested and does not decide anything."""
     indicators = compute_indicator_frame(series)
     forward_horizon = min(13, horizon)
     future_return = indicators["value"].shift(-forward_horizon) / indicators["value"] - 1.0
     summary_rows: list[dict[str, Any]] = []
     event_rows: list[dict[str, Any]] = []
+    masks: dict[tuple[str, str], pd.Series] = {}
 
     for indicator, signal_name, direction, mask in _indicator_definitions(indicators):
         valid = mask.fillna(False) & future_return.notna()
         signal_returns = future_return.loc[valid]
-        if direction == "bearish":
-            signed_returns = -signal_returns
-            hit = signal_returns < 0
-        else:
-            signed_returns = signal_returns
-            hit = signal_returns > 0
+        signed_all = -signal_returns if direction == "bearish" else signal_returns
+        hit = signal_returns < 0 if direction == "bearish" else signal_returns > 0
         sample_size = int(valid.sum())
-        if sample_size:
-            hit_count = int(hit.sum())
-            hit_rate = float(hit_count / sample_size)
+        sign = -1.0 if direction == "bearish" else 1.0
+        market_mean = float(future_return.mean()) if future_return.notna().any() else np.nan
+        independent = signed_all.iloc[np.searchsorted(np.flatnonzero(valid.to_numpy()), _non_overlapping(valid, forward_horizon))] if sample_size else signed_all
+        n_nonoverlap = int(len(independent))
+        p_primary = np.nan
+        if n_nonoverlap >= MIN_INDEPENDENT_EVENTS and independent.std(ddof=1) > 0:
             try:
-                p_binom = float(stats.binomtest(hit_count, sample_size, 0.5, alternative="greater").pvalue)
-            except AttributeError:
-                p_binom = float(stats.binom_test(hit_count, sample_size, 0.5, alternative="greater"))
-            try:
-                p_mean = float(stats.ttest_1samp(signed_returns, 0.0, alternative="greater").pvalue)
-            except TypeError:
-                p_mean = float(stats.ttest_1samp(signed_returns, 0.0).pvalue / 2.0)
-            mean_forward = float(signal_returns.mean() * 100.0)
-        else:
-            hit_count = 0
-            hit_rate = 0.0
-            p_binom = np.nan
-            p_mean = np.nan
-            mean_forward = np.nan
-
-        passed = (
-            sample_size >= 10
-            and hit_rate >= 0.55
-            and (np.nanmin([p_binom, p_mean]) <= 0.25)
-        )
+                p_primary = float(stats.ttest_1samp(independent, 0.0, alternative="greater").pvalue)
+            except TypeError:  # old scipy without `alternative`
+                t = stats.ttest_1samp(independent, 0.0)
+                p_primary = float(t.pvalue / 2.0 if t.statistic > 0 else 1 - t.pvalue / 2.0)
         summary_rows.append(
             {
                 "indicator": indicator,
                 "signal": signal_name,
                 "direction": "상승 기대" if direction == "bullish" else "하락/둔화 경계",
                 "samples": sample_size,
-                "hit_rate_pct": hit_rate * 100.0,
-                "mean_forward_return_pct": mean_forward,
-                "p_value": np.nanmin([p_binom, p_mean]) if sample_size else np.nan,
-                "passed": bool(passed),
+                "nonoverlapping_events": n_nonoverlap,
+                "hit_rate_pct": float(hit.mean() * 100.0) if sample_size else 0.0,
+                "mean_forward_return_pct": float(signal_returns.mean() * 100.0) if sample_size else np.nan,
+                "excess_vs_market_pct": float(sign * (signal_returns.mean() - market_mean) * 100.0) if sample_size else np.nan,
+                "p_value": p_primary,
             }
         )
-        if passed:
-            signal_dates = indicators.loc[mask.fillna(False), ["date", "value"]].copy()
-            signal_dates["indicator"] = indicator
-            signal_dates["signal"] = signal_name
-            signal_dates["direction"] = direction
+        masks[(indicator, signal_name)] = mask.fillna(False)
+    p_holm = _holm([r["p_value"] for r in summary_rows])
+    for row, p in zip(summary_rows, p_holm):
+        row["p_holm"] = p
+        row["status"] = ("판단 보류(표본 부족)" if row["nonoverlapping_events"] < MIN_INDEPENDENT_EVENTS or not np.isfinite(row["p_value"])
+                         else "통계적으로 유의" if p < ALPHA else "근거 부족")
+        row["passed"] = row["status"] == "통계적으로 유의"
+        if row["passed"]:
+            direction = "bearish" if row["direction"] != "상승 기대" else "bullish"
+            signal_dates = indicators.loc[masks[(row["indicator"], row["signal"])], ["date", "value"]].copy()
+            signal_dates["indicator"], signal_dates["signal"], signal_dates["direction"] = row["indicator"], row["signal"], direction
             event_rows.append(signal_dates)
 
     summary = pd.DataFrame(summary_rows)
     passed_summary = (
         summary.loc[summary["passed"]]
-        .sort_values(["hit_rate_pct", "samples"], ascending=[False, False])
+        .sort_values(["p_holm", "nonoverlapping_events"], ascending=[True, False])
         .reset_index(drop=True)
     )
     passed_events = pd.concat(event_rows, ignore_index=True) if event_rows else pd.DataFrame()
-    return IndicatorResult(frame=indicators, passed_summary=passed_summary, passed_events=passed_events)
+    dates = indicators["date"]
+    evaluated = dates[future_return.notna()]
+    period = {"series_start": dates.iloc[0], "series_end": dates.iloc[-1], "forward_weeks": forward_horizon, "tests": len(summary_rows),
+              "eval_start": evaluated.iloc[0] if len(evaluated) else None, "eval_end": evaluated.iloc[-1] if len(evaluated) else None,
+              "weeks": int(future_return.notna().sum())}
+    return IndicatorResult(frame=indicators, passed_summary=passed_summary, passed_events=passed_events, summary=summary, period=period)

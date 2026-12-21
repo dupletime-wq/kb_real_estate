@@ -20,6 +20,7 @@ from kbforecast.macro import ecos_api_key, load_macro, macro_weekly
 from kbforecast.relative_momentum import HORIZONS as RM_HORIZONS, apply_relative_momentum_interval, candidate_path, late_surge
 from kbforecast.sale_signals import DESTINATIONS, HORIZON, apply_diffusion, reversal_state
 from kbforecast.report import validation_table
+from kbforecast.stat_validation import display_table, forward_status, run_family
 from kbforecast.overlay import RateSeries, load_base_rate, load_cd91, scenario_adjustments
 
 APP_TITLE = "KB 부동산 시세 예측 대시보드"
@@ -423,6 +424,63 @@ def _rate_scenario(fit: EngineFit, region: str, horizon: int, rate: RateSeries |
         )
 
 
+def _indicator_tab(series: pd.Series, horizon: int) -> None:
+    ind = evaluate_indicators(series, min(13, horizon))
+    period = ind.period or {}
+    if period.get("eval_start") is not None:
+        st.caption(
+            f"실제 평가기간: {period['eval_start'].date()} ~ {period['eval_end'].date()} (선행수익률이 확정된 {period['weeks']:,}주, 선행 {period['forward_weeks']}주). "
+            f"시리즈는 {period['series_start'].date()} ~ {period['series_end'].date()}이고 마지막 {period['forward_weeks']}주는 결과가 없어 평가에서 빠집니다. "
+            f"과거 백테스트이며 같은 자료로 {period['tests']}개 신호를 함께 검정했습니다."
+        )
+    if ind.passed_summary.empty:
+        st.info("이번 데이터와 검증 기준에서 통계적으로 유의한 기술지표 신호가 없습니다. 차트에는 가격 흐름과 보조 이동평균만 표시합니다.")
+    names = {"indicator": "지표", "signal": "신호", "direction": "검증 방향", "samples": "표본 수", "nonoverlapping_events": "비중첩 신호 수", "hit_rate_pct": "적중률(%)",
+             "mean_forward_return_pct": "평균 선행수익률(%)", "excess_vs_market_pct": "시장 평균 대비 초과(%p)", "p_value": "원본 p(단측)", "p_holm": "Holm 보정 p", "status": "판정"}
+    config = {"적중률(%)": st.column_config.NumberColumn(format="%.1f"), "평균 선행수익률(%)": st.column_config.NumberColumn(format="%.3f"),
+              "시장 평균 대비 초과(%p)": st.column_config.NumberColumn(format="%.3f"), "원본 p(단측)": st.column_config.NumberColumn(format="%.4f"), "Holm 보정 p": st.column_config.NumberColumn(format="%.4f")}
+    if ind.summary is not None and not ind.summary.empty:
+        with st.expander("모든 신호의 판정 보기", expanded=ind.passed_summary.empty):
+            st.dataframe(ind.summary.drop(columns=["passed"]).rename(columns=names), width="stretch", hide_index=True, column_config=config)
+            st.caption("**판정은 '평균 0 대비 유의성'입니다.** 선행 구간이 겹치지 않는 신호(비중첩 신호)만 모아 '평균 선행수익률이 0보다 크다'는 단측 t검정 하나로 하고, 신호 전체에 Holm 보정을 합니다(보정 p < 0.05가 유의). "
+                       f"비중첩 신호 {10}개 미만이면 판단을 보류합니다. 이것은 **시장 평균을 넘어서는 예측력의 증거가 아닙니다**: 상승장에서는 아무 주에나 사도 평균 수익률이 0보다 큽니다. "
+                       "'시장 평균 대비 초과(%p)'는 신호가 있던 주의 평균 선행수익률에서 전체 주의 평균을 뺀 참고값이며 검정하지 않았습니다. 적중률도 참고용입니다.")
+    if not ind.passed_summary.empty:
+        st.dataframe(ind.passed_summary.drop(columns=["passed"]).rename(columns=names), width="stretch", hide_index=True, column_config=config)
+    st.plotly_chart(make_technical_chart(series, ind), width="stretch")
+
+
+def _statistics_section(fit: EngineFit, kb: KBPanel) -> None:
+    """Fixed family of comparisons with block sign-flip p-values, Holm correction and 95% intervals (a walk-forward backtest, not a forward result)."""
+    target = fit.settings.get("target", "sale")
+    store = st.session_state.setdefault("stat_family", {})
+    key = (fit.kb_fingerprint, str(fit.last_date), target, ENGINE_VERSION)
+    if key not in store:
+        with st.spinner("통계 검증을 계산하는 중입니다."):
+            store[key] = run_family(fit, kb, target)
+    frame = store[key]
+    st.markdown("#### 통계 검증 (과거 백테스트)")
+    st.warning(
+        "아래는 **과거 자료를 시점마다 다시 학습해 맞혀 본 백테스트**입니다. 모델·보정·후보를 같은 자료로 연구하며 골랐으므로 선택 편향이 있고, "
+        "실제 미래 예측의 성적(전향 검증)이 아닙니다."
+    )
+    info = forward_status("forecast_log", kb)
+    st.caption(f"전향 검증(기록한 예측의 실제 결과): 기록 {info['logged']:,}행 중 결과가 확정된 행 {info['matured']:,}개, 원점 {info['origins']}개. "
+               + ("확정된 결과가 없어 아직 보여 드릴 성적이 없습니다." if not info["matured"] else "별도로 `scripts/forecast_log.py score`로 집계합니다."))
+    shown = display_table(frame)
+    st.dataframe(shown, width="stretch", hide_index=True, column_config={
+        c: st.column_config.NumberColumn(format="%.2f") for c in ("기준 MAE(%p)", "비교 MAE(%p)", "개선율(%) · 검정 표본", "95% 하한(%)", "95% 상한(%)", "전체 표본 개선율(%) · 참고")
+    } | {c: st.column_config.NumberColumn(format="%.4f") for c in ("원본 p", "Holm 보정 p", "Holm 단계 임계값", "검정 가능 최소 p", "시작점별 p 최소", "시작점별 p 최대", "DM p(전체 표본·보조)")})
+    st.caption(
+        f"검정군 {len(frame)}개와 주 지표(원점별 지역 평균 절대오차)·주 검정은 실행 전에 고정했고 결과에 따라 바꾸지 않았습니다. "
+        "**검정 표본**: 예측 기간만큼 떨어진(결과 구간이 겹치지 않는) 기준일만 모아 쓰고, 개선율·95% 구간(부트스트랩)·p값·방향 판정은 모두 이 같은 표본으로 계산합니다. "
+        "**전체 표본 개선율**은 모든 기준일을 쓴 참고값이며 판정에 쓰지 않습니다(기준일 사이 결과가 겹쳐 같은 정보를 반복해 셉니다). "
+        "검정은 부호반전 검정이고 시작 기준일에 따라 표본이 달라지므로 가능한 모든 시작점의 p 범위와 방향 일치율을 함께 보였습니다(유리한 시작점을 고르지 않음). "
+        "Holm 보정은 검정군 전체에 적용하며 단계 임계값을 표시합니다. **통계적으로 유의**: Holm 보정 p < 0.05. **근거 부족**: 검정은 가능했지만 유의하지 않음. "
+        "**표본 부족**: 차이가 0이 아닌 유효 블록이 적어 검정 가능 최소 p가 0.05를 넘음 — 우열을 판단하지 않습니다. DM p는 전체 표본 기준 보조 정보입니다."
+    )
+
+
 def _validation_tab(fit: EngineFit, kb: KBPanel, region: str, horizon: int) -> None:
     seoul = tuple(sorted(seoul_region_keys(kb.hierarchy)))
     table, cols = validation_table(fit, region, seoul, HORIZONS)
@@ -433,6 +491,7 @@ def _validation_tab(fit: EngineFit, kb: KBPanel, region: str, horizon: int) -> N
         table[cols], width="stretch", hide_index=True,
         column_config={c: st.column_config.NumberColumn(format="%.2f") for c in cols[3:]} | {"구간 적중률": st.column_config.NumberColumn(format="%.1f%%")},
     )
+    _statistics_section(fit, kb)
     if fit.overlay:
         seoul_rows = table[(table["대상"] == "서울 28개 지역 평균") & table["raw_model_MAE_pp"].notna()].copy() if "raw_model_MAE_pp" in table else table.iloc[0:0]
         if not seoul_rows.empty:
@@ -738,21 +797,7 @@ def main() -> None:
     with tabs[3]:
         _rank_tab(fit, kb, horizon)
     with tabs[4]:
-        ind = evaluate_indicators(series, min(13, horizon))
-        if ind.passed_summary.empty:
-            st.info("이번 데이터와 검증 기준에서 통과한 기술지표 신호가 없습니다. 차트에는 가격 흐름과 보조 이동평균만 표시합니다.")
-        else:
-            st.dataframe(
-                ind.passed_summary.drop(columns=["passed"]).rename(
-                    columns={"indicator": "지표", "signal": "신호", "direction": "검증 방향", "samples": "표본 수",
-                             "hit_rate_pct": "적중률(%)", "mean_forward_return_pct": "평균 선행수익률(%)", "p_value": "p-value"}
-                ),
-                width="stretch", hide_index=True,
-                column_config={"적중률(%)": st.column_config.NumberColumn(format="%.1f"),
-                               "평균 선행수익률(%)": st.column_config.NumberColumn(format="%.3f"),
-                               "p-value": st.column_config.NumberColumn(format="%.4f")},
-            )
-        st.plotly_chart(make_technical_chart(series, ind), width="stretch")
+        _indicator_tab(series, horizon)
 
 
 if __name__ == "__main__":
