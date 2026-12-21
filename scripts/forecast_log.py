@@ -10,6 +10,7 @@ live-origin forecasts of every anchor horizon with commit / data fingerprint / m
   off              the same engine with the v8 corrections switched off: no jeonse drift correction, plain volatility-scaled intervals
                    (labelled "<ENGINE_VERSION>-off"); logging both on every origin is what lets `score` compare them on identical rows
   diffusion        sale only, paired Gyeonggi 52-week baseline and diffusion candidate from one fit
+  short-momentum   sale only, non-Seoul city/gu series at 13 and 26 weeks: 0.85 * current + 0.15 * 4-week trend; paired baseline from one fit
   relative-price   candidate, sale only: Seoul 28 series at 78 and 104 weeks, v8 plus a correction from Seoul/Gyeonggi relative price
                    (labelled "<ENGINE_VERSION>-relative-price"; derived from the `current` fit, intervals unchanged)
   jeonse-centered  candidate, jeonse only: the 52+ week interval floor measured around the average return instead of around zero
@@ -34,16 +35,20 @@ from kbforecast.forecastlog import TARGETS, compare_variants, load_log, score_lo
 from kbforecast.hub import extend_kb_panel, fetch_hub  # noqa: E402
 from kbforecast.kb_panel import parse_kb_panel, seoul_region_keys  # noqa: E402
 from kbforecast.sale_signals import DESTINATIONS, HORIZON, apply_diffusion  # noqa: E402
+from kbforecast.short_momentum import HORIZONS as SM_HORIZONS, apply_short_momentum, scope as sm_scope  # noqa: E402
 from kbforecast.relative_price import CANDIDATES, SPEC, apply_relative_price, live_summary  # noqa: E402
 from kbforecast.overlay import load_base_rate, load_cd91  # noqa: E402
 
 # name -> (variant label in the log, fit_engine overrides, targets it applies to)
+# candidates logged next to a baseline of the same series from one fit: name -> (apply, regions(kb), horizons)
+PAIRED = {"diffusion": (apply_diffusion, lambda kb: DESTINATIONS, {HORIZON}), "short-momentum": (apply_short_momentum, sm_scope, set(SM_HORIZONS))}
 RELATIVE = ("relative-price", *CANDIDATES)  # candidates derived from the `current` fit by relative_price.apply_relative_price
 VARIANTS = {
     "current": (ENGINE_VERSION, {}, TARGETS),
     "off": (f"{ENGINE_VERSION}-off", {"drift_shrink": 0.0, "robust_intervals": False}, TARGETS),
     "jeonse-centered": (f"{ENGINE_VERSION}-jeonse-centered", {"interval_floor_centered": True}, ("jeonse",)),
     "diffusion": (f"{ENGINE_VERSION}-diffusion", {}, ("sale",)),
+    "short-momentum": (f"{ENGINE_VERSION}-short-momentum", {}, ("sale",)),  # non-Seoul city/gu, 13 and 26 weeks
     "relative-price": (f"{ENGINE_VERSION}-relative-price", {}, ("sale",)),  # post-step on the `current` fit, no separate fit
     **{name: (f"{ENGINE_VERSION}-{name}", {}, ("sale",)) for name in CANDIDATES},  # relative-price-50 / -100 / relative-gangnam: same, with their own signals and weights
 }
@@ -81,18 +86,19 @@ def main() -> None:
             model_kb = kb if target == "sale" else kb.swap_target()
             rate, cd = (load_base_rate(None), load_cd91(None)) if target == "sale" else (None, None)  # the Seoul rate overlay is for the sale index only
             current_fit = None
-            for name in sorted(variants, key=lambda v: v in RELATIVE or v == "diffusion"):  # the candidate is derived from `current`, so that is fitted first
+            for name in sorted(variants, key=lambda v: v in RELATIVE or v in PAIRED):  # the candidate is derived from `current`, so that is fitted first
                 label, overrides, applies_to = VARIANTS[name]
                 if target not in applies_to:
                     continue
-                if name in RELATIVE or name == "diffusion":
+                if name in RELATIVE or name in PAIRED:
                     current_fit = current_fit or fit_engine(model_kb, rate=rate, cd=cd, target=target)
-                if name == "diffusion":
-                    # A separate baseline avoids collisions with existing Seoul-only snapshots.
-                    candidate = apply_diffusion(current_fit, kb)
+                if name in PAIRED:
+                    # A separate baseline of the same series avoids collisions with other variants' snapshots.
+                    apply, regions_of, horizons_of = PAIRED[name]
+                    candidate = apply(current_fit, kb)
                     for version, result in [(label + "-base", current_fit), (label, candidate)]:
-                        _, message = write_log(result, kb, args.log_dir, DESTINATIONS, args.note,
-                                               target=target, variant=version, horizons={HORIZON})
+                        _, message = write_log(result, kb, args.log_dir, regions_of(kb), args.note,
+                                               target=target, variant=version, horizons=horizons_of)
                         print(f"[{target} / {version}] {message}")
                     continue
                 if name in RELATIVE:
@@ -112,9 +118,9 @@ def main() -> None:
     matured = int(scored["y"].notna().sum())
     print(f"기록 {len(log)}행 중 실현된 {matured}행 (데이터 마지막 주 {kb.sale.index.max().date()})")
     print(summarize(scored, kb).round(3).to_string(index=False))
-    for name in ("off", "jeonse-centered", "diffusion", *RELATIVE):
+    for name in ("off", "jeonse-centered", *PAIRED, *RELATIVE):
         base, new = VARIANTS["current"][0], VARIANTS[name][0]
-        if name == "diffusion":
+        if name in PAIRED:
             base = new + "-base"
         if name == "off":
             base, new = new, base  # change = current (new) relative to corrections-off (base)
