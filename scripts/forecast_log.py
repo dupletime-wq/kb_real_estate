@@ -9,6 +9,8 @@ live-origin forecasts of every anchor horizon with commit / data fingerprint / m
   current          the engine as it is (labelled with ENGINE_VERSION)
   off              the same engine with the v8 corrections switched off: no jeonse drift correction, plain volatility-scaled intervals
                    (labelled "<ENGINE_VERSION>-off"); logging both on every origin is what lets `score` compare them on identical rows
+  relative-price   candidate, sale only: Seoul 28 series at 78 and 104 weeks, v8 plus a correction from Seoul/Gyeonggi relative price
+                   (labelled "<ENGINE_VERSION>-relative-price"; derived from the `current` fit, intervals unchanged)
   jeonse-centered  candidate, jeonse only: the 52+ week interval floor measured around the average return instead of around zero
                    (labelled "<ENGINE_VERSION>-jeonse-centered")
 Run it each time new weeks arrive (the file name carries origin date, data id, target, variant and a configuration hash, so a repeat on the
@@ -30,6 +32,7 @@ from kbforecast.engine import ENGINE_VERSION, fit_engine  # noqa: E402
 from kbforecast.forecastlog import TARGETS, compare_variants, load_log, score_log, summarize, write_log  # noqa: E402
 from kbforecast.hub import extend_kb_panel, fetch_hub  # noqa: E402
 from kbforecast.kb_panel import parse_kb_panel, seoul_region_keys  # noqa: E402
+from kbforecast.relative_price import SPEC, apply_relative_price, live_summary  # noqa: E402
 from kbforecast.overlay import load_base_rate, load_cd91  # noqa: E402
 
 # name -> (variant label in the log, fit_engine overrides, targets it applies to)
@@ -37,6 +40,7 @@ VARIANTS = {
     "current": (ENGINE_VERSION, {}, TARGETS),
     "off": (f"{ENGINE_VERSION}-off", {"drift_shrink": 0.0, "robust_intervals": False}, TARGETS),
     "jeonse-centered": (f"{ENGINE_VERSION}-jeonse-centered", {"interval_floor_centered": True}, ("jeonse",)),
+    "relative-price": (f"{ENGINE_VERSION}-relative-price", {}, ("sale",)),  # post-step on the `current` fit, no separate fit
 }
 
 
@@ -71,12 +75,20 @@ def main() -> None:
         for target in targets:
             model_kb = kb if target == "sale" else kb.swap_target()
             rate, cd = (load_base_rate(None), load_cd91(None)) if target == "sale" else (None, None)  # the Seoul rate overlay is for the sale index only
-            for name in variants:
+            current_fit = None
+            for name in sorted(variants, key=lambda v: v == "relative-price"):  # the candidate is derived from `current`, so that is fitted first
                 label, overrides, applies_to = VARIANTS[name]
                 if target not in applies_to:
                     continue
-                fit = fit_engine(model_kb, rate=rate, cd=cd, target=target, **overrides)
-                _, message = write_log(fit, kb, args.log_dir, regions, args.note, target=target, variant=label)
+                if name == "relative-price":
+                    current_fit = current_fit or fit_engine(model_kb, rate=rate, cd=cd, target=target)
+                    fit, diagnostics = apply_relative_price(current_fit, kb)
+                    _, message = write_log(fit, kb, args.log_dir, seoul_region_keys(kb.hierarchy), args.note, target=target, variant=label,
+                                           horizons=set(SPEC["horizons"]), extra_metadata={"relative_price": live_summary(diagnostics)})
+                else:
+                    fit = fit_engine(model_kb, rate=rate, cd=cd, target=target, **overrides)
+                    current_fit = fit if name == "current" else current_fit
+                    _, message = write_log(fit, kb, args.log_dir, regions, args.note, target=target, variant=label)
                 print(f"[{target} / {label}] {message}")
         return
     log = load_log(args.log_dir)
@@ -86,7 +98,7 @@ def main() -> None:
     matured = int(scored["y"].notna().sum())
     print(f"기록 {len(log)}행 중 실현된 {matured}행 (데이터 마지막 주 {kb.sale.index.max().date()})")
     print(summarize(scored, kb).round(3).to_string(index=False))
-    for name in ("off", "jeonse-centered"):
+    for name in ("off", "jeonse-centered", "relative-price"):
         base, new = VARIANTS["current"][0], VARIANTS[name][0]
         if name == "off":
             base, new = new, base  # change = current (new) relative to corrections-off (base)
@@ -94,6 +106,10 @@ def main() -> None:
         if not paired.empty:
             print(f"\n같은 원점·지역·기간에서 '{base}' → '{new}' 짝지어 비교 (변화율 음수 = 후자가 더 좋음)")
             print(paired.round(3).to_string(index=False))
+    rp = scored[scored["variant"] == VARIANTS["relative-price"][0]]
+    if not rp.empty:
+        print("\nrelative-price: 기록된 서울 78·104주 행 중 보정이 실제로 적용된 건과 v8 값으로 대체된 건")
+        print(rp.groupby(["horizon", "adjust_status"]).size().rename("rows").reset_index().to_string(index=False))
 
 
 if __name__ == "__main__":

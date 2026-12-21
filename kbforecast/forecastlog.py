@@ -29,7 +29,8 @@ from .intervals import interval_score
 from .kb_panel import KBPanel, seoul_region_keys
 
 # pred_raw: before the Seoul rate overlay; pred_model: the pooled model's own forecast, before the overlay and the jeonse drift correction
-LOG_COLUMNS = ["origin", "target", "variant", "region", "horizon", "pred", "pred_raw", "pred_model", "lo", "hi", "rw", "drift26"]
+LOG_COLUMNS = ["origin", "target", "variant", "region", "horizon", "pred", "pred_raw", "pred_model", "lo", "hi", "rw", "drift26", "adjustment", "adjust_status"]
+# `adjustment`: log-return amount a candidate's post-step added to `pred` (0 = none, or the v8 value was kept); `adjust_status`: "applied", "v8_fallback:<reason>" or "".
 TARGETS = ("sale", "jeonse")
 
 
@@ -59,11 +60,13 @@ def model_config(fit: EngineFit) -> dict:
     return config
 
 
-def snapshot(fit: EngineFit, regions: set[str] | None = None, target: str = "sale", variant: str = "") -> pd.DataFrame:
-    """Live-origin predictions of every anchor horizon for the chosen regions (default: all regions in the fit)."""
+def snapshot(fit: EngineFit, regions: set[str] | None = None, target: str = "sale", variant: str = "", horizons: set[int] | None = None) -> pd.DataFrame:
+    """Live-origin predictions of every anchor horizon (or of `horizons`) for the chosen regions (default: all regions in the fit)."""
     origin = fit.last_date
     rows = []
     for h in fit.anchors:
+        if horizons is not None and h not in horizons:
+            continue
         df = fit.predictions[h].join(fit.baselines[h])
         try:
             live = df.xs(origin, level="date")
@@ -80,6 +83,8 @@ def snapshot(fit: EngineFit, regions: set[str] | None = None, target: str = "sal
                     "origin": origin.date().isoformat(), "target": target, "variant": variant, "region": live.index, "horizon": h, "pred": live["pred"].to_numpy(),
                     "pred_raw": raw.to_numpy(), "pred_model": model.to_numpy(), "lo": live["lo"].to_numpy(), "hi": live["hi"].to_numpy(),
                     "rw": live["rw"].to_numpy(), "drift26": live["drift26"].to_numpy(),
+                    "adjustment": live["rp_adjustment"].to_numpy() if "rp_adjustment" in live else 0.0,
+                    "adjust_status": live["rp_status"].to_numpy() if "rp_status" in live else "",
                 }
             )
         )
@@ -91,7 +96,8 @@ def _slug(text: str) -> str:
 
 
 def write_log(
-    fit: EngineFit, kb: KBPanel, log_dir: Path, regions: set[str] | None = None, note: str = "", target: str | None = None, variant: str | None = None
+    fit: EngineFit, kb: KBPanel, log_dir: Path, regions: set[str] | None = None, note: str = "", target: str | None = None, variant: str | None = None,
+    horizons: set[int] | None = None, extra_metadata: dict | None = None,
 ) -> tuple[Path | None, str]:
     """Persist the live forecasts. Returns (csv path or None if this origin + data + target + variant + configuration is already logged, message).
 
@@ -99,7 +105,7 @@ def write_log(
     """
     target = target or fit.settings.get("target", "sale")
     variant = variant or ENGINE_VERSION
-    frame = snapshot(fit, regions, target, variant)
+    frame = snapshot(fit, regions, target, variant, horizons)
     if frame.empty:
         return None, "기록할 예측이 없습니다."
     config = model_config(fit)
@@ -121,6 +127,7 @@ def write_log(
         "regions": int(frame["region"].nunique()),
         "model_config": config,
         "note": note,
+        **(extra_metadata or {}),
     }
     frame.to_csv(csv, index=False, float_format="%.6f")
     meta.write_text(json.dumps(metadata, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
@@ -142,6 +149,8 @@ def load_log(log_dir: Path) -> pd.DataFrame:
         if "pred_model" not in f:
             f["pred_model"] = f["pred_raw"]
         f = f.reindex(columns=LOG_COLUMNS)
+        f["adjustment"] = f["adjustment"].fillna(0.0)  # files written before candidates could adjust forecasts had no adjustment
+        f["adjust_status"] = f["adjust_status"].fillna("")  # an empty CSV cell is read as NaN
         f.insert(0, "log_file", csv.name)
         frames.append(f)
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=["log_file", *LOG_COLUMNS])
