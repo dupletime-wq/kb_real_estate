@@ -2,9 +2,36 @@ from __future__ import annotations
 
 from pathlib import Path
 import hashlib
+import importlib
 import pickle
+import sys
 import time
 from typing import Any
+
+
+def _disk_code_signature() -> str:
+    """Same value as `kbforecast.code_signature()`, computed here because the package in memory may be the stale one (a test checks they agree)."""
+    root = Path(__file__).resolve().parent / "kbforecast"
+    parts = [f"{p.relative_to(root).as_posix()}:{p.stat().st_size}:{p.stat().st_mtime_ns}" for p in sorted(root.rglob("*.py"))]
+    return hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()[:16]
+
+
+def _drop_stale_kbforecast() -> list[str]:
+    """Streamlit Community Cloud pulls a new commit into the running process and re-runs this script, but does not restart Python, so
+    `kbforecast` modules imported before the update stay in `sys.modules`. The v8 update then called the v7 `fit_engine` and failed with
+    "unexpected keyword argument 'target'". If the package in memory is not the one on disk (or predates the signature), drop it so the
+    imports below load the current files. Nothing is dropped in a process whose modules are current."""
+    loaded = sys.modules.get("kbforecast")
+    if loaded is None or getattr(loaded, "__code_signature__", None) == _disk_code_signature():
+        return []
+    names = [n for n in sys.modules if n == "kbforecast" or n.startswith("kbforecast.")]
+    for name in names:
+        del sys.modules[name]
+    importlib.invalidate_caches()
+    return names
+
+
+_DROPPED_STALE_MODULES = _drop_stale_kbforecast()
 
 import numpy as np
 import pandas as pd
@@ -12,6 +39,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import streamlit as st
 
+import kbforecast
 from kbforecast.engine import ENGINE_VERSION, EngineFit, fit_engine, forecast_region, validation_summary
 from kbforecast.hub import HubData, HubReport, extend_kb_panel, fetch_hub
 from kbforecast.indicators import IndicatorResult, evaluate_indicators
@@ -33,7 +61,8 @@ PROVINCE_ORDER = (
 
 # ----------------------------------------------------------------------------- data / engine plumbing
 @st.cache_data(show_spinner=False)
-def load_panel(file_bytes: bytes) -> KBPanel:
+def load_panel(file_bytes: bytes, code_version: str = "") -> KBPanel:
+    """`code_version` only keys the cache: a panel parsed by an earlier version of the parser must not be reused after an update."""
     return parse_kb_panel(file_bytes)
 
 
@@ -110,7 +139,7 @@ def get_engine(
     kb: KBPanel, target: str, use_macro: bool, api_key: str, rate: RateSeries | None = None, cd: RateSeries | None = None
 ) -> tuple[EngineFit | None, list[str]]:
     """Fit (or reuse) the pooled engine for this workbook. Returns (fit, warnings)."""
-    key = (kb.fingerprint, target, use_macro, rate.known_through if rate is not None else None, cd.known_through if cd is not None else None)
+    key = (kb.fingerprint, target, use_macro, rate.known_through if rate is not None else None, cd.known_through if cd is not None else None, kbforecast.__code_signature__)
     store = st.session_state.setdefault("engine_fits", {})
     if key in store:
         return store[key], []
@@ -536,7 +565,7 @@ def main() -> None:
     file_bytes = uploaded.getvalue() if uploaded is not None else sample_path.read_bytes()
     source_name = uploaded.name if uploaded is not None else sample_path.name
     try:
-        kb = load_panel(file_bytes)
+        kb = load_panel(file_bytes, kbforecast.__code_signature__)
     except Exception as exc:
         st.error(f"파일을 해석하지 못했습니다: {exc}")
         return
