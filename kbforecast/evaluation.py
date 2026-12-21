@@ -177,7 +177,7 @@ def score_by_period(pred: pd.DataFrame, base_drift: pd.Series, base_rw: pd.Serie
 # its interval, the p-value and the direction of the verdict all come from that same sample. Full-sample figures are reference only.
 STAT_PLAN = {
     "primary_metric": "MAE: per forecast origin the mean over regions of |error|; differential = new - base (negative: new is better)",
-    "primary_sample": "origins spaced `ceil(horizon / eval_step)` origins apart (outcome windows do not overlap), counted back from the latest origin (offset 0)",
+    "primary_sample": "origins chosen by their real dates, each at least `horizon` weeks before the previous one (outcome windows do not overlap), counted back from the latest origin (offset 0)",
     "primary_test": "two-sided sign-flip test on the differentials of that sample (exact up to 16 non-zero differentials, else 10,000 sign vectors)",
     "interval": "bootstrap 95% interval (10,000 resamples of the same origins) of the improvement 1 - MAE_new / MAE_base",
     "reference_only": ("full-sample MAE and improvement", "Diebold-Mariano with Newey-West on the full sample (overlap-corrected, supplementary)"),
@@ -206,11 +206,24 @@ def origin_spacing(horizon: int, eval_step: int) -> int:
     return max(int(math.ceil(horizon / eval_step)), 1)
 
 
-def nonoverlapping_positions(n_origins: int, horizon: int, eval_step: int, offset: int = 0) -> np.ndarray:
-    """Ascending positions of the primary sample: the latest origin minus `offset`, then every `origin_spacing` origins back."""
-    step = origin_spacing(horizon, eval_step)
-    pos = n_origins - 1 - offset - step * np.arange(n_origins // step + 1)
-    return pos[pos >= 0][::-1]
+def nonoverlapping_positions(dates: pd.DatetimeIndex, horizon: int, offset: int = 0) -> np.ndarray:
+    """Ascending positions of the primary sample, chosen by the real dates of the origins (not by their row numbers): start at the latest origin
+    (`offset` origins earlier for the start-sensitivity runs), then repeatedly take the latest origin dated at most `horizon` weeks before the one
+    just taken. Two kept origins are therefore always at least `horizon` weeks apart, whatever gaps the origin list has (a missing week, a
+    different refit or evaluation step)."""
+    dates = pd.DatetimeIndex(dates)
+    pos = len(dates) - 1 - offset
+    if pos < 0:
+        return np.array([], dtype=int)
+    kept = [pos]
+    values = dates.to_numpy()
+    gap = np.timedelta64(horizon * 7, "D")
+    while True:
+        pos = int(np.searchsorted(values, values[kept[-1]] - gap, side="right")) - 1  # latest origin dated <= previous - horizon weeks
+        if pos < 0:
+            break
+        kept.append(pos)
+    return np.asarray(kept[::-1], dtype=int)
 
 
 def sign_flip_test(d: np.ndarray, n_perm: int = STAT_PLAN["n_permutations"], seed: int = STAT_PLAN["seed"]) -> dict:
@@ -282,7 +295,7 @@ def compare_abs_errors(abs_new: pd.Series, abs_base: pd.Series, horizon: int, ev
     out = {"origins_full": n, "MAE_new_full_pp": float(per["new"].mean() * 100) if n else float("nan"), "MAE_base_full_pp": float(per["base"].mean() * 100) if n else float("nan")}
     out["improvement_full_pct"] = float((1 - per["new"].mean() / per["base"].mean()) * 100) if n and per["base"].mean() else float("nan")
     new, base, d = (per[c].to_numpy() for c in ("new", "base", "d"))
-    pos = nonoverlapping_positions(n, horizon, eval_step) if n else np.array([], dtype=int)
+    pos = nonoverlapping_positions(per.index, horizon) if n else np.array([], dtype=int)
     flip = sign_flip_test(d[pos]) if len(pos) else empty
     out["origins"] = int(len(pos))
     out["MAE_new_pp"] = float(new[pos].mean() * 100) if len(pos) else float("nan")
@@ -293,7 +306,7 @@ def compare_abs_errors(abs_new: pd.Series, abs_base: pd.Series, horizon: int, ev
     # sensitivity to where the sample starts: every possible offset, reported and never used to choose
     ps, agree = [], []
     for offset in range(origin_spacing(horizon, eval_step)):
-        q = nonoverlapping_positions(n, horizon, eval_step, offset) if n else np.array([], dtype=int)
+        q = nonoverlapping_positions(per.index, horizon, offset) if n else np.array([], dtype=int)
         if len(q) < 2:
             continue
         ps.append(sign_flip_test(d[q])["p"])
