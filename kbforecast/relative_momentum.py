@@ -16,7 +16,7 @@ import pandas as pd
 
 from .engine import EngineFit
 from .kb_panel import KBPanel, seoul_region_keys
-from .relative_price import APPLIED, FALLBACK, SPEC as _RP_SPEC
+from .relative_price import APPLIED, FALLBACK, PARTIAL, SPEC as _RP_SPEC
 
 LOOKBACK_WEEKS = 104
 MIN_ORIGINS = 25
@@ -92,3 +92,69 @@ def apply_relative_momentum(fit: EngineFit, kb: KBPanel, min_origins: int = MIN_
         diagnostics[h] = {"table": table, "live": table.iloc[-1].to_dict() | {"origin": str(origins[-1].date())}}
     spec = {"lookback_weeks": LOOKBACK_WEEKS, "min_origins": min_origins, "standardised": False, "horizons": {str(h): {"weight": w, "cap": c} for h, (w, c) in HORIZONS.items()}}
     return dataclasses.replace(fit, predictions=predictions, settings={**fit.settings, "relative_momentum": spec}), diagnostics
+
+
+# ----------------------------------------------------------------------------- v2: derived 78-week candidate, 104-week interval, late-surge notice
+INTERVAL_SCALE = 0.8  # 104 weeks: the candidate keeps 80% of the base interval's half-widths around its own forecast
+DERIVED_78 = 78
+SURGE_FIRST_YEAR_ABS = 0.03  # first-year return at most 3% in absolute value ...
+SURGE_SECOND_YEAR = 0.15  # ... and a second-year rise of at least 15%
+
+
+def apply_relative_momentum_interval(fit: EngineFit, kb: KBPanel, scale: float = INTERVAL_SCALE) -> tuple[EngineFit, dict]:
+    """`apply_relative_momentum` plus (a) a 78-week candidate `(pred52 + pred104) / 2` and (b) a candidate-specific 104-week interval.
+
+    Both are post-steps on the corrected 52- and 104-week forecasts as they are (a row whose own correction fell back to v8 carries the v8 value
+    into them): nothing is trained. Seoul series only, cumulative log returns. The 78-week forecast is the mean wherever both are available (the
+    53..103-week path is the log-linear interpolation, see `candidate_path`; its 78-week point is this mean). At 104 weeks, with `base` the v8
+    forecast and `new` the candidate (equal to `base` where the point correction fell back), `lower = new + scale * (lower_base - base)` and
+    `upper = new + scale * (upper_base - base)`. "Not computable" means a missing forecast or interval: those rows keep the v8 values. `rp_status`
+    keeps describing the point correction; at 78 weeks it is "partial:v8_input" when one of the two inputs was a v8 value.
+    """
+    corrected, diagnostics = apply_relative_momentum(fit, kb)
+    seoul = seoul_region_keys(kb.hierarchy)
+    predictions = dict(corrected.predictions)
+    if 104 in fit.anchors:
+        base, new = fit.predictions[104], corrected.predictions[104]
+        usable = new.index.get_level_values("region").isin(seoul) & np.isfinite(new["pred"]).to_numpy() & np.isfinite(base[["pred", "lo", "hi"]]).all(axis=1).to_numpy()
+        out = new.copy()
+        for edge in ("lo", "hi"):
+            out[edge] = np.where(usable, new["pred"] + scale * (base[edge] - base["pred"]), base[edge])
+        predictions[104] = out
+    if DERIVED_78 in fit.anchors and 52 in fit.anchors and 104 in fit.anchors:
+        df, p52, p104 = fit.predictions[DERIVED_78], corrected.predictions[52], corrected.predictions[104]
+        ok52, ok104 = (p52["rp_status"] == APPLIED).reindex(df.index).fillna(False).to_numpy(bool), (p104["rp_status"] == APPLIED).reindex(df.index).fillna(False).to_numpy(bool)
+        in_seoul = df.index.get_level_values("region").isin(seoul)
+        mean = (p52["pred"].reindex(df.index) + p104["pred"].reindex(df.index)).to_numpy() / 2
+        usable = in_seoul & np.isfinite(mean)
+        applied = usable & ok52 & ok104
+        out = df.copy()
+        if "pred_raw" not in out:
+            out["pred_raw"] = df["pred"]
+        out["pred"] = np.where(usable, mean, df["pred"])
+        out["rp_adjustment"] = out["pred"] - df["pred"]
+        out["rp_status"] = np.where(applied, APPLIED, np.where(usable, f"{PARTIAL}:v8_input", np.where(in_seoul, f"{FALLBACK}:no_inputs", "")))
+        predictions[DERIVED_78] = out
+    settings = {**corrected.settings, "relative_momentum": {**corrected.settings["relative_momentum"], "derived_78": "mean of the 52- and 104-week candidates", "interval_104_scale": scale}}
+    return dataclasses.replace(corrected, predictions=predictions, settings=settings), diagnostics
+
+
+def candidate_path(fit: EngineFit, region: str, start: int = 52, end: int = 104) -> pd.DataFrame:
+    """Candidate index path from week `start` to `end` after the fit's origin: cumulative log return interpolated linearly between the 52- and 104-week
+    candidates (rows: week, date, level). Empty if the fit has no candidate for the region."""
+    key = (fit.last_date, region)
+    try:
+        p52, p104 = (fit.predictions[h].at[key, "pred"] for h in (52, 104))
+    except KeyError:
+        return pd.DataFrame(columns=["week", "date", "level"])
+    weeks = np.arange(start, end + 1)
+    cum = p52 + (p104 - p52) * (weeks - 52) / 52
+    return pd.DataFrame({"week": weeks, "date": fit.last_date + pd.to_timedelta(weeks * 7, unit="D"), "level": np.exp(fit.log_price.at[fit.last_date, region] + cum)})
+
+
+def late_surge(pred52: float, pred104: float) -> dict | None:
+    """Notice data for an unusual path: a first year of at most 3% (absolute) followed by a second-year rise of at least 15%. The forecasts are not changed."""
+    if not (np.isfinite(pred52) and np.isfinite(pred104)):
+        return None
+    first, second = float(np.exp(pred52) - 1), float(np.exp(pred104 - pred52) - 1)
+    return {"first_year": first, "second_year": second, "flag": abs(first) <= SURGE_FIRST_YEAR_ABS and second >= SURGE_SECOND_YEAR}

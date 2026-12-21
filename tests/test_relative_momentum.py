@@ -123,3 +123,92 @@ def test_baseline_and_candidate_are_logged_for_the_same_origin_and_not_twice(tmp
     base, new = (log[log.variant == v].set_index(["region", "horizon"]) for v in ("v8-relative-momentum-base", "v8-relative-momentum"))
     assert base.index.equals(new.index) and set(new.index.get_level_values("horizon")) == hs and set(new["adjust_status"]) <= {"applied"} | {s for s in new["adjust_status"] if s.startswith("v8_fallback")}
     assert ((new["pred"] - base["pred"]) - new["adjustment"]).abs().max() < 2e-6 and (new["lo"] == base["lo"]).all() and (new["hi"] == base["hi"]).all()
+
+
+# ----------------------------------------------------------------------------- v2: 78-week candidate, 104-week interval, late-surge notice
+def _setup3():
+    kb = _panel(weeks=480)
+    return kb, _fit(kb, ROWS, horizons=(52, 78, 104))
+
+
+def test_the_78_week_candidate_is_the_mean_of_the_corrected_52_and_104_week_forecasts():
+    kb, fit = _setup3()
+    new, _ = rm.apply_relative_momentum_interval(fit, kb)
+    seoul = seoul_region_keys(kb.hierarchy)
+    a, b = new.predictions[78], fit.predictions[78]
+    idx = a.index
+    is_seoul = idx.get_level_values("region").isin(seoul)
+    want = (new.predictions[52]["pred"].reindex(idx) + new.predictions[104]["pred"].reindex(idx)) / 2
+    assert np.allclose(a.loc[is_seoul, "pred"], want[is_seoul])
+    assert (a.loc[~is_seoul, "pred"] == b.loc[~is_seoul, "pred"]).all() and (a["lo"] == b["lo"]).all() and (a["hi"] == b["hi"]).all()  # no new interval at 78 weeks
+    assert (a.loc[is_seoul, "rp_status"] == "applied").any() and a.loc[is_seoul, "rp_status"].str.startswith(("applied", "partial", "v8_fallback")).all()
+    # the 52- and 104-week candidates themselves are those of the first version
+    first, _ = rm.apply_relative_momentum(fit, kb)
+    assert (new.predictions[52]["pred"] == first.predictions[52]["pred"]).all() and (new.predictions[104]["pred"] == first.predictions[104]["pred"]).all()
+    assert (new.predictions[52]["lo"] == first.predictions[52]["lo"]).all()
+
+
+def test_the_104_week_interval_is_08_of_the_base_half_widths_around_the_candidate():
+    kb, fit = _setup3()
+    new, _ = rm.apply_relative_momentum_interval(fit, kb)
+    seoul = seoul_region_keys(kb.hierarchy)
+    b, n = fit.predictions[104], new.predictions[104]
+    is_seoul = n.index.get_level_values("region").isin(seoul)
+    assert np.allclose(n.loc[is_seoul, "lo"], (n["pred"] + 0.8 * (b["lo"] - b["pred"]))[is_seoul])
+    assert np.allclose(n.loc[is_seoul, "hi"], (n["pred"] + 0.8 * (b["hi"] - b["pred"]))[is_seoul])
+    assert (n.loc[~is_seoul, ["lo", "hi"]] == b.loc[~is_seoul, ["lo", "hi"]]).all().all()
+    # rows whose point correction fell back still get the narrower interval around the (unchanged) forecast
+    fell_back = is_seoul & n["rp_status"].str.startswith("v8_fallback").to_numpy()
+    assert fell_back.any() and np.allclose(n.loc[fell_back, "hi"] - n.loc[fell_back, "pred"], 0.8 * (b.loc[fell_back, "hi"] - b.loc[fell_back, "pred"]))
+    # a missing forecast or interval cannot be recomputed: the v8 value stays
+    broken = fit.predictions[104].copy()
+    broken.iloc[0, broken.columns.get_loc("lo")] = np.nan
+    again, _ = rm.apply_relative_momentum_interval(dataclasses.replace(fit, predictions={**fit.predictions, 104: broken}), kb)
+    assert np.isnan(again.predictions[104]["lo"].iloc[0]) and np.isfinite(again.predictions[104]["hi"].iloc[0])
+
+
+def test_the_candidate_path_is_log_linear_between_the_52_and_104_week_candidates():
+    kb, fit = _setup3()
+    new, _ = rm.apply_relative_momentum_interval(fit, kb)
+    key = (fit.last_date, "서울특별시")
+    path = rm.candidate_path(new, "서울특별시").set_index("week")
+    start = fit.log_price.at[fit.last_date, "서울특별시"]
+    p52, p104, p78 = (new.predictions[h].at[key, "pred"] for h in (52, 104, 78))
+    assert path.index.min() == 52 and path.index.max() == 104 and len(path) == 53
+    assert path.at[52, "level"] == pytest.approx(np.exp(start + p52)) and path.at[104, "level"] == pytest.approx(np.exp(start + p104))
+    assert np.allclose(np.diff(np.log(path["level"]), 2), 0, atol=1e-12)  # a straight line in log levels
+    if new.predictions[78].at[key, "rp_status"] == "applied":
+        assert path.at[78, "level"] == pytest.approx(np.exp(start + p78))
+    assert path["date"].iloc[0] == fit.last_date + pd.Timedelta(weeks=52)
+
+
+@pytest.mark.parametrize("first,second,flag", [
+    (0.0299, 0.1501, True), (-0.0299, 0.1501, True), (0.0, 0.30, True),  # just inside both limits
+    (0.0301, 0.20, False), (-0.0301, 0.20, False),  # first year too large in absolute value
+    (0.0, 0.1499, False), (0.10, 0.30, False),  # second year too small / first year large
+])
+def test_late_surge_notice_thresholds_and_returns(first, second, flag):
+    p52 = np.log1p(first)
+    p104 = p52 + np.log1p(second)
+    s = rm.late_surge(p52, p104)
+    assert s["flag"] is flag and s["first_year"] == pytest.approx(np.exp(p52) - 1) and s["second_year"] == pytest.approx(np.exp(p104 - p52) - 1)
+
+
+def test_late_surge_needs_both_forecasts_and_never_changes_them():
+    assert rm.late_surge(np.nan, 0.2) is None and rm.late_surge(0.0, np.nan) is None
+
+
+def test_the_interval_variant_is_logged_apart_with_its_own_settings_hash(tmp_path):
+    import json
+    kb, fit = _setup3()
+    seoul = seoul_region_keys(kb.hierarchy)
+    first, _ = rm.apply_relative_momentum(fit, kb)
+    second, _ = rm.apply_relative_momentum_interval(fit, kb)
+    paths = {}
+    for name, f, hs in (("v8-relative-momentum", first, {52, 104}), ("v8-relative-momentum-interval", second, {52, 78, 104})):
+        paths[name], _ = write_log(f, kb, tmp_path, seoul, target="sale", variant=name, horizons=hs)
+        assert paths[name] is not None
+    hashes = [json.loads(p.with_suffix(".json").read_text(encoding="utf-8"))["model_config"]["hash"] for p in paths.values()]
+    assert hashes[0] != hashes[1] and second.settings["relative_momentum"]["interval_104_scale"] == 0.8 and "interval_104_scale" not in first.settings["relative_momentum"]
+    log = load_log(tmp_path)
+    assert set(log[log.variant == "v8-relative-momentum-interval"]["horizon"]) == {52, 78, 104}
