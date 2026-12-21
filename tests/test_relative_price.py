@@ -259,3 +259,84 @@ def test_both_variants_are_logged_for_the_same_origin_and_paired_one_to_one(tmp_
     assert (paired["n"] == len(seoul)).all() and (paired["origins"] == 1).all()
     assert (paired["MAE_base"] != paired["MAE_new"]).all()
     assert (paired["coverage_base"] == paired["coverage_new"]).all() and (paired["score_base"].notna()).all()  # intervals are the same, so are their numbers
+
+
+# ----------------------------------------------------------------------------- candidates with their own strength and a second signal
+def _adj(fit_in, kb, signals, h=78, region="서울특별시"):
+    new, diag = rp.apply_relative_price(fit_in, kb, signals=signals)
+    return (new.predictions[h]["pred"] - fit_in.predictions[h]["pred"]).xs(region, level="region"), new, diag
+
+
+def test_the_gangnam_signal_is_the_same_standardisation_of_log_gangnam_over_gangbuk():
+    kb = _panel()
+    z = rp.relative_price_signal(kb, *rp.GANGNAM_GANGBUK)
+    x = np.log(kb.sale["강남11개구"] / kb.sale["강북14개구"]).to_numpy()
+    i = 400
+    prev = x[i - 260:i]
+    assert z.iloc[i] == pytest.approx(np.clip((x[i] - prev.mean()) / prev.std(ddof=1), -3, 3))
+    assert not np.allclose(z.dropna().to_numpy(), rp.relative_price_signal(kb).dropna().to_numpy()[: len(z.dropna())])  # a different signal
+
+
+def test_a_stronger_weight_scales_the_same_correction_and_50_equals_the_original_candidate():
+    kb = _panel()
+    fit = _fit(kb, range(100, 420, 2))
+    a50, _, _ = _adj(fit, kb, rp.CANDIDATES["relative-price-50"])
+    a100, _, _ = _adj(fit, kb, rp.CANDIDATES["relative-price-100"])
+    assert (a50 != 0).any() and np.allclose(a100.to_numpy(), 2 * a50.to_numpy())
+    original, _ = rp.apply_relative_price(fit, kb)  # the single-signal 50% candidate of the first version
+    assert np.array_equal(original.predictions[78]["pred"].to_numpy(), _adj(fit, kb, rp.CANDIDATES["relative-price-50"])[1].predictions[78]["pred"].to_numpy())
+
+
+def test_two_signals_learn_independently_from_the_v8_residuals_and_add_up():
+    kb = _panel()
+    fit = _fit(kb, range(100, 420, 2))
+    sg, gg = rp.CANDIDATES["relative-gangnam"]
+    both, new, diag = _adj(fit, kb, rp.CANDIDATES["relative-gangnam"])
+    only_sg, _, _ = _adj(fit, kb, (sg,))
+    only_gg, _, _ = _adj(fit, kb, (gg,))
+    assert (only_gg != 0).any() and np.allclose(both.to_numpy(), (only_sg + only_gg).to_numpy())  # the second signal never sees the first one's correction
+    table = diag[78]["table"]
+    assert np.allclose(table["adjustment"], table["s0_adjustment"] + table["s1_adjustment"])
+    assert (new.predictions[78]["lo"] == fit.predictions[78]["lo"]).all()
+    # residuals come from the v8 pred even for the second signal: a sequential fit on the already-corrected pred would give another beta
+    once, _, _ = _adj(fit, kb, (sg,))
+    corrected = dataclasses.replace(fit, predictions={**fit.predictions, 78: fit.predictions[78].assign(pred=fit.predictions[78]["pred"] + np.where(
+        fit.predictions[78].index.get_level_values("region").isin(seoul_region_keys(kb.hierarchy)),
+        pd.Series(once.to_numpy(), index=once.index.get_level_values("date")).reindex(fit.predictions[78].index.get_level_values("date")).to_numpy(), 0.0))})
+    sequential, _, _ = _adj(corrected, kb, (gg,))
+    assert not np.allclose(sequential.to_numpy(), only_gg.to_numpy())
+
+
+def test_a_failing_second_signal_is_reported_as_partial_and_costs_only_its_own_part(monkeypatch):
+    kb = _panel()
+    fit = _fit(kb, range(100, 420, 2))
+    real = rp.relative_price_signal
+    t = kb.sale.index[380]
+
+    def patched(_kb, numerator=None, denominator=None, **kw):
+        z = real(_kb, numerator, denominator, **kw)
+        if numerator == "강남11개구":
+            z = z.copy()
+            z.loc[t] = np.nan
+        return z
+
+    monkeypatch.setattr(rp, "relative_price_signal", patched)
+    new, diag = rp.apply_relative_price(fit, kb, signals=rp.CANDIDATES["relative-gangnam"])
+    row = diag[78]["table"].loc[t]
+    assert row["status"] == f"{rp.PARTIAL}:no_signal" and row["s1_adjustment"] == 0 and row["adjustment"] == row["s0_adjustment"] != 0
+    assert (new.predictions[78].xs(t, level="date")["rp_status"].loc[["서울특별시", "강남구"]] == f"{rp.PARTIAL}:no_signal").all()
+    both_fail = diag[78]["table"]["status"].iloc[0]
+    assert both_fail.startswith(rp.FALLBACK)  # early origins: neither signal can be computed
+
+
+def test_each_candidate_is_its_own_logged_variant_with_its_own_settings_hash(tmp_path):
+    kb = _panel()
+    fit = _fit(kb, range(100, 341, 2))
+    seoul = seoul_region_keys(kb.hierarchy)
+    hashes = {}
+    for name, signals in rp.CANDIDATES.items():
+        cand, diag = rp.apply_relative_price(fit, kb, signals=signals)
+        csv, _ = write_log(cand, kb, tmp_path, seoul, target="sale", variant=f"v8-{name}", horizons=set(rp.SPEC["horizons"]), extra_metadata={"relative_price": rp.live_summary(diag)})
+        assert csv is not None
+        hashes[name] = json.loads(csv.with_suffix(".json").read_text(encoding="utf-8"))["model_config"]["hash"]
+    assert len(set(hashes.values())) == 3 and len(list(tmp_path.glob("*.csv"))) == 3

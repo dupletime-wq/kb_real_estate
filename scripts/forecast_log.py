@@ -32,15 +32,17 @@ from kbforecast.engine import ENGINE_VERSION, fit_engine  # noqa: E402
 from kbforecast.forecastlog import TARGETS, compare_variants, load_log, score_log, summarize, write_log  # noqa: E402
 from kbforecast.hub import extend_kb_panel, fetch_hub  # noqa: E402
 from kbforecast.kb_panel import parse_kb_panel, seoul_region_keys  # noqa: E402
-from kbforecast.relative_price import SPEC, apply_relative_price, live_summary  # noqa: E402
+from kbforecast.relative_price import CANDIDATES, SPEC, apply_relative_price, live_summary  # noqa: E402
 from kbforecast.overlay import load_base_rate, load_cd91  # noqa: E402
 
 # name -> (variant label in the log, fit_engine overrides, targets it applies to)
+RELATIVE = ("relative-price", *CANDIDATES)  # candidates derived from the `current` fit by relative_price.apply_relative_price
 VARIANTS = {
     "current": (ENGINE_VERSION, {}, TARGETS),
     "off": (f"{ENGINE_VERSION}-off", {"drift_shrink": 0.0, "robust_intervals": False}, TARGETS),
     "jeonse-centered": (f"{ENGINE_VERSION}-jeonse-centered", {"interval_floor_centered": True}, ("jeonse",)),
     "relative-price": (f"{ENGINE_VERSION}-relative-price", {}, ("sale",)),  # post-step on the `current` fit, no separate fit
+    **{name: (f"{ENGINE_VERSION}-{name}", {}, ("sale",)) for name in CANDIDATES},  # relative-price-50 / -100 / relative-gangnam: same, with their own signals and weights
 }
 
 
@@ -76,13 +78,13 @@ def main() -> None:
             model_kb = kb if target == "sale" else kb.swap_target()
             rate, cd = (load_base_rate(None), load_cd91(None)) if target == "sale" else (None, None)  # the Seoul rate overlay is for the sale index only
             current_fit = None
-            for name in sorted(variants, key=lambda v: v == "relative-price"):  # the candidate is derived from `current`, so that is fitted first
+            for name in sorted(variants, key=lambda v: v in RELATIVE):  # the candidate is derived from `current`, so that is fitted first
                 label, overrides, applies_to = VARIANTS[name]
                 if target not in applies_to:
                     continue
-                if name == "relative-price":
+                if name in RELATIVE:
                     current_fit = current_fit or fit_engine(model_kb, rate=rate, cd=cd, target=target)
-                    fit, diagnostics = apply_relative_price(current_fit, kb)
+                    fit, diagnostics = apply_relative_price(current_fit, kb, signals=CANDIDATES.get(name))
                     _, message = write_log(fit, kb, args.log_dir, seoul_region_keys(kb.hierarchy), args.note, target=target, variant=label,
                                            horizons=set(SPEC["horizons"]), extra_metadata={"relative_price": live_summary(diagnostics)})
                 else:
@@ -98,7 +100,7 @@ def main() -> None:
     matured = int(scored["y"].notna().sum())
     print(f"기록 {len(log)}행 중 실현된 {matured}행 (데이터 마지막 주 {kb.sale.index.max().date()})")
     print(summarize(scored, kb).round(3).to_string(index=False))
-    for name in ("off", "jeonse-centered", "relative-price"):
+    for name in ("off", "jeonse-centered", *RELATIVE):
         base, new = VARIANTS["current"][0], VARIANTS[name][0]
         if name == "off":
             base, new = new, base  # change = current (new) relative to corrections-off (base)
@@ -106,10 +108,10 @@ def main() -> None:
         if not paired.empty:
             print(f"\n같은 원점·지역·기간에서 '{base}' → '{new}' 짝지어 비교 (변화율 음수 = 후자가 더 좋음)")
             print(paired.round(3).to_string(index=False))
-    rp = scored[scored["variant"] == VARIANTS["relative-price"][0]]
+    rp = scored[scored["variant"].isin([VARIANTS[n][0] for n in RELATIVE])]
     if not rp.empty:
-        print("\nrelative-price: 기록된 서울 78·104주 행 중 보정이 실제로 적용된 건과 v8 값으로 대체된 건")
-        print(rp.groupby(["horizon", "adjust_status"]).size().rename("rows").reset_index().to_string(index=False))
+        print("\n상대가격 후보: 기록된 서울 78·104주 행 중 보정이 실제로 적용된 건과 v8 값으로 대체된 건")
+        print(rp.groupby(["variant", "horizon", "adjust_status"]).size().rename("rows").reset_index().to_string(index=False))
 
 
 if __name__ == "__main__":
