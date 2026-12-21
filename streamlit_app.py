@@ -17,6 +17,7 @@ from kbforecast.hub import HubData, HubReport, extend_kb_panel, fetch_hub
 from kbforecast.indicators import IndicatorResult, evaluate_indicators
 from kbforecast.kb_panel import KBPanel, parse_kb_panel, seoul_region_keys
 from kbforecast.macro import ecos_api_key, load_macro, macro_weekly
+from kbforecast.relative_momentum import HORIZONS as RM_HORIZONS, apply_relative_momentum
 from kbforecast.sale_signals import DESTINATIONS, HORIZON, apply_diffusion, reversal_state
 from kbforecast.report import validation_table
 from kbforecast.overlay import RateSeries, load_base_rate, load_cd91, scenario_adjustments
@@ -527,6 +528,31 @@ def show_sale_signals(kb: KBPanel, fit: EngineFit, region: str, horizon: int) ->
         st.caption("서울 연계 지역과 경기도의 52주 상승률 차이를 반영한 실험값입니다. 차트와 예측구간은 기본 모델 기준입니다.")
 
 
+def show_relative_momentum(kb: KBPanel, fit: EngineFit, region: str, horizon: int) -> None:
+    """Seoul 52- and 104-week candidate next to the engine forecast (an experiment: the chart and the intervals stay those of the base model)."""
+    if horizon not in RM_HORIZONS or horizon not in fit.anchors or region not in seoul_region_keys(kb.hierarchy):
+        return
+    candidate, diagnostics = apply_relative_momentum(fit, kb)
+    key = (fit.last_date, region)
+    frame = candidate.predictions[horizon]
+    if key not in frame.index:
+        return
+    start = fit.log_price.at[fit.last_date, region]
+    base_level, row, live = np.exp(start + fit.predictions[horizon].at[key, "pred"]), frame.loc[key], diagnostics[horizon]["live"]
+    cols = st.columns(2)
+    cols[0].metric(f"{horizon}주 후 지수 · 엔진 기본 예측", f"{base_level:,.2f}")
+    if row["rp_status"] != "applied":
+        cols[1].metric("상대 모멘텀 후보", f"{base_level:,.2f}", help="후보를 계산할 수 없어 기본 예측과 같습니다.")
+        st.caption(f"상대 모멘텀 후보 · 기본 예측 사용 ({row['rp_status'].split(':')[-1]})")
+        return
+    cols[1].metric("상대 모멘텀 후보 (실험)", f"{np.exp(start + row['pred']):,.2f}", delta=f"{row['rp_adjustment'] * 100:+.2f}%p")
+    if np.isfinite(live["unclipped"]) and abs(live["unclipped"]) > abs(live["adjustment"]) + 1e-12:  # the live row is the one shown above
+        st.caption(f"보정이 상한(±{abs(live['adjustment']) * 100:.0f}%p)에 도달해 잘렸습니다(제한 전 {live['unclipped'] * 100:+.1f}%p).")
+    if live["out_of_range"]:
+        st.warning(f"현재 신호({live['x']:+.3f})가 기울기를 학습한 과거 신호의 최대 크기({live['train_abs_max']:.3f})를 벗어났습니다. 학습 범위 밖의 외삽이므로 후보 값을 특히 조심해서 보세요.")
+    st.caption("서울·경기의 104주 상대 모멘텀으로 기본 예측을 보정한 실험값입니다. 차트와 예측구간은 기본 모델 기준입니다.")
+
+
 def main() -> None:
     st.set_page_config(page_title=APP_TITLE, page_icon="KB", layout="wide")
     _style()
@@ -645,6 +671,7 @@ def main() -> None:
             cols[2].metric("기준일", str(fc.origin.date()))
             if target == "sale":
                 show_sale_signals(kb, fit, region, horizon)
+                show_relative_momentum(kb, fit, region, horizon)
             st.plotly_chart(make_forecast_chart(series, fc.path, f"KB {target_label}"), width="stretch")
             if horizon >= 78:
                 st.warning(
