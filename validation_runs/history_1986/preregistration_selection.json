@@ -1,0 +1,12 @@
+{
+  "written_before_results": true,
+  "written_after": "parts A and B (timing) had been seen; no cross-region ranking had been computed",
+  "question": "does ranking regions by a simple signal pick regions that rise more over the next 12 months than the average region?",
+  "data_and_universes": "same as preregistration.json",
+  "trade": "signal of month t, bought at t+1, held 12 months; top group = best 25% (markets) or 20% (city_gu); excess = mean forward return of the top group minus the mean of all regions with the signal",
+  "signals": "momentum (sale change over k months, k in {3,6,12,24}), reversal (minus the sale change over k in {36,60}), jeonse momentum (k in {3,6,12,24}), jeonse gap (jeonse change minus sale change over k in {12,24,36})",
+  "selection": "per signal type the k with the highest mean excess on markets 1987-01..2008-12",
+  "confirmation": "city_gu and markets, decisions 2009-01..2025-10",
+  "useful": "on city_gu 2009-2026 the excess is positive with the 24-month block bootstrap interval above zero and exceeds the yearly switching cost (turnover of the top group times 4%)",
+  "no_tuning": "nothing is changed after seeing results"
+}

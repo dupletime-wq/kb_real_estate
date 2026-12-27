@@ -278,3 +278,17 @@ python scripts/signals.py score 새워크북.xlsx              # 26주가 지난
 - RSI·볼린저를 "과열이면 매도, 과매도면 매수"로 쓰면 두 기간 모두 손해였습니다.
 - 표준 설정 MACD(12·26·9)와 TRIX(12/9)의 신호선 교차는 비용 전 연 3.2~3.3%지만, 매년 약 1.5번 뒤집혀 비용(매번 2%)을 빼면 0% 수준이었습니다.
 
+## 긴 과거 검증과 지역 선택
+
+KB 월간 지수(1986년부터, 데이터허브)로 다시 확인했습니다(`validation_runs/history_1986/`). 원자료는 저장소에 넣지 않습니다.
+
+- **매수·매도 규칙:** 고를 때 쓰지 않은 1987~2008년(8개 시장)에서 수익은 계속 보유와 비슷했고(연 4.8% 대 5.1%), 평균 최대 낙폭은 27%에서 17%로 줄었습니다. 1987~2008년에서 고른 새 후보 7종 중 2009~2026년에 지금 규칙보다 나은 것은 없었습니다.
+- **지역 선택:** 최근 6개월 상승률 상위 20% 시·구는 이후 1년 동안 평균 지역보다 연 3.9%p 더 올랐습니다(2009~2026년, 17년 중 15년). 주간 파일의 26주 상승률로도 연 4.2%p였습니다. 전세 상승률 순위는 연 2.6%p였고, 장기 하락 지역이나 전세 대비 덜 오른 지역을 고르면 평균보다 낮았습니다.
+- 조사 기반 지수는 추세가 실거래보다 오래 이어지는 것처럼 보일 수 있습니다. 거래비용과 단기 양도세를 빼지 않은 숫자이므로 매년 갈아타는 전략으로 읽지 마세요.
+
+```bash
+python scripts/fetch_monthly.py kb_monthly.pkl
+python scripts/research_history.py kb_monthly.pkl --output-dir validation_runs/history_1986
+python scripts/research_selection.py kb_monthly.pkl --output-dir validation_runs/history_1986 --workbook 20261221_주간시계열.xlsx
+```
+
