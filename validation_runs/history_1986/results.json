@@ -1,0 +1,1222 @@
+{
+  "cache_sha256": "5528b7ae766fb0aa6a4eba1cdebd5759d9ebdb5b1fe4bc03dba055a71c61ebe1",
+  "chosen": {
+    "momentum": {
+      "params": {
+        "n": 2,
+        "a": 0.03,
+        "b": 0.02
+      },
+      "dev_annual_pct": 5.158808882537639,
+      "candidates": 100
+    },
+    "sma": {
+      "params": {
+        "n": 24,
+        "band": 0.005
+      },
+      "dev_annual_pct": 5.176113470611727,
+      "candidates": 20
+    },
+    "jeonse_confirm": {
+      "params": {
+        "n": 6,
+        "a": 0.01,
+        "b": 0.01,
+        "k": 12
+      },
+      "dev_annual_pct": 5.2452811404052415,
+      "candidates": 54
+    },
+    "breadth": {
+      "params": {
+        "n": 1,
+        "a": 0.01,
+        "b": 0.01,
+        "x": 0.75,
+        "mode": "and"
+      },
+      "dev_annual_pct": 5.382512993124417,
+      "candidates": 48
+    },
+    "leader_gangnam": {
+      "params": {
+        "n": 1,
+        "a": 0.01,
+        "b": 0,
+        "k": 6,
+        "mode": "and"
+      },
+      "dev_annual_pct": 5.136342737005566,
+      "candidates": 48
+    },
+    "model_base": {
+      "params": {
+        "lo": 0.4,
+        "hi": 0.6
+      },
+      "dev_annual_pct": 2.5413237210606474,
+      "candidates": 16
+    },
+    "model_extended": {
+      "params": {
+        "lo": 0.3,
+        "hi": 0.7
+      },
+      "dev_annual_pct": 2.5356724664481924,
+      "candidates": 16
+    }
+  },
+  "results": {
+    "markets 1987-2008": {
+      "always_hold": {
+        "annual_pct": 5.099841298591423,
+        "max_drawdown_pct": 27.242424426630553,
+        "switches_per_region_year": 0.0,
+        "time_out_pct": 0.0,
+        "cost0_annual_pct": 5.099841298591423,
+        "ci_vs_always_hold": [
+          0.0,
+          0.0
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.9494301500716961,
+          1.3508411569889271
+        ],
+        "ci_vs_frozen_model": [
+          -0.49476898806553965,
+          0.7226713008842298
+        ]
+      },
+      "frozen_price_rule": {
+        "annual_pct": 4.8437751734027295,
+        "max_drawdown_pct": 16.605762952658466,
+        "switches_per_region_year": 0.4829545454545454,
+        "time_out_pct": 23.15340909090909,
+        "cost0_annual_pct": 5.809684264311821,
+        "ci_vs_always_hold": [
+          -1.3508411569889271,
+          0.9494301500716957
+        ],
+        "ci_vs_frozen_price_rule": [
+          0.0,
+          0.0
+        ],
+        "ci_vs_frozen_model": [
+          -1.1303016427897903,
+          0.9194288920916357
+        ]
+      },
+      "frozen_sma6": {
+        "annual_pct": 4.836550851169779,
+        "max_drawdown_pct": 14.384206555353169,
+        "switches_per_region_year": 0.5056818181818181,
+        "time_out_pct": 37.73674242424242,
+        "cost0_annual_pct": 5.847914487533417,
+        "ci_vs_always_hold": [
+          -1.5057524493521983,
+          1.1855885490513232
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.45515629675256053,
+          0.5389061013864339
+        ],
+        "ci_vs_frozen_model": [
+          -1.1979561799891787,
+          1.005436382330328
+        ]
+      },
+      "frozen_sma_cross_1_6": {
+        "annual_pct": 4.836550851169779,
+        "max_drawdown_pct": 14.384206555353169,
+        "switches_per_region_year": 0.5056818181818181,
+        "time_out_pct": 37.73674242424242,
+        "cost0_annual_pct": 5.847914487533417,
+        "ci_vs_always_hold": [
+          -1.5057524493521983,
+          1.1855885490513232
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.45515629675256053,
+          0.5389061013864339
+        ],
+        "ci_vs_frozen_model": [
+          -1.1979561799891787,
+          1.005436382330328
+        ]
+      },
+      "frozen_model": {
+        "annual_pct": 4.990296605004076,
+        "max_drawdown_pct": 23.210806082045544,
+        "switches_per_region_year": 0.09090909090909091,
+        "time_out_pct": 8.096590909090908,
+        "cost0_annual_pct": 5.172114786822259,
+        "ci_vs_always_hold": [
+          -0.7226713008842303,
+          0.4947689880655395
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.9194288920916357,
+          1.130301642789788
+        ],
+        "ci_vs_frozen_model": [
+          0.0,
+          0.0
+        ]
+      },
+      "new_momentum": {
+        "annual_pct": 5.158808882537639,
+        "max_drawdown_pct": 14.459540095377402,
+        "switches_per_region_year": 0.23295454545454547,
+        "time_out_pct": 26.136363636363637,
+        "cost0_annual_pct": 5.624717973446728,
+        "ci_vs_always_hold": [
+          -0.8391662312274255,
+          1.0499317740607557
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.15557018269778666,
+          0.7991428039167828
+        ],
+        "ci_vs_frozen_model": [
+          -0.48185417573643297,
+          0.9137023491481667
+        ]
+      },
+      "new_sma": {
+        "annual_pct": 5.176113470611727,
+        "max_drawdown_pct": 16.8408258447404,
+        "switches_per_region_year": 0.2272727272727273,
+        "time_out_pct": 33.38068181818182,
+        "cost0_annual_pct": 5.630658925157182,
+        "ci_vs_always_hold": [
+          -0.8289214452577207,
+          1.1036659267711126
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.652657498072365,
+          1.257192829110526
+        ],
+        "ci_vs_frozen_model": [
+          -0.30671208527628085,
+          0.759196982840939
+        ]
+      },
+      "new_jeonse_confirm": {
+        "annual_pct": 5.2452811404052415,
+        "max_drawdown_pct": 18.04205720770749,
+        "switches_per_region_year": 0.2272727272727273,
+        "time_out_pct": 24.952651515151516,
+        "cost0_annual_pct": 5.6998265949506965,
+        "ci_vs_always_hold": [
+          -0.6357639315173781,
+          1.071448253233552
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.5178179135646788,
+          1.243920590988707
+        ],
+        "ci_vs_frozen_model": [
+          -0.24399689952985432,
+          0.7641471702783676
+        ]
+      },
+      "new_breadth": {
+        "annual_pct": 5.382512993124417,
+        "max_drawdown_pct": 17.759162084818485,
+        "switches_per_region_year": 0.21590909090909094,
+        "time_out_pct": 21.448863636363637,
+        "cost0_annual_pct": 5.814331174942598,
+        "ci_vs_always_hold": [
+          -0.4540863301583919,
+          1.1762950181001999
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.0077340940156609,
+          1.2135956112002582
+        ],
+        "ci_vs_frozen_model": [
+          -0.14703448712519085,
+          1.1621150561384979
+        ]
+      },
+      "new_leader_gangnam": {
+        "annual_pct": 5.136342737005566,
+        "max_drawdown_pct": 22.38400158490715,
+        "switches_per_region_year": 0.32386363636363635,
+        "time_out_pct": 11.647727272727272,
+        "cost0_annual_pct": 5.784070009732838,
+        "ci_vs_always_hold": [
+          -0.597504869831381,
+          0.7567296222261402
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.3839003246151133,
+          1.044834560907588
+        ],
+        "ci_vs_frozen_model": [
+          -0.3717724332743426,
+          0.7751030424229897
+        ]
+      },
+      "new_model_base": {
+        "annual_pct": 5.153489235659316,
+        "max_drawdown_pct": 20.81309111504484,
+        "switches_per_region_year": 0.21590909090909094,
+        "time_out_pct": 17.424242424242426,
+        "cost0_annual_pct": 5.585307417477498,
+        "ci_vs_always_hold": [
+          -0.8161372539964856,
+          1.3170095663739534
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.7873383806396203,
+          1.3208725607277036
+        ],
+        "ci_vs_frozen_model": [
+          -0.3433388361994827,
+          0.8985746279778087
+        ]
+      },
+      "new_model_extended": {
+        "annual_pct": 5.1488654818854895,
+        "max_drawdown_pct": 21.8239939047778,
+        "switches_per_region_year": 0.20454545454545453,
+        "time_out_pct": 18.08712121212121,
+        "cost0_annual_pct": 5.557956390976399,
+        "ci_vs_always_hold": [
+          -0.876485791033694,
+          1.2350183019884713
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.8321207333013503,
+          1.3096019718572844
+        ],
+        "ci_vs_frozen_model": [
+          -0.29256025599923563,
+          0.8097960975737041
+        ]
+      }
+    },
+    "markets 1991-2008": {
+      "always_hold": {
+        "annual_pct": 2.475754020199888,
+        "max_drawdown_pct": 27.242424426630553,
+        "switches_per_region_year": 0.0,
+        "time_out_pct": 0.0,
+        "cost0_annual_pct": 2.475754020199888,
+        "ci_vs_always_hold": [
+          0.0,
+          0.0
+        ],
+        "ci_vs_frozen_price_rule": [
+          -1.7040140904602046,
+          0.8004360547672066
+        ],
+        "ci_vs_frozen_model": [
+          -0.5995957052557594,
+          0.8976260889007415
+        ]
+      },
+      "frozen_price_rule": {
+        "annual_pct": 2.758080321537589,
+        "max_drawdown_pct": 16.60576295265846,
+        "switches_per_region_year": 0.4166666666666667,
+        "time_out_pct": 24.016203703703702,
+        "cost0_annual_pct": 3.591413654870923,
+        "ci_vs_always_hold": [
+          -0.8004360547672067,
+          1.7040140904602046
+        ],
+        "ci_vs_frozen_price_rule": [
+          0.0,
+          0.0
+        ],
+        "ci_vs_frozen_model": [
+          -0.37507861608452725,
+          1.5463720468679745
+        ]
+      },
+      "frozen_sma6": {
+        "annual_pct": 2.758793699442408,
+        "max_drawdown_pct": 14.384206555353163,
+        "switches_per_region_year": 0.4861111111111111,
+        "time_out_pct": 41.49305555555556,
+        "cost0_annual_pct": 3.73101592166463,
+        "ci_vs_always_hold": [
+          -1.0714837961041488,
+          2.0086363851422724
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.49448831361398,
+          0.6403288483971559
+        ],
+        "ci_vs_frozen_model": [
+          -0.6088269519182209,
+          1.7054365192900034
+        ]
+      },
+      "frozen_sma_cross_1_6": {
+        "annual_pct": 2.758793699442408,
+        "max_drawdown_pct": 14.384206555353163,
+        "switches_per_region_year": 0.4861111111111111,
+        "time_out_pct": 41.49305555555556,
+        "cost0_annual_pct": 3.73101592166463,
+        "ci_vs_always_hold": [
+          -1.0714837961041488,
+          2.0086363851422724
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.49448831361398,
+          0.6403288483971559
+        ],
+        "ci_vs_frozen_model": [
+          -0.6088269519182209,
+          1.7054365192900034
+        ]
+      },
+      "frozen_model": {
+        "annual_pct": 2.3418660613709106,
+        "max_drawdown_pct": 23.210806082045544,
+        "switches_per_region_year": 0.1111111111111111,
+        "time_out_pct": 9.895833333333332,
+        "cost0_annual_pct": 2.564088283593132,
+        "ci_vs_always_hold": [
+          -0.8976260889007452,
+          0.5995957052557592
+        ],
+        "ci_vs_frozen_price_rule": [
+          -1.5463720468679745,
+          0.3750786160845268
+        ],
+        "ci_vs_frozen_model": [
+          0.0,
+          0.0
+        ]
+      },
+      "new_momentum": {
+        "annual_pct": 2.9288231405134817,
+        "max_drawdown_pct": 14.459540095377399,
+        "switches_per_region_year": 0.19444444444444442,
+        "time_out_pct": 29.224537037037035,
+        "cost0_annual_pct": 3.317712029402372,
+        "ci_vs_always_hold": [
+          -0.5529143024510368,
+          1.6052779804757216
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.32838596113908847,
+          0.6264185635219868
+        ],
+        "ci_vs_frozen_model": [
+          0.006743534628709116,
+          1.3787884986001122
+        ]
+      },
+      "new_sma": {
+        "annual_pct": 2.6291382001608916,
+        "max_drawdown_pct": 16.840825844740397,
+        "switches_per_region_year": 0.2638888888888889,
+        "time_out_pct": 40.567129629629626,
+        "cost0_annual_pct": 3.1569159779386693,
+        "ci_vs_always_hold": [
+          -0.9805003527155902,
+          1.3908989329637285
+        ],
+        "ci_vs_frozen_price_rule": [
+          -1.1822204471389597,
+          0.747484102041994
+        ],
+        "ci_vs_frozen_model": [
+          -0.32279672896444483,
+          0.9770210241053657
+        ]
+      },
+      "new_jeonse_confirm": {
+        "annual_pct": 2.705064647718972,
+        "max_drawdown_pct": 18.042057207707487,
+        "switches_per_region_year": 0.2638888888888889,
+        "time_out_pct": 29.6875,
+        "cost0_annual_pct": 3.2328424254967505,
+        "ci_vs_always_hold": [
+          -0.7458361367515022,
+          1.3846606150812242
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.9716805261909729,
+          0.6555081205652411
+        ],
+        "ci_vs_frozen_model": [
+          -0.2380300986090111,
+          0.9880012067048953
+        ]
+      },
+      "new_breadth": {
+        "annual_pct": 2.884477138084757,
+        "max_drawdown_pct": 17.759162084818485,
+        "switches_per_region_year": 0.25,
+        "time_out_pct": 25.0,
+        "cost0_annual_pct": 3.3844771380847565,
+        "ci_vs_always_hold": [
+          -0.5108772054033294,
+          1.5759469382287659
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.23937273139708404,
+          0.46043431393523226
+        ],
+        "ci_vs_frozen_model": [
+          -0.09297738219670582,
+          1.4846500577078214
+        ]
+      },
+      "new_leader_gangnam": {
+        "annual_pct": 2.6366215146600562,
+        "max_drawdown_pct": 22.38400158490715,
+        "switches_per_region_year": 0.3333333333333333,
+        "time_out_pct": 12.5,
+        "cost0_annual_pct": 3.303288181326722,
+        "ci_vs_always_hold": [
+          -0.628211262569816,
+          1.05204457263445
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.7578143153962651,
+          0.4127662273531326
+        ],
+        "ci_vs_frozen_model": [
+          -0.27478721066595246,
+          1.01810509568497
+        ]
+      },
+      "new_model_base": {
+        "annual_pct": 2.5413237210606474,
+        "max_drawdown_pct": 20.813091115044838,
+        "switches_per_region_year": 0.2638888888888889,
+        "time_out_pct": 21.296296296296298,
+        "cost0_annual_pct": 3.0691014988384255,
+        "ci_vs_always_hold": [
+          -1.014486352165614,
+          1.58535046264665
+        ],
+        "ci_vs_frozen_price_rule": [
+          -1.400368441324813,
+          0.7436999217871226
+        ],
+        "ci_vs_frozen_model": [
+          -0.4226715253217347,
+          1.0833021831117324
+        ]
+      },
+      "new_model_extended": {
+        "annual_pct": 2.5356724664481924,
+        "max_drawdown_pct": 21.823993904777794,
+        "switches_per_region_year": 0.25,
+        "time_out_pct": 22.10648148148148,
+        "cost0_annual_pct": 3.0356724664481924,
+        "ci_vs_always_hold": [
+          -1.0918608343178298,
+          1.5093168436927202
+        ],
+        "ci_vs_frozen_price_rule": [
+          -1.4448320889230895,
+          0.7548044014726263
+        ],
+        "ci_vs_frozen_model": [
+          -0.36743589468056187,
+          0.9828811466170626
+        ]
+      }
+    },
+    "city_gu 2004-2008": {
+      "always_hold": {
+        "annual_pct": 4.67984853641356,
+        "max_drawdown_pct": 3.6064101032390896,
+        "switches_per_region_year": 0.0,
+        "time_out_pct": 0.0,
+        "cost0_annual_pct": 4.67984853641356,
+        "ci_vs_always_hold": [
+          0.0,
+          0.0
+        ],
+        "ci_vs_frozen_price_rule": [
+          0.22165343905087911,
+          1.0229079610796983
+        ],
+        "ci_vs_frozen_model": [
+          0.0022230525469543578,
+          0.05574709063252445
+        ]
+      },
+      "frozen_price_rule": {
+        "annual_pct": 4.088703155254291,
+        "max_drawdown_pct": 4.21053853593204,
+        "switches_per_region_year": 0.2771627716277163,
+        "time_out_pct": 10.35943692770261,
+        "cost0_annual_pct": 4.649561638710077,
+        "ci_vs_always_hold": [
+          -1.0229079610796983,
+          -0.22165343905087928
+        ],
+        "ci_vs_frozen_price_rule": [
+          0.0,
+          0.0
+        ],
+        "ci_vs_frozen_model": [
+          -1.0144399715764785,
+          -0.1802437044729291
+        ]
+      },
+      "frozen_sma6": {
+        "annual_pct": 3.7805343490361727,
+        "max_drawdown_pct": 4.337687973992873,
+        "switches_per_region_year": 0.4903649036490365,
+        "time_out_pct": 30.955309553095532,
+        "cost0_annual_pct": 4.766611883603097,
+        "ci_vs_always_hold": [
+          -1.5744644845335902,
+          -0.39185597696694696
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.8443992991548936,
+          0.20244487574002287
+        ],
+        "ci_vs_frozen_model": [
+          -1.5524054694759932,
+          -0.3574114699819215
+        ]
+      },
+      "frozen_sma_cross_1_6": {
+        "annual_pct": 3.7805343490361727,
+        "max_drawdown_pct": 4.337687973992873,
+        "switches_per_region_year": 0.4903649036490365,
+        "time_out_pct": 30.955309553095532,
+        "cost0_annual_pct": 4.766611883603097,
+        "ci_vs_always_hold": [
+          -1.5744644845335902,
+          -0.39185597696694696
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.8443992991548936,
+          0.20244487574002287
+        ],
+        "ci_vs_frozen_model": [
+          -1.5524054694759932,
+          -0.3574114699819215
+        ]
+      },
+      "frozen_model": {
+        "annual_pct": 4.65357264759588,
+        "max_drawdown_pct": 3.594626334833875,
+        "switches_per_region_year": 0.006560065600656006,
+        "time_out_pct": 0.6150061500615006,
+        "cost0_annual_pct": 4.666691523120835,
+        "ci_vs_always_hold": [
+          -0.055747090632524456,
+          -0.0022230525469543795
+        ],
+        "ci_vs_frozen_price_rule": [
+          0.1802437044729287,
+          1.0144399715764782
+        ],
+        "ci_vs_frozen_model": [
+          0.0,
+          0.0
+        ]
+      },
+      "new_momentum": {
+        "annual_pct": 4.493817847018838,
+        "max_drawdown_pct": 3.752487678634939,
+        "switches_per_region_year": 0.04756047560475605,
+        "time_out_pct": 2.5146918135848026,
+        "cost0_annual_pct": 4.590290400142238,
+        "ci_vs_always_hold": [
+          -0.314373130818647,
+          -0.0665178608414173
+        ],
+        "ci_vs_frozen_price_rule": [
+          0.14363635202791614,
+          0.723120775687392
+        ],
+        "ci_vs_frozen_model": [
+          -0.3027168226836846,
+          -0.02718746188096548
+        ]
+      },
+      "new_sma": {
+        "annual_pct": 4.1901558665832335,
+        "max_drawdown_pct": 4.166004120201531,
+        "switches_per_region_year": 0.20172201722017222,
+        "time_out_pct": 15.293152931529317,
+        "cost0_annual_pct": 4.593801268405935,
+        "ci_vs_always_hold": [
+          -0.8655429569707797,
+          -0.13626363108298822
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.36849963579477896,
+          0.7406824015114444
+        ],
+        "ci_vs_frozen_model": [
+          -0.8340446319865539,
+          -0.12750547150989103
+        ]
+      },
+      "new_jeonse_confirm": {
+        "annual_pct": 3.803218925801481,
+        "max_drawdown_pct": 4.444991447462586,
+        "switches_per_region_year": 0.36900369003690037,
+        "time_out_pct": 22.60489271559382,
+        "cost0_annual_pct": 4.544895456302362,
+        "ci_vs_always_hold": [
+          -1.8178521718862508,
+          -0.24491840581203092
+        ],
+        "ci_vs_frozen_price_rule": [
+          -1.116003932195711,
+          0.5099669905961042
+        ],
+        "ci_vs_frozen_model": [
+          -1.7977317404507176,
+          -0.22330006521295503
+        ]
+      },
+      "new_breadth": {
+        "annual_pct": 4.471008115816099,
+        "max_drawdown_pct": 3.857464331304689,
+        "switches_per_region_year": 0.05084050840508405,
+        "time_out_pct": 2.173021730217302,
+        "cost0_annual_pct": 4.573467904977029,
+        "ci_vs_always_hold": [
+          -0.4381917168694775,
+          -0.038771707921249704
+        ],
+        "ci_vs_frozen_price_rule": [
+          0.027289691585891705,
+          0.881599749113007
+        ],
+        "ci_vs_frozen_model": [
+          -0.4191307305489747,
+          -0.021212643777274318
+        ]
+      },
+      "new_leader_gangnam": {
+        "annual_pct": 4.447713508980306,
+        "max_drawdown_pct": 4.101920177338219,
+        "switches_per_region_year": 0.1082410824108241,
+        "time_out_pct": 1.4760147601476015,
+        "cost0_annual_pct": 4.666437618342361,
+        "ci_vs_always_hold": [
+          -0.6437498516430448,
+          0.0
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.047471985381189075,
+          0.8480298324241374
+        ],
+        "ci_vs_frozen_model": [
+          -0.6264485373773913,
+          0.04608045620879891
+        ]
+      },
+      "new_model_base": {
+        "annual_pct": 4.399191882031193,
+        "max_drawdown_pct": 3.9945075478107044,
+        "switches_per_region_year": 0.14596145961459614,
+        "time_out_pct": 6.163728303949706,
+        "cost0_annual_pct": 4.693392687429784,
+        "ci_vs_always_hold": [
+          -0.6139865920827625,
+          -0.05928825677408904
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.011664672684525573,
+          0.7627296147324453
+        ],
+        "ci_vs_frozen_model": [
+          -0.6008625872072917,
+          -0.022528146801679125
+        ]
+      },
+      "new_model_extended": {
+        "annual_pct": 4.512895809981223,
+        "max_drawdown_pct": 3.851375682856358,
+        "switches_per_region_year": 0.05084050840508405,
+        "time_out_pct": 1.954352876862102,
+        "cost0_annual_pct": 4.615492730245201,
+        "ci_vs_always_hold": [
+          -0.4097533246646999,
+          -0.01644516830159315
+        ],
+        "ci_vs_frozen_price_rule": [
+          0.0929962226935697,
+          0.891502007724313
+        ],
+        "ci_vs_frozen_model": [
+          -0.3936872282346552,
+          0.013970421072821208
+        ]
+      }
+    },
+    "markets 2009-2026": {
+      "always_hold": {
+        "annual_pct": 2.9074293923147283,
+        "max_drawdown_pct": 14.620272379265991,
+        "switches_per_region_year": 0.0,
+        "time_out_pct": 0.0,
+        "cost0_annual_pct": 2.9074293923147283,
+        "ci_vs_always_hold": [
+          0.0,
+          0.0
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.945863072951894,
+          0.20922859185911097
+        ],
+        "ci_vs_frozen_model": [
+          -0.5512113092911125,
+          0.02585154666583196
+        ]
+      },
+      "frozen_price_rule": {
+        "annual_pct": 3.1666068470427824,
+        "max_drawdown_pct": 8.89991195879289,
+        "switches_per_region_year": 0.12558139534883722,
+        "time_out_pct": 20.406976744186046,
+        "cost0_annual_pct": 3.4177696377404563,
+        "ci_vs_always_hold": [
+          -0.20922859185911102,
+          0.9458630729518934
+        ],
+        "ci_vs_frozen_price_rule": [
+          0.0,
+          0.0
+        ],
+        "ci_vs_frozen_model": [
+          -0.20997864253762924,
+          0.4247977051119234
+        ]
+      },
+      "frozen_sma6": {
+        "annual_pct": 3.162174844705181,
+        "max_drawdown_pct": 7.607932246866733,
+        "switches_per_region_year": 0.2930232558139535,
+        "time_out_pct": 39.01162790697674,
+        "cost0_annual_pct": 3.748221356333088,
+        "ci_vs_always_hold": [
+          -0.46291278776219896,
+          1.2281626849580272
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.3713300271496828,
+          0.41451328761358636
+        ],
+        "ci_vs_frozen_model": [
+          -0.4871141375741734,
+          0.7475639920005556
+        ]
+      },
+      "frozen_sma_cross_1_6": {
+        "annual_pct": 3.162174844705181,
+        "max_drawdown_pct": 7.607932246866733,
+        "switches_per_region_year": 0.2930232558139535,
+        "time_out_pct": 39.01162790697674,
+        "cost0_annual_pct": 3.748221356333088,
+        "ci_vs_always_hold": [
+          -0.46291278776219896,
+          1.2281626849580272
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.3713300271496828,
+          0.41451328761358636
+        ],
+        "ci_vs_frozen_model": [
+          -0.4871141375741734,
+          0.7475639920005556
+        ]
+      },
+      "frozen_model": {
+        "annual_pct": 3.0943180477350487,
+        "max_drawdown_pct": 10.51552186914054,
+        "switches_per_region_year": 0.05581395348837209,
+        "time_out_pct": 13.604651162790699,
+        "cost0_annual_pct": 3.205945954711793,
+        "ci_vs_always_hold": [
+          -0.025851546665832035,
+          0.5512113092911123
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.4247977051119235,
+          0.20997864253762902
+        ],
+        "ci_vs_frozen_model": [
+          0.0,
+          0.0
+        ]
+      },
+      "new_momentum": {
+        "annual_pct": 2.901516697475104,
+        "max_drawdown_pct": 10.535625422732988,
+        "switches_per_region_year": 0.07674418604651162,
+        "time_out_pct": 22.848837209302324,
+        "cost0_annual_pct": 3.0550050695681263,
+        "ci_vs_always_hold": [
+          -0.3662956305837581,
+          0.46267874690220534
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.6093794922170707,
+          0.04521350910144274
+        ],
+        "ci_vs_frozen_model": [
+          -0.4058557093030094,
+          0.0026537816454528284
+        ]
+      },
+      "new_sma": {
+        "annual_pct": 2.933132669749249,
+        "max_drawdown_pct": 9.661868049486673,
+        "switches_per_region_year": 0.2372093023255814,
+        "time_out_pct": 34.47674418604651,
+        "cost0_annual_pct": 3.4075512744004115,
+        "ci_vs_always_hold": [
+          -0.4492083222741672,
+          0.5217625835924605
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.6570698458387779,
+          0.1606909953511811
+        ],
+        "ci_vs_frozen_model": [
+          -0.5238861456942334,
+          0.1949085705648111
+        ]
+      },
+      "new_jeonse_confirm": {
+        "annual_pct": 2.9791024540545292,
+        "max_drawdown_pct": 9.592916740002998,
+        "switches_per_region_year": 0.22325581395348837,
+        "time_out_pct": 29.069767441860467,
+        "cost0_annual_pct": 3.425614081961506,
+        "ci_vs_always_hold": [
+          -0.48017458757961806,
+          0.7764615001669223
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.41089129115749984,
+          0.018547242213070844
+        ],
+        "ci_vs_frozen_model": [
+          -0.5138755884737565,
+          0.27909393297266655
+        ]
+      },
+      "new_breadth": {
+        "annual_pct": 3.1392227192132065,
+        "max_drawdown_pct": 8.643384563463588,
+        "switches_per_region_year": 0.09767441860465116,
+        "time_out_pct": 21.337209302325583,
+        "cost0_annual_pct": 3.334571556422508,
+        "ci_vs_always_hold": [
+          -0.22476911351364035,
+          0.9234326360417873
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.10303148183615432,
+          0.03453169765481543
+        ],
+        "ci_vs_frozen_model": [
+          -0.22497987054253302,
+          0.39273594067997675
+        ]
+      },
+      "new_leader_gangnam": {
+        "annual_pct": 3.2064718675220796,
+        "max_drawdown_pct": 9.708054649070972,
+        "switches_per_region_year": 0.14651162790697675,
+        "time_out_pct": 11.162790697674419,
+        "cost0_annual_pct": 3.4994951233360334,
+        "ci_vs_always_hold": [
+          -0.10742081277109039,
+          0.9111171319406024
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.1109539801055377,
+          0.16575425321141604
+        ],
+        "ci_vs_frozen_model": [
+          -0.12981898569116657,
+          0.4100969984238469
+        ]
+      },
+      "new_model_base": {
+        "annual_pct": 3.235575780026104,
+        "max_drawdown_pct": 8.901427859623125,
+        "switches_per_region_year": 0.13953488372093023,
+        "time_out_pct": 12.965116279069768,
+        "cost0_annual_pct": 3.514645547467965,
+        "ci_vs_always_hold": [
+          -0.08636898447540028,
+          0.9605124428984364
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.10096647381054129,
+          0.21870056209097768
+        ],
+        "ci_vs_frozen_model": [
+          -0.11735936414586792,
+          0.464515889350201
+        ]
+      },
+      "new_model_extended": {
+        "annual_pct": 3.192776952685756,
+        "max_drawdown_pct": 8.6862635036254,
+        "switches_per_region_year": 0.1186046511627907,
+        "time_out_pct": 20.058139534883722,
+        "cost0_annual_pct": 3.4299862550113374,
+        "ci_vs_always_hold": [
+          -0.18388626106673103,
+          1.0148925555144948
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.0644650303746633,
+          0.12979743331642268
+        ],
+        "ci_vs_frozen_model": [
+          -0.1862551072043399,
+          0.4782506770181863
+        ]
+      }
+    },
+    "city_gu 2009-2026": {
+      "always_hold": {
+        "annual_pct": 2.4823408853480475,
+        "max_drawdown_pct": 11.184388314979538,
+        "switches_per_region_year": 0.0,
+        "time_out_pct": 0.0,
+        "cost0_annual_pct": 2.4823408853480475,
+        "ci_vs_always_hold": [
+          0.0,
+          0.0
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.5163903068052241,
+          0.17116244526885108
+        ],
+        "ci_vs_frozen_model": [
+          -0.2707715863524863,
+          0.1500450089472034
+        ]
+      },
+      "frozen_price_rule": {
+        "annual_pct": 2.6249452138142426,
+        "max_drawdown_pct": 7.638484473519718,
+        "switches_per_region_year": 0.1736685928471029,
+        "time_out_pct": 23.257327294497372,
+        "cost0_annual_pct": 2.9443041536833245,
+        "ci_vs_always_hold": [
+          -0.17116244526885127,
+          0.516390306805224
+        ],
+        "ci_vs_frozen_price_rule": [
+          0.0,
+          0.0
+        ],
+        "ci_vs_frozen_model": [
+          -0.07025752229644622,
+          0.29236373749120576
+        ]
+      },
+      "frozen_sma6": {
+        "annual_pct": 2.6191771434712714,
+        "max_drawdown_pct": 6.236236502766494,
+        "switches_per_region_year": 0.3139153521786663,
+        "time_out_pct": 38.72663855484409,
+        "cost0_annual_pct": 3.250678283766668,
+        "ci_vs_always_hold": [
+          -0.4031358310105341,
+          0.7369968005210616
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.2596377868796416,
+          0.26738737039802524
+        ],
+        "ci_vs_frozen_model": [
+          -0.3162933290004106,
+          0.5385937005237612
+        ]
+      },
+      "frozen_sma_cross_1_6": {
+        "annual_pct": 2.6191771434712714,
+        "max_drawdown_pct": 6.236236502766494,
+        "switches_per_region_year": 0.3139153521786663,
+        "time_out_pct": 38.72663855484409,
+        "cost0_annual_pct": 3.250678283766668,
+        "ci_vs_always_hold": [
+          -0.4031358310105341,
+          0.7369968005210616
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.2596377868796416,
+          0.26738737039802524
+        ],
+        "ci_vs_frozen_model": [
+          -0.3162933290004106,
+          0.5385937005237612
+        ]
+      },
+      "frozen_model": {
+        "annual_pct": 2.5095801540351723,
+        "max_drawdown_pct": 8.961536019382395,
+        "switches_per_region_year": 0.06903014212088084,
+        "time_out_pct": 13.865896194492164,
+        "cost0_annual_pct": 2.6176197696356356,
+        "ci_vs_always_hold": [
+          -0.15004500894720355,
+          0.2707715863524862
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.2923637374912061,
+          0.0702575222964462
+        ],
+        "ci_vs_frozen_model": [
+          0.0,
+          0.0
+        ]
+      },
+      "new_momentum": {
+        "annual_pct": 2.3980544407697577,
+        "max_drawdown_pct": 9.00009963806785,
+        "switches_per_region_year": 0.07340309230048414,
+        "time_out_pct": 17.705242334322453,
+        "cost0_annual_pct": 2.5231547436126354,
+        "ci_vs_always_hold": [
+          -0.30740193198057003,
+          0.18012421063030196
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.4021317340963001,
+          -0.04719427126642424
+        ],
+        "ci_vs_frozen_model": [
+          -0.19202319353396197,
+          -0.01985760243898621
+        ]
+      },
+      "new_sma": {
+        "annual_pct": 2.467664361280046,
+        "max_drawdown_pct": 7.8680890092153595,
+        "switches_per_region_year": 0.24582227081055755,
+        "time_out_pct": 37.20131188505388,
+        "cost0_annual_pct": 2.946011748253883,
+        "ci_vs_always_hold": [
+          -0.4344439228024011,
+          0.3889759111705375
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.422835380549677,
+          0.09597817219537871
+        ],
+        "ci_vs_frozen_model": [
+          -0.3950596661959962,
+          0.3102052766727972
+        ]
+      },
+      "new_jeonse_confirm": {
+        "annual_pct": 2.5169072915825272,
+        "max_drawdown_pct": 7.401670683362418,
+        "switches_per_region_year": 0.23270342027174762,
+        "time_out_pct": 28.80680930813681,
+        "cost0_annual_pct": 2.965818512345427,
+        "ci_vs_always_hold": [
+          -0.4125611224637222,
+          0.4994296831797195
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.3063443452519754,
+          0.07387683024729402
+        ],
+        "ci_vs_frozen_model": [
+          -0.332003066930252,
+          0.3123989130540981
+        ]
+      },
+      "new_breadth": {
+        "annual_pct": 2.47383709143843,
+        "max_drawdown_pct": 7.80002512748114,
+        "switches_per_region_year": 0.1074496329845385,
+        "time_out_pct": 24.316726534436985,
+        "cost0_annual_pct": 2.658485748957724,
+        "ci_vs_always_hold": [
+          -0.3152605789698534,
+          0.38127055663486975
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.2873952445103965,
+          -0.015123503355976285
+        ],
+        "ci_vs_frozen_model": [
+          -0.18378339722940745,
+          0.1292609824424977
+        ]
+      },
+      "new_leader_gangnam": {
+        "annual_pct": 2.5413435418666266,
+        "max_drawdown_pct": 9.499144337187895,
+        "switches_per_region_year": 0.18085272528502264,
+        "time_out_pct": 9.537196105991983,
+        "cost0_annual_pct": 2.8683193804237908,
+        "ci_vs_always_hold": [
+          -0.17624749330983044,
+          0.36971593872992053
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.23644280699495118,
+          0.07063986444079173
+        ],
+        "ci_vs_frozen_model": [
+          -0.09544439198551748,
+          0.15837411998116432
+        ]
+      },
+      "new_model_base": {
+        "annual_pct": 2.5845756366737387,
+        "max_drawdown_pct": 8.727283551906401,
+        "switches_per_region_year": 0.21302514446353274,
+        "time_out_pct": 14.70925087198709,
+        "cost0_annual_pct": 2.9739728337080984,
+        "ci_vs_always_hold": [
+          -0.20275252015919998,
+          0.47519553793794234
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.17327704834261065,
+          0.08145661800910502
+        ],
+        "ci_vs_frozen_model": [
+          -0.1185989780188812,
+          0.2691617801130173
+        ]
+      },
+      "new_model_extended": {
+        "annual_pct": 2.567835484063632,
+        "max_drawdown_pct": 8.327513816122659,
+        "switches_per_region_year": 0.1374355770732469,
+        "time_out_pct": 17.59852152636785,
+        "cost0_annual_pct": 2.8119885719634325,
+        "ci_vs_always_hold": [
+          -0.2229848037166695,
+          0.4726713091405031
+        ],
+        "ci_vs_frozen_price_rule": [
+          -0.17865095784910495,
+          0.0554310597820398
+        ],
+        "ci_vs_frozen_model": [
+          -0.11194859187450726,
+          0.2275324274620291
+        ]
+      }
+    }
+  }
+}
