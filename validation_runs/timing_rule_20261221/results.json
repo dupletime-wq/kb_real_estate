@@ -1,0 +1,2918 @@
+{
+  "workbook_sha256": "a8f177a8d986da57944797c58339aac0a798aa7121b9cd1a513a431882a99fd3",
+  "rules_searched": 6096,
+  "chosen": {
+    "price_only": {
+      "family": "price_only",
+      "w": 4,
+      "a": 0.01,
+      "b": 0.005,
+      "index": "buyer",
+      "s_sell": Infinity,
+      "s_buy": -Infinity,
+      "floor": -Infinity,
+      "ceil": Infinity,
+      "design_annual_pct": 2.389074738233904,
+      "candidates": 48
+    },
+    "price_sentiment": {
+      "family": "price_sentiment",
+      "w": 13,
+      "a": 0.005,
+      "b": 0,
+      "index": "buyer",
+      "s_sell": 21.913185775761974,
+      "s_buy": 69.23673409576644,
+      "floor": -Infinity,
+      "ceil": Infinity,
+      "design_annual_pct": 2.5296600115947143,
+      "candidates": 6048
+    },
+    "model": {
+      "model": "logit",
+      "lo": 0.2,
+      "hi": 0.8,
+      "design_annual_pct": 1.617965662486073,
+      "candidates": 32
+    }
+  },
+  "holdout": {
+    "price_only": {
+      "annual_pct": 3.4327073188805914,
+      "max_drawdown_pct": 6.59811806866937,
+      "switches_per_region_year": 0.2023121387283237,
+      "time_out_pct": 37.43755824078459,
+      "design_annual_pct": 2.389074756033905,
+      "excess_vs_always_hold_pct": 0.8289306556252752,
+      "ci26_vs_always_hold": [
+        0.03845470642972719,
+        2.009457933663232
+      ],
+      "ci52_vs_always_hold": [
+        -0.026436217282108255,
+        2.0602774698493325
+      ],
+      "excess_vs_price_only_pct": 0.0,
+      "ci26_vs_price_only": [
+        0.0,
+        0.0
+      ],
+      "ci52_vs_price_only": [
+        0.0,
+        0.0
+      ],
+      "sensitivity": {
+        "lag0": 3.664136356711236,
+        "lag13": 2.924778780173348,
+        "cost0": 3.8775523411075667,
+        "cost4": 2.9878622966536157,
+        "cash_policy_rate": 4.518071123283213
+      },
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 99.21259842519686,
+          "median_weeks": 28.5,
+          "median_price_move_pct": -3.870946568817295,
+          "median_share_of_move_left_pct": 75.62397388487395
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 100.0,
+          "median_weeks": 18.0,
+          "median_price_move_pct": 1.5532663135682392,
+          "median_share_of_move_left_pct": 93.1435943695931
+        }
+      },
+      "by_year_excess_pct": {
+        "2019": 0.6452590262467749,
+        "2020": -0.6247722396490281,
+        "2021": -0.141574220555476,
+        "2022": 0.28931699240738445,
+        "2023": 4.924729618764676,
+        "2024": 0.825200198416093,
+        "2025": 0.6390343573123229,
+        "2026": 0.07425151205945417
+      }
+    },
+    "price_sentiment": {
+      "annual_pct": 2.9807271932377,
+      "max_drawdown_pct": 4.7547981970256465,
+      "switches_per_region_year": 0.2073699421965318,
+      "time_out_pct": 52.25095858602832,
+      "design_annual_pct": 2.5296600329947143,
+      "excess_vs_always_hold_pct": 0.40630565718308076,
+      "ci26_vs_always_hold": [
+        -0.8396699374978654,
+        2.1056629708367507
+      ],
+      "ci52_vs_always_hold": [
+        -0.9800824091670819,
+        2.290779060768046
+      ],
+      "excess_vs_price_only_pct": -0.4226249984421945,
+      "ci26_vs_price_only": [
+        -1.0293194138839143,
+        0.27426697306336967
+      ],
+      "ci52_vs_price_only": [
+        -1.1164068175196622,
+        0.35577716351758687
+      ],
+      "sensitivity": {
+        "lag0": 3.1791818484850474,
+        "lag13": 2.547842256784076,
+        "cost0": 3.4366933410203506,
+        "cost4": 2.524761045455051,
+        "cash_policy_rate": 4.407343804655186
+      },
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 92.1259842519685,
+          "median_weeks": 21.0,
+          "median_price_move_pct": -1.3631906759412469,
+          "median_share_of_move_left_pct": 90.74925349884438
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 71.7948717948718,
+          "median_weeks": 27.0,
+          "median_price_move_pct": 1.3595969091375841,
+          "median_share_of_move_left_pct": 93.85756817832792
+        }
+      },
+      "by_year_excess_pct": {
+        "2019": 0.6654215022926652,
+        "2020": -2.112440439862464,
+        "2021": -0.14658134208505405,
+        "2022": 1.7262083833352153,
+        "2023": 5.4216331557628425,
+        "2024": 0.37480142238449854,
+        "2025": -0.49902889349099955,
+        "2026": -2.179568530872058
+      }
+    },
+    "model": {
+      "annual_pct": 3.630493973602526,
+      "max_drawdown_pct": 5.058875521499217,
+      "switches_per_region_year": 0.3916184971098266,
+      "time_out_pct": 42.471089656436654,
+      "design_annual_pct": 1.617965662486073,
+      "excess_vs_always_hold_pct": 1.021359797400689,
+      "ci26_vs_always_hold": [
+        -0.1490225535911915,
+        2.8676499553520154
+      ],
+      "ci52_vs_always_hold": [
+        -0.17773493031630616,
+        2.942260739729418
+      ],
+      "excess_vs_price_only_pct": 0.1924291417754139,
+      "ci26_vs_price_only": [
+        -0.3576579043504227,
+        1.0204821096704746
+      ],
+      "ci52_vs_price_only": [
+        -0.36464271723418995,
+        1.014957044170692
+      ],
+      "sensitivity": {
+        "lag0": 3.7587987172727377,
+        "lag13": 3.192933570519655,
+        "cost0": 4.49158683805617,
+        "cost4": 2.7694011091488817,
+        "cash_policy_rate": 4.7822675487083135
+      },
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 100.0,
+          "median_weeks": 15.0,
+          "median_price_move_pct": -0.7273019378732275,
+          "median_share_of_move_left_pct": 95.41998159900612
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 100.0,
+          "median_weeks": 9.0,
+          "median_price_move_pct": 0.4317296539726925,
+          "median_share_of_move_left_pct": 98.22473264085102
+        }
+      },
+      "by_year_excess_pct": {
+        "2019": -0.0022388240415009437,
+        "2020": -0.9403707146752711,
+        "2021": -0.011795845364208357,
+        "2022": 2.1196952879426605,
+        "2023": 5.627921347300557,
+        "2024": 0.46057546617692463,
+        "2025": 0.7746401616663895,
+        "2026": 0.14245150019996075
+      }
+    },
+    "always_hold": {
+      "annual_pct": 2.57525010126923,
+      "max_drawdown_pct": 13.216522795357196,
+      "switches_per_region_year": 0.0,
+      "time_out_pct": 0.0,
+      "design_annual_pct": 2.4405236937283004,
+      "excess_vs_always_hold_pct": 0.0,
+      "ci26_vs_always_hold": [
+        0.0,
+        0.0
+      ],
+      "ci52_vs_always_hold": [
+        0.0,
+        0.0
+      ],
+      "excess_vs_price_only_pct": -0.8289306556252752,
+      "ci26_vs_price_only": [
+        -2.0094579336632323,
+        -0.03845470642972747
+      ],
+      "ci52_vs_price_only": [
+        -2.060277469849333,
+        0.026436217282108244
+      ],
+      "sensitivity": {
+        "lag0": 2.57525010126923,
+        "lag13": 2.57525010126923,
+        "cost0": 2.57525010126923,
+        "cost4": 2.57525010126923,
+        "cash_policy_rate": 2.57525010126923
+      },
+      "by_year_excess_pct": {
+        "2019": 0.0,
+        "2020": 0.0,
+        "2021": 0.0,
+        "2022": 0.0,
+        "2023": 0.0,
+        "2024": 0.0,
+        "2025": 0.0,
+        "2026": 0.0
+      }
+    },
+    "app_alert": {
+      "annual_pct": 1.6227895854330174,
+      "max_drawdown_pct": 9.664802885195504,
+      "switches_per_region_year": 0.5455202312138728,
+      "time_out_pct": 46.08087258062052,
+      "design_annual_pct": 0.21346212466443087,
+      "excess_vs_always_hold_pct": -0.9065749924324518,
+      "ci26_vs_always_hold": [
+        -2.4182746452277915,
+        1.0683101563655435
+      ],
+      "ci52_vs_always_hold": [
+        -2.7283456983286527,
+        1.4048366974536592
+      ],
+      "excess_vs_price_only_pct": -1.735505648057727,
+      "ci26_vs_price_only": [
+        -2.662685604897073,
+        -0.6199212521279536
+      ],
+      "ci52_vs_price_only": [
+        -2.85147553899627,
+        -0.5023775144883201
+      ],
+      "sensitivity": {
+        "lag0": 1.6843406303505382,
+        "lag13": 1.5043168129838898,
+        "cost0": 2.82228241322361,
+        "cost4": 0.4232967576424244,
+        "cash_policy_rate": 2.715948107301
+      },
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 96.8503937007874,
+          "median_weeks": 0.0,
+          "median_price_move_pct": 0.0,
+          "median_share_of_move_left_pct": 100.0
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 96.15384615384616,
+          "median_weeks": 7.0,
+          "median_price_move_pct": 0.11505770679494443,
+          "median_share_of_move_left_pct": 99.52040175660248
+        }
+      },
+      "by_year_excess_pct": {
+        "2019": -0.4088069799089373,
+        "2020": -2.9373230619584545,
+        "2021": -4.932971886566808,
+        "2022": 1.4729792701700173,
+        "2023": 4.043572294882549,
+        "2024": -0.8987812301910808,
+        "2025": -1.1443277933530926,
+        "2026": -2.4469405525338095
+      }
+    }
+  },
+  "signals_now": {
+    "price_only": [
+      {
+        "region": "강북구",
+        "state": "BUY/HOLD",
+        "since": "2024-08-26"
+      },
+      {
+        "region": "광진구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-15"
+      },
+      {
+        "region": "노원구",
+        "state": "BUY/HOLD",
+        "since": "2025-10-27"
+      },
+      {
+        "region": "도봉구",
+        "state": "BUY/HOLD",
+        "since": "2026-02-09"
+      },
+      {
+        "region": "동대문구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-15"
+      },
+      {
+        "region": "마포구",
+        "state": "BUY/HOLD",
+        "since": "2024-06-24"
+      },
+      {
+        "region": "서대문구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-15"
+      },
+      {
+        "region": "성동구",
+        "state": "BUY/HOLD",
+        "since": "2024-06-10"
+      },
+      {
+        "region": "성북구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-15"
+      },
+      {
+        "region": "용산구",
+        "state": "BUY/HOLD",
+        "since": "2009-06-22"
+      },
+      {
+        "region": "은평구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-15"
+      },
+      {
+        "region": "종로구",
+        "state": "BUY/HOLD",
+        "since": "2024-06-17"
+      },
+      {
+        "region": "중구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-08"
+      },
+      {
+        "region": "중랑구",
+        "state": "BUY/HOLD",
+        "since": "2026-02-02"
+      },
+      {
+        "region": "강남구",
+        "state": "SELL/OUT",
+        "since": "2026-12-21"
+      },
+      {
+        "region": "강동구",
+        "state": "BUY/HOLD",
+        "since": "2023-07-24"
+      },
+      {
+        "region": "강서구",
+        "state": "BUY/HOLD",
+        "since": "2024-09-09"
+      },
+      {
+        "region": "관악구",
+        "state": "BUY/HOLD",
+        "since": "2024-08-12"
+      },
+      {
+        "region": "구로구",
+        "state": "BUY/HOLD",
+        "since": "2025-07-14"
+      },
+      {
+        "region": "금천구",
+        "state": "BUY/HOLD",
+        "since": "2026-04-27"
+      },
+      {
+        "region": "동작구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-15"
+      },
+      {
+        "region": "서초구",
+        "state": "BUY/HOLD",
+        "since": "2024-06-10"
+      },
+      {
+        "region": "송파구",
+        "state": "SELL/OUT",
+        "since": "2026-12-21"
+      },
+      {
+        "region": "양천구",
+        "state": "BUY/HOLD",
+        "since": "2023-08-28"
+      },
+      {
+        "region": "영등포구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-22"
+      },
+      {
+        "region": "부산광역시 중구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "부산광역시 서구",
+        "state": "SELL/OUT",
+        "since": "2022-12-26"
+      },
+      {
+        "region": "부산광역시 동구",
+        "state": "BUY/HOLD",
+        "since": "2026-02-09"
+      },
+      {
+        "region": "영도구",
+        "state": "SELL/OUT",
+        "since": "2022-11-28"
+      },
+      {
+        "region": "부산진구",
+        "state": "SELL/OUT",
+        "since": "2022-11-07"
+      },
+      {
+        "region": "동래구",
+        "state": "BUY/HOLD",
+        "since": "2025-11-10"
+      },
+      {
+        "region": "부산광역시 남구",
+        "state": "SELL/OUT",
+        "since": "2022-11-14"
+      },
+      {
+        "region": "부산광역시 북구",
+        "state": "SELL/OUT",
+        "since": "2022-11-28"
+      },
+      {
+        "region": "해운대구",
+        "state": "BUY/HOLD",
+        "since": "2026-01-26"
+      },
+      {
+        "region": "사하구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "금정구",
+        "state": "SELL/OUT",
+        "since": "2022-11-21"
+      },
+      {
+        "region": "연제구",
+        "state": "BUY/HOLD",
+        "since": "2025-10-27"
+      },
+      {
+        "region": "수영구",
+        "state": "BUY/HOLD",
+        "since": "2025-10-27"
+      },
+      {
+        "region": "사상구",
+        "state": "SELL/OUT",
+        "since": "2022-12-05"
+      },
+      {
+        "region": "기장군",
+        "state": "SELL/OUT",
+        "since": "2022-11-14"
+      },
+      {
+        "region": "부산광역시 강서구",
+        "state": "SELL/OUT",
+        "since": "2022-11-21"
+      },
+      {
+        "region": "대구광역시 중구",
+        "state": "BUY/HOLD",
+        "since": "2023-08-28"
+      },
+      {
+        "region": "대구광역시 동구",
+        "state": "SELL/OUT",
+        "since": "2022-10-31"
+      },
+      {
+        "region": "대구광역시 서구",
+        "state": "SELL/OUT",
+        "since": "2022-10-10"
+      },
+      {
+        "region": "대구광역시 남구",
+        "state": "SELL/OUT",
+        "since": "2023-01-30"
+      },
+      {
+        "region": "대구광역시 북구",
+        "state": "SELL/OUT",
+        "since": "2022-11-14"
+      },
+      {
+        "region": "수성구",
+        "state": "SELL/OUT",
+        "since": "2022-11-28"
+      },
+      {
+        "region": "달서구",
+        "state": "SELL/OUT",
+        "since": "2022-06-06"
+      },
+      {
+        "region": "달성군",
+        "state": "SELL/OUT",
+        "since": "2022-11-07"
+      },
+      {
+        "region": "인천광역시 중구",
+        "state": "SELL/OUT",
+        "since": "2026-05-18"
+      },
+      {
+        "region": "인천광역시 동구",
+        "state": "SELL/OUT",
+        "since": "2022-11-07"
+      },
+      {
+        "region": "미추홀구",
+        "state": "SELL/OUT",
+        "since": "2022-11-14"
+      },
+      {
+        "region": "연수구",
+        "state": "SELL/OUT",
+        "since": "2022-10-03"
+      },
+      {
+        "region": "남동구",
+        "state": "SELL/OUT",
+        "since": "2022-09-26"
+      },
+      {
+        "region": "부평구",
+        "state": "SELL/OUT",
+        "since": "2022-10-24"
+      },
+      {
+        "region": "계양구",
+        "state": "SELL/OUT",
+        "since": "2022-10-31"
+      },
+      {
+        "region": "인천광역시 서구",
+        "state": "BUY/HOLD",
+        "since": "2024-08-12"
+      },
+      {
+        "region": "제물포구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "영종구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "서해구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "검단구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "(구)광주광역시 동구",
+        "state": "SELL/OUT",
+        "since": "2022-11-28"
+      },
+      {
+        "region": "(구)광주광역시 서구",
+        "state": "SELL/OUT",
+        "since": "2022-11-21"
+      },
+      {
+        "region": "(구)광주광역시 남구",
+        "state": "SELL/OUT",
+        "since": "2022-12-19"
+      },
+      {
+        "region": "(구)광주광역시 북구",
+        "state": "SELL/OUT",
+        "since": "2023-02-20"
+      },
+      {
+        "region": "광산구",
+        "state": "SELL/OUT",
+        "since": "2022-11-07"
+      },
+      {
+        "region": "대전광역시 동구",
+        "state": "SELL/OUT",
+        "since": "2022-11-28"
+      },
+      {
+        "region": "대전광역시 중구",
+        "state": "SELL/OUT",
+        "since": "2022-11-14"
+      },
+      {
+        "region": "대전광역시 서구",
+        "state": "BUY/HOLD",
+        "since": "2023-09-18"
+      },
+      {
+        "region": "유성구",
+        "state": "BUY/HOLD",
+        "since": "2023-08-28"
+      },
+      {
+        "region": "대덕구",
+        "state": "SELL/OUT",
+        "since": "2022-11-21"
+      },
+      {
+        "region": "울산광역시 중구",
+        "state": "BUY/HOLD",
+        "since": "2026-07-20"
+      },
+      {
+        "region": "울산광역시 남구",
+        "state": "BUY/HOLD",
+        "since": "2025-11-03"
+      },
+      {
+        "region": "울산광역시 동구",
+        "state": "BUY/HOLD",
+        "since": "2026-02-02"
+      },
+      {
+        "region": "울산광역시 북구",
+        "state": "BUY/HOLD",
+        "since": "2025-12-08"
+      },
+      {
+        "region": "울주군",
+        "state": "BUY/HOLD",
+        "since": "2026-07-13"
+      },
+      {
+        "region": "수원시",
+        "state": "BUY/HOLD",
+        "since": "2024-08-05"
+      },
+      {
+        "region": "장안구",
+        "state": "BUY/HOLD",
+        "since": "2024-08-05"
+      },
+      {
+        "region": "권선구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-29"
+      },
+      {
+        "region": "팔달구",
+        "state": "BUY/HOLD",
+        "since": "2025-10-20"
+      },
+      {
+        "region": "영통구",
+        "state": "BUY/HOLD",
+        "since": "2023-09-11"
+      },
+      {
+        "region": "성남시",
+        "state": "BUY/HOLD",
+        "since": "2023-09-18"
+      },
+      {
+        "region": "수정구",
+        "state": "BUY/HOLD",
+        "since": "2023-08-28"
+      },
+      {
+        "region": "중원구",
+        "state": "BUY/HOLD",
+        "since": "2024-08-12"
+      },
+      {
+        "region": "분당구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-01"
+      },
+      {
+        "region": "고양시",
+        "state": "SELL/OUT",
+        "since": "2022-11-07"
+      },
+      {
+        "region": "덕양구",
+        "state": "BUY/HOLD",
+        "since": "2023-09-25"
+      },
+      {
+        "region": "일산동구",
+        "state": "SELL/OUT",
+        "since": "2022-12-05"
+      },
+      {
+        "region": "일산서구",
+        "state": "SELL/OUT",
+        "since": "2022-11-21"
+      },
+      {
+        "region": "안양시",
+        "state": "BUY/HOLD",
+        "since": "2024-09-02"
+      },
+      {
+        "region": "만안구",
+        "state": "BUY/HOLD",
+        "since": "2025-10-27"
+      },
+      {
+        "region": "동안구",
+        "state": "BUY/HOLD",
+        "since": "2024-09-02"
+      },
+      {
+        "region": "부천시",
+        "state": "BUY/HOLD",
+        "since": "2026-07-20"
+      },
+      {
+        "region": "원미구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "소사구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "오정구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "의정부시",
+        "state": "SELL/OUT",
+        "since": "2022-10-10"
+      },
+      {
+        "region": "광명시",
+        "state": "BUY/HOLD",
+        "since": "2023-08-21"
+      },
+      {
+        "region": "평택시",
+        "state": "SELL/OUT",
+        "since": "2022-11-14"
+      },
+      {
+        "region": "안산시",
+        "state": "SELL/OUT",
+        "since": "2022-11-07"
+      },
+      {
+        "region": "단원구",
+        "state": "BUY/HOLD",
+        "since": "2023-08-07"
+      },
+      {
+        "region": "상록구",
+        "state": "SELL/OUT",
+        "since": "2022-11-07"
+      },
+      {
+        "region": "과천시",
+        "state": "BUY/HOLD",
+        "since": "2023-06-05"
+      },
+      {
+        "region": "구리시",
+        "state": "BUY/HOLD",
+        "since": "2025-11-24"
+      },
+      {
+        "region": "남양주시",
+        "state": "BUY/HOLD",
+        "since": "2026-07-06"
+      },
+      {
+        "region": "용인시",
+        "state": "BUY/HOLD",
+        "since": "2025-06-30"
+      },
+      {
+        "region": "처인구",
+        "state": "BUY/HOLD",
+        "since": "2023-04-17"
+      },
+      {
+        "region": "기흥구",
+        "state": "BUY/HOLD",
+        "since": "2025-11-17"
+      },
+      {
+        "region": "수지구",
+        "state": "BUY/HOLD",
+        "since": "2023-09-04"
+      },
+      {
+        "region": "시흥시",
+        "state": "BUY/HOLD",
+        "since": "2023-09-04"
+      },
+      {
+        "region": "군포시",
+        "state": "BUY/HOLD",
+        "since": "2025-11-03"
+      },
+      {
+        "region": "의왕시",
+        "state": "BUY/HOLD",
+        "since": "2024-09-02"
+      },
+      {
+        "region": "하남시",
+        "state": "BUY/HOLD",
+        "since": "2023-08-07"
+      },
+      {
+        "region": "오산시",
+        "state": "BUY/HOLD",
+        "since": "2026-08-03"
+      },
+      {
+        "region": "파주시",
+        "state": "SELL/OUT",
+        "since": "2022-11-14"
+      },
+      {
+        "region": "이천시",
+        "state": "SELL/OUT",
+        "since": "2023-02-20"
+      },
+      {
+        "region": "안성시",
+        "state": "SELL/OUT",
+        "since": "2023-01-02"
+      },
+      {
+        "region": "김포시",
+        "state": "SELL/OUT",
+        "since": "2022-10-10"
+      },
+      {
+        "region": "양주시",
+        "state": "BUY/HOLD",
+        "since": "2023-11-06"
+      },
+      {
+        "region": "동두천시",
+        "state": "SELL/OUT",
+        "since": "2022-11-21"
+      },
+      {
+        "region": "광주시",
+        "state": "BUY/HOLD",
+        "since": "2026-11-02"
+      },
+      {
+        "region": "화성시",
+        "state": "BUY/HOLD",
+        "since": "2023-06-05"
+      },
+      {
+        "region": "만세구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "효행구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "병점구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "동탄구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "춘천시",
+        "state": "BUY/HOLD",
+        "since": "2020-09-07"
+      },
+      {
+        "region": "강릉시",
+        "state": "SELL/OUT",
+        "since": "2023-02-27"
+      },
+      {
+        "region": "원주시",
+        "state": "SELL/OUT",
+        "since": "2022-12-12"
+      },
+      {
+        "region": "청주시",
+        "state": "SELL/OUT",
+        "since": "2022-12-26"
+      },
+      {
+        "region": "상당구",
+        "state": "BUY/HOLD",
+        "since": "2023-09-25"
+      },
+      {
+        "region": "서원구",
+        "state": "SELL/OUT",
+        "since": "2022-11-21"
+      },
+      {
+        "region": "청원구",
+        "state": "BUY/HOLD",
+        "since": "2023-09-18"
+      },
+      {
+        "region": "흥덕구",
+        "state": "BUY/HOLD",
+        "since": "2026-03-16"
+      },
+      {
+        "region": "충주시",
+        "state": "SELL/OUT",
+        "since": "2023-01-02"
+      },
+      {
+        "region": "제천시",
+        "state": "BUY/HOLD",
+        "since": "2020-11-02"
+      },
+      {
+        "region": "천안시",
+        "state": "SELL/OUT",
+        "since": "2022-12-05"
+      },
+      {
+        "region": "동남구",
+        "state": "SELL/OUT",
+        "since": "2022-12-19"
+      },
+      {
+        "region": "서북구",
+        "state": "SELL/OUT",
+        "since": "2022-11-28"
+      },
+      {
+        "region": "공주시",
+        "state": "BUY/HOLD",
+        "since": "2026-02-09"
+      },
+      {
+        "region": "아산시",
+        "state": "SELL/OUT",
+        "since": "2023-01-16"
+      },
+      {
+        "region": "논산시",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "계룡시",
+        "state": "BUY/HOLD",
+        "since": "2024-08-05"
+      },
+      {
+        "region": "당진시",
+        "state": "BUY/HOLD",
+        "since": "2025-07-21"
+      },
+      {
+        "region": "서산시",
+        "state": "BUY/HOLD",
+        "since": "2021-04-12"
+      },
+      {
+        "region": "전주시",
+        "state": "BUY/HOLD",
+        "since": "2025-11-03"
+      },
+      {
+        "region": "완산구",
+        "state": "BUY/HOLD",
+        "since": "2025-12-01"
+      },
+      {
+        "region": "덕진구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-15"
+      },
+      {
+        "region": "익산시",
+        "state": "SELL/OUT",
+        "since": "2026-05-18"
+      },
+      {
+        "region": "군산시",
+        "state": "SELL/OUT",
+        "since": "2022-12-05"
+      },
+      {
+        "region": "목포시",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "순천시",
+        "state": "BUY/HOLD",
+        "since": "2026-02-09"
+      },
+      {
+        "region": "광양시",
+        "state": "SELL/OUT",
+        "since": "2022-11-07"
+      },
+      {
+        "region": "여수시",
+        "state": "SELL/OUT",
+        "since": "2022-11-07"
+      },
+      {
+        "region": "포항시",
+        "state": "SELL/OUT",
+        "since": "2022-12-05"
+      },
+      {
+        "region": "포항시 남구",
+        "state": "BUY/HOLD",
+        "since": "2023-10-09"
+      },
+      {
+        "region": "포항시 북구",
+        "state": "SELL/OUT",
+        "since": "2022-12-05"
+      },
+      {
+        "region": "구미시",
+        "state": "SELL/OUT",
+        "since": "2022-11-28"
+      },
+      {
+        "region": "경산시",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "안동시",
+        "state": "BUY/HOLD",
+        "since": "2020-12-14"
+      },
+      {
+        "region": "김천시",
+        "state": "BUY/HOLD",
+        "since": "2026-02-23"
+      },
+      {
+        "region": "창원시",
+        "state": "BUY/HOLD",
+        "since": "2026-01-26"
+      },
+      {
+        "region": "마산합포구",
+        "state": "BUY/HOLD",
+        "since": "2026-07-27"
+      },
+      {
+        "region": "마산회원구",
+        "state": "SELL/OUT",
+        "since": "2022-12-19"
+      },
+      {
+        "region": "성산구",
+        "state": "BUY/HOLD",
+        "since": "2025-11-03"
+      },
+      {
+        "region": "의창구",
+        "state": "BUY/HOLD",
+        "since": "2023-11-13"
+      },
+      {
+        "region": "진해구",
+        "state": "BUY/HOLD",
+        "since": "2020-10-26"
+      },
+      {
+        "region": "양산시",
+        "state": "SELL/OUT",
+        "since": "2022-11-14"
+      },
+      {
+        "region": "거제시",
+        "state": "SELL/OUT",
+        "since": "2023-01-30"
+      },
+      {
+        "region": "진주시",
+        "state": "BUY/HOLD",
+        "since": "2023-08-14"
+      },
+      {
+        "region": "김해시",
+        "state": "SELL/OUT",
+        "since": "2022-12-05"
+      },
+      {
+        "region": "통영시",
+        "state": "BUY/HOLD",
+        "since": "2020-11-09"
+      },
+      {
+        "region": "제주특별자치도",
+        "state": "SELL/OUT",
+        "since": "2023-01-02"
+      }
+    ],
+    "price_sentiment": [
+      {
+        "region": "강북구",
+        "state": "BUY/HOLD",
+        "since": "2025-06-16"
+      },
+      {
+        "region": "광진구",
+        "state": "BUY/HOLD",
+        "since": "2025-06-16"
+      },
+      {
+        "region": "노원구",
+        "state": "BUY/HOLD",
+        "since": "2025-06-23"
+      },
+      {
+        "region": "도봉구",
+        "state": "BUY/HOLD",
+        "since": "2025-07-07"
+      },
+      {
+        "region": "동대문구",
+        "state": "BUY/HOLD",
+        "since": "2025-06-16"
+      },
+      {
+        "region": "마포구",
+        "state": "BUY/HOLD",
+        "since": "2025-06-16"
+      },
+      {
+        "region": "서대문구",
+        "state": "BUY/HOLD",
+        "since": "2025-06-16"
+      },
+      {
+        "region": "성동구",
+        "state": "BUY/HOLD",
+        "since": "2025-06-16"
+      },
+      {
+        "region": "성북구",
+        "state": "BUY/HOLD",
+        "since": "2025-06-16"
+      },
+      {
+        "region": "용산구",
+        "state": "BUY/HOLD",
+        "since": "2025-06-16"
+      },
+      {
+        "region": "은평구",
+        "state": "BUY/HOLD",
+        "since": "2025-06-16"
+      },
+      {
+        "region": "종로구",
+        "state": "BUY/HOLD",
+        "since": "2025-06-16"
+      },
+      {
+        "region": "중구",
+        "state": "BUY/HOLD",
+        "since": "2025-06-16"
+      },
+      {
+        "region": "중랑구",
+        "state": "BUY/HOLD",
+        "since": "2025-06-16"
+      },
+      {
+        "region": "강남구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-22"
+      },
+      {
+        "region": "강동구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-22"
+      },
+      {
+        "region": "강서구",
+        "state": "BUY/HOLD",
+        "since": "2024-08-05"
+      },
+      {
+        "region": "관악구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-22"
+      },
+      {
+        "region": "구로구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-22"
+      },
+      {
+        "region": "금천구",
+        "state": "BUY/HOLD",
+        "since": "2025-09-22"
+      },
+      {
+        "region": "동작구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-22"
+      },
+      {
+        "region": "서초구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-22"
+      },
+      {
+        "region": "송파구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-22"
+      },
+      {
+        "region": "양천구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-22"
+      },
+      {
+        "region": "영등포구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-22"
+      },
+      {
+        "region": "부산광역시 중구",
+        "state": "SELL/OUT",
+        "since": "2022-12-05"
+      },
+      {
+        "region": "부산광역시 서구",
+        "state": "SELL/OUT",
+        "since": "2022-11-14"
+      },
+      {
+        "region": "부산광역시 동구",
+        "state": "SELL/OUT",
+        "since": "2022-11-28"
+      },
+      {
+        "region": "영도구",
+        "state": "SELL/OUT",
+        "since": "2022-11-28"
+      },
+      {
+        "region": "부산진구",
+        "state": "SELL/OUT",
+        "since": "2022-09-12"
+      },
+      {
+        "region": "동래구",
+        "state": "SELL/OUT",
+        "since": "2022-08-15"
+      },
+      {
+        "region": "부산광역시 남구",
+        "state": "SELL/OUT",
+        "since": "2022-09-12"
+      },
+      {
+        "region": "부산광역시 북구",
+        "state": "SELL/OUT",
+        "since": "2022-09-19"
+      },
+      {
+        "region": "해운대구",
+        "state": "SELL/OUT",
+        "since": "2022-08-08"
+      },
+      {
+        "region": "사하구",
+        "state": "SELL/OUT",
+        "since": "2022-11-28"
+      },
+      {
+        "region": "금정구",
+        "state": "SELL/OUT",
+        "since": "2022-10-03"
+      },
+      {
+        "region": "연제구",
+        "state": "SELL/OUT",
+        "since": "2022-10-17"
+      },
+      {
+        "region": "수영구",
+        "state": "SELL/OUT",
+        "since": "2022-08-08"
+      },
+      {
+        "region": "사상구",
+        "state": "SELL/OUT",
+        "since": "2022-12-05"
+      },
+      {
+        "region": "기장군",
+        "state": "SELL/OUT",
+        "since": "2022-10-03"
+      },
+      {
+        "region": "부산광역시 강서구",
+        "state": "SELL/OUT",
+        "since": "2022-08-01"
+      },
+      {
+        "region": "대구광역시 중구",
+        "state": "SELL/OUT",
+        "since": "2022-03-07"
+      },
+      {
+        "region": "대구광역시 동구",
+        "state": "SELL/OUT",
+        "since": "2022-08-22"
+      },
+      {
+        "region": "대구광역시 서구",
+        "state": "SELL/OUT",
+        "since": "2022-04-18"
+      },
+      {
+        "region": "대구광역시 남구",
+        "state": "SELL/OUT",
+        "since": "2022-06-27"
+      },
+      {
+        "region": "대구광역시 북구",
+        "state": "SELL/OUT",
+        "since": "2022-06-13"
+      },
+      {
+        "region": "수성구",
+        "state": "SELL/OUT",
+        "since": "2022-05-23"
+      },
+      {
+        "region": "달서구",
+        "state": "SELL/OUT",
+        "since": "2022-02-28"
+      },
+      {
+        "region": "달성군",
+        "state": "SELL/OUT",
+        "since": "2022-05-30"
+      },
+      {
+        "region": "인천광역시 중구",
+        "state": "SELL/OUT",
+        "since": "2022-09-19"
+      },
+      {
+        "region": "인천광역시 동구",
+        "state": "SELL/OUT",
+        "since": "2022-08-15"
+      },
+      {
+        "region": "미추홀구",
+        "state": "SELL/OUT",
+        "since": "2022-09-26"
+      },
+      {
+        "region": "연수구",
+        "state": "SELL/OUT",
+        "since": "2022-06-20"
+      },
+      {
+        "region": "남동구",
+        "state": "SELL/OUT",
+        "since": "2022-06-20"
+      },
+      {
+        "region": "부평구",
+        "state": "SELL/OUT",
+        "since": "2022-07-04"
+      },
+      {
+        "region": "계양구",
+        "state": "SELL/OUT",
+        "since": "2022-09-19"
+      },
+      {
+        "region": "인천광역시 서구",
+        "state": "SELL/OUT",
+        "since": "2022-06-20"
+      },
+      {
+        "region": "제물포구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "영종구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "서해구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "검단구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "(구)광주광역시 동구",
+        "state": "SELL/OUT",
+        "since": "2022-10-31"
+      },
+      {
+        "region": "(구)광주광역시 서구",
+        "state": "SELL/OUT",
+        "since": "2022-10-31"
+      },
+      {
+        "region": "(구)광주광역시 남구",
+        "state": "SELL/OUT",
+        "since": "2022-10-31"
+      },
+      {
+        "region": "(구)광주광역시 북구",
+        "state": "SELL/OUT",
+        "since": "2022-10-31"
+      },
+      {
+        "region": "광산구",
+        "state": "SELL/OUT",
+        "since": "2022-09-26"
+      },
+      {
+        "region": "대전광역시 동구",
+        "state": "SELL/OUT",
+        "since": "2022-10-03"
+      },
+      {
+        "region": "대전광역시 중구",
+        "state": "SELL/OUT",
+        "since": "2022-08-15"
+      },
+      {
+        "region": "대전광역시 서구",
+        "state": "SELL/OUT",
+        "since": "2022-05-23"
+      },
+      {
+        "region": "유성구",
+        "state": "SELL/OUT",
+        "since": "2022-05-23"
+      },
+      {
+        "region": "대덕구",
+        "state": "SELL/OUT",
+        "since": "2022-08-08"
+      },
+      {
+        "region": "울산광역시 중구",
+        "state": "SELL/OUT",
+        "since": "2022-09-05"
+      },
+      {
+        "region": "울산광역시 남구",
+        "state": "SELL/OUT",
+        "since": "2022-09-26"
+      },
+      {
+        "region": "울산광역시 동구",
+        "state": "SELL/OUT",
+        "since": "2022-09-05"
+      },
+      {
+        "region": "울산광역시 북구",
+        "state": "SELL/OUT",
+        "since": "2022-10-31"
+      },
+      {
+        "region": "울주군",
+        "state": "SELL/OUT",
+        "since": "2022-10-24"
+      },
+      {
+        "region": "수원시",
+        "state": "SELL/OUT",
+        "since": "2022-08-01"
+      },
+      {
+        "region": "장안구",
+        "state": "SELL/OUT",
+        "since": "2022-08-01"
+      },
+      {
+        "region": "권선구",
+        "state": "SELL/OUT",
+        "since": "2022-08-01"
+      },
+      {
+        "region": "팔달구",
+        "state": "SELL/OUT",
+        "since": "2022-09-19"
+      },
+      {
+        "region": "영통구",
+        "state": "SELL/OUT",
+        "since": "2022-08-01"
+      },
+      {
+        "region": "성남시",
+        "state": "SELL/OUT",
+        "since": "2022-09-19"
+      },
+      {
+        "region": "수정구",
+        "state": "SELL/OUT",
+        "since": "2022-08-22"
+      },
+      {
+        "region": "중원구",
+        "state": "SELL/OUT",
+        "since": "2022-08-15"
+      },
+      {
+        "region": "분당구",
+        "state": "SELL/OUT",
+        "since": "2022-10-03"
+      },
+      {
+        "region": "고양시",
+        "state": "SELL/OUT",
+        "since": "2022-08-29"
+      },
+      {
+        "region": "덕양구",
+        "state": "SELL/OUT",
+        "since": "2022-08-08"
+      },
+      {
+        "region": "일산동구",
+        "state": "SELL/OUT",
+        "since": "2022-10-03"
+      },
+      {
+        "region": "일산서구",
+        "state": "SELL/OUT",
+        "since": "2022-10-03"
+      },
+      {
+        "region": "안양시",
+        "state": "SELL/OUT",
+        "since": "2022-08-01"
+      },
+      {
+        "region": "만안구",
+        "state": "SELL/OUT",
+        "since": "2022-08-22"
+      },
+      {
+        "region": "동안구",
+        "state": "SELL/OUT",
+        "since": "2022-08-01"
+      },
+      {
+        "region": "부천시",
+        "state": "SELL/OUT",
+        "since": "2022-10-10"
+      },
+      {
+        "region": "원미구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "소사구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "오정구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "의정부시",
+        "state": "SELL/OUT",
+        "since": "2022-08-01"
+      },
+      {
+        "region": "광명시",
+        "state": "SELL/OUT",
+        "since": "2022-08-01"
+      },
+      {
+        "region": "평택시",
+        "state": "SELL/OUT",
+        "since": "2022-10-10"
+      },
+      {
+        "region": "안산시",
+        "state": "SELL/OUT",
+        "since": "2022-09-19"
+      },
+      {
+        "region": "단원구",
+        "state": "SELL/OUT",
+        "since": "2022-09-05"
+      },
+      {
+        "region": "상록구",
+        "state": "SELL/OUT",
+        "since": "2022-10-31"
+      },
+      {
+        "region": "과천시",
+        "state": "SELL/OUT",
+        "since": "2022-08-22"
+      },
+      {
+        "region": "구리시",
+        "state": "SELL/OUT",
+        "since": "2022-10-03"
+      },
+      {
+        "region": "남양주시",
+        "state": "SELL/OUT",
+        "since": "2022-08-08"
+      },
+      {
+        "region": "용인시",
+        "state": "SELL/OUT",
+        "since": "2022-08-15"
+      },
+      {
+        "region": "처인구",
+        "state": "SELL/OUT",
+        "since": "2022-11-21"
+      },
+      {
+        "region": "기흥구",
+        "state": "SELL/OUT",
+        "since": "2022-09-26"
+      },
+      {
+        "region": "수지구",
+        "state": "SELL/OUT",
+        "since": "2022-08-01"
+      },
+      {
+        "region": "시흥시",
+        "state": "SELL/OUT",
+        "since": "2022-08-01"
+      },
+      {
+        "region": "군포시",
+        "state": "SELL/OUT",
+        "since": "2022-08-22"
+      },
+      {
+        "region": "의왕시",
+        "state": "SELL/OUT",
+        "since": "2022-08-01"
+      },
+      {
+        "region": "하남시",
+        "state": "SELL/OUT",
+        "since": "2022-08-08"
+      },
+      {
+        "region": "오산시",
+        "state": "SELL/OUT",
+        "since": "2022-08-01"
+      },
+      {
+        "region": "파주시",
+        "state": "SELL/OUT",
+        "since": "2022-10-03"
+      },
+      {
+        "region": "이천시",
+        "state": "SELL/OUT",
+        "since": "2022-12-26"
+      },
+      {
+        "region": "안성시",
+        "state": "SELL/OUT",
+        "since": "2022-09-19"
+      },
+      {
+        "region": "김포시",
+        "state": "SELL/OUT",
+        "since": "2022-08-22"
+      },
+      {
+        "region": "양주시",
+        "state": "SELL/OUT",
+        "since": "2022-08-01"
+      },
+      {
+        "region": "동두천시",
+        "state": "SELL/OUT",
+        "since": "2022-10-31"
+      },
+      {
+        "region": "광주시",
+        "state": "SELL/OUT",
+        "since": "2022-09-19"
+      },
+      {
+        "region": "화성시",
+        "state": "SELL/OUT",
+        "since": "2022-08-01"
+      },
+      {
+        "region": "만세구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "효행구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "병점구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "동탄구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "춘천시",
+        "state": "SELL/OUT",
+        "since": "2022-12-12"
+      },
+      {
+        "region": "강릉시",
+        "state": "SELL/OUT",
+        "since": "2022-12-12"
+      },
+      {
+        "region": "원주시",
+        "state": "SELL/OUT",
+        "since": "2022-12-12"
+      },
+      {
+        "region": "청주시",
+        "state": "SELL/OUT",
+        "since": "2022-09-19"
+      },
+      {
+        "region": "상당구",
+        "state": "SELL/OUT",
+        "since": "2022-09-19"
+      },
+      {
+        "region": "서원구",
+        "state": "SELL/OUT",
+        "since": "2023-01-23"
+      },
+      {
+        "region": "청원구",
+        "state": "SELL/OUT",
+        "since": "2023-01-23"
+      },
+      {
+        "region": "흥덕구",
+        "state": "SELL/OUT",
+        "since": "2022-09-19"
+      },
+      {
+        "region": "충주시",
+        "state": "SELL/OUT",
+        "since": "2023-01-23"
+      },
+      {
+        "region": "제천시",
+        "state": "SELL/OUT",
+        "since": "2023-01-23"
+      },
+      {
+        "region": "천안시",
+        "state": "SELL/OUT",
+        "since": "2022-11-07"
+      },
+      {
+        "region": "동남구",
+        "state": "SELL/OUT",
+        "since": "2022-11-07"
+      },
+      {
+        "region": "서북구",
+        "state": "SELL/OUT",
+        "since": "2022-11-07"
+      },
+      {
+        "region": "공주시",
+        "state": "SELL/OUT",
+        "since": "2022-11-07"
+      },
+      {
+        "region": "아산시",
+        "state": "SELL/OUT",
+        "since": "2022-11-07"
+      },
+      {
+        "region": "논산시",
+        "state": "BUY/HOLD",
+        "since": "2020-11-09"
+      },
+      {
+        "region": "계룡시",
+        "state": "SELL/OUT",
+        "since": "2022-11-07"
+      },
+      {
+        "region": "당진시",
+        "state": "SELL/OUT",
+        "since": "2022-11-07"
+      },
+      {
+        "region": "서산시",
+        "state": "SELL/OUT",
+        "since": "2023-01-16"
+      },
+      {
+        "region": "전주시",
+        "state": "SELL/OUT",
+        "since": "2022-12-05"
+      },
+      {
+        "region": "완산구",
+        "state": "SELL/OUT",
+        "since": "2022-11-21"
+      },
+      {
+        "region": "덕진구",
+        "state": "SELL/OUT",
+        "since": "2022-12-05"
+      },
+      {
+        "region": "익산시",
+        "state": "SELL/OUT",
+        "since": "2022-11-14"
+      },
+      {
+        "region": "군산시",
+        "state": "SELL/OUT",
+        "since": "2022-10-24"
+      },
+      {
+        "region": "목포시",
+        "state": "SELL/OUT",
+        "since": "2023-04-17"
+      },
+      {
+        "region": "순천시",
+        "state": "SELL/OUT",
+        "since": "2022-11-21"
+      },
+      {
+        "region": "광양시",
+        "state": "SELL/OUT",
+        "since": "2022-06-06"
+      },
+      {
+        "region": "여수시",
+        "state": "SELL/OUT",
+        "since": "2022-06-06"
+      },
+      {
+        "region": "포항시",
+        "state": "BUY/HOLD",
+        "since": "2020-11-16"
+      },
+      {
+        "region": "포항시 남구",
+        "state": "BUY/HOLD",
+        "since": "2020-11-16"
+      },
+      {
+        "region": "포항시 북구",
+        "state": "BUY/HOLD",
+        "since": "2020-11-16"
+      },
+      {
+        "region": "구미시",
+        "state": "BUY/HOLD",
+        "since": "2020-11-16"
+      },
+      {
+        "region": "경산시",
+        "state": "BUY/HOLD",
+        "since": "2020-11-16"
+      },
+      {
+        "region": "안동시",
+        "state": "BUY/HOLD",
+        "since": "2020-12-07"
+      },
+      {
+        "region": "김천시",
+        "state": "BUY/HOLD",
+        "since": "2020-11-16"
+      },
+      {
+        "region": "창원시",
+        "state": "BUY/HOLD",
+        "since": "2020-11-09"
+      },
+      {
+        "region": "마산합포구",
+        "state": "BUY/HOLD",
+        "since": "2020-11-09"
+      },
+      {
+        "region": "마산회원구",
+        "state": "BUY/HOLD",
+        "since": "2021-01-11"
+      },
+      {
+        "region": "성산구",
+        "state": "BUY/HOLD",
+        "since": "2020-11-09"
+      },
+      {
+        "region": "의창구",
+        "state": "BUY/HOLD",
+        "since": "2020-11-09"
+      },
+      {
+        "region": "진해구",
+        "state": "BUY/HOLD",
+        "since": "2020-11-09"
+      },
+      {
+        "region": "양산시",
+        "state": "BUY/HOLD",
+        "since": "2020-11-09"
+      },
+      {
+        "region": "거제시",
+        "state": "BUY/HOLD",
+        "since": "2020-11-30"
+      },
+      {
+        "region": "진주시",
+        "state": "BUY/HOLD",
+        "since": "2020-11-09"
+      },
+      {
+        "region": "김해시",
+        "state": "BUY/HOLD",
+        "since": "2020-11-09"
+      },
+      {
+        "region": "통영시",
+        "state": "BUY/HOLD",
+        "since": "2020-11-09"
+      },
+      {
+        "region": "제주특별자치도",
+        "state": "SELL/OUT",
+        "since": "2023-01-09"
+      }
+    ],
+    "model": [
+      {
+        "region": "강북구",
+        "state": "BUY/HOLD",
+        "since": "2024-08-05"
+      },
+      {
+        "region": "광진구",
+        "state": "BUY/HOLD",
+        "since": "2023-09-04"
+      },
+      {
+        "region": "노원구",
+        "state": "BUY/HOLD",
+        "since": "2024-08-05"
+      },
+      {
+        "region": "도봉구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-29"
+      },
+      {
+        "region": "동대문구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-01"
+      },
+      {
+        "region": "마포구",
+        "state": "BUY/HOLD",
+        "since": "2023-08-14"
+      },
+      {
+        "region": "서대문구",
+        "state": "BUY/HOLD",
+        "since": "2024-06-17"
+      },
+      {
+        "region": "성동구",
+        "state": "BUY/HOLD",
+        "since": "2023-08-28"
+      },
+      {
+        "region": "성북구",
+        "state": "BUY/HOLD",
+        "since": "2023-09-04"
+      },
+      {
+        "region": "용산구",
+        "state": "BUY/HOLD",
+        "since": "2023-09-04"
+      },
+      {
+        "region": "은평구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-01"
+      },
+      {
+        "region": "종로구",
+        "state": "BUY/HOLD",
+        "since": "2023-08-21"
+      },
+      {
+        "region": "중구",
+        "state": "BUY/HOLD",
+        "since": "2024-06-17"
+      },
+      {
+        "region": "중랑구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-01"
+      },
+      {
+        "region": "강남구",
+        "state": "SELL/OUT",
+        "since": "2026-11-09"
+      },
+      {
+        "region": "강동구",
+        "state": "SELL/OUT",
+        "since": "2026-12-21"
+      },
+      {
+        "region": "강서구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-01"
+      },
+      {
+        "region": "관악구",
+        "state": "BUY/HOLD",
+        "since": "2024-06-24"
+      },
+      {
+        "region": "구로구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-01"
+      },
+      {
+        "region": "금천구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-08"
+      },
+      {
+        "region": "동작구",
+        "state": "BUY/HOLD",
+        "since": "2023-08-21"
+      },
+      {
+        "region": "서초구",
+        "state": "SELL/OUT",
+        "since": "2026-12-14"
+      },
+      {
+        "region": "송파구",
+        "state": "SELL/OUT",
+        "since": "2026-11-16"
+      },
+      {
+        "region": "양천구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-01"
+      },
+      {
+        "region": "영등포구",
+        "state": "BUY/HOLD",
+        "since": "2023-08-21"
+      },
+      {
+        "region": "부산광역시 중구",
+        "state": "SELL/OUT",
+        "since": "2022-09-26"
+      },
+      {
+        "region": "부산광역시 서구",
+        "state": "SELL/OUT",
+        "since": "2022-07-25"
+      },
+      {
+        "region": "부산광역시 동구",
+        "state": "BUY/HOLD",
+        "since": "2025-12-29"
+      },
+      {
+        "region": "영도구",
+        "state": "SELL/OUT",
+        "since": "2022-10-31"
+      },
+      {
+        "region": "부산진구",
+        "state": "SELL/OUT",
+        "since": "2022-07-04"
+      },
+      {
+        "region": "동래구",
+        "state": "SELL/OUT",
+        "since": "2026-12-07"
+      },
+      {
+        "region": "부산광역시 남구",
+        "state": "SELL/OUT",
+        "since": "2022-07-18"
+      },
+      {
+        "region": "부산광역시 북구",
+        "state": "SELL/OUT",
+        "since": "2022-08-01"
+      },
+      {
+        "region": "해운대구",
+        "state": "BUY/HOLD",
+        "since": "2025-11-24"
+      },
+      {
+        "region": "사하구",
+        "state": "SELL/OUT",
+        "since": "2022-10-17"
+      },
+      {
+        "region": "금정구",
+        "state": "SELL/OUT",
+        "since": "2022-08-08"
+      },
+      {
+        "region": "연제구",
+        "state": "SELL/OUT",
+        "since": "2026-08-31"
+      },
+      {
+        "region": "수영구",
+        "state": "BUY/HOLD",
+        "since": "2025-10-20"
+      },
+      {
+        "region": "사상구",
+        "state": "SELL/OUT",
+        "since": "2022-10-17"
+      },
+      {
+        "region": "기장군",
+        "state": "SELL/OUT",
+        "since": "2022-08-29"
+      },
+      {
+        "region": "부산광역시 강서구",
+        "state": "SELL/OUT",
+        "since": "2022-06-27"
+      },
+      {
+        "region": "대구광역시 중구",
+        "state": "BUY/HOLD",
+        "since": "2025-12-15"
+      },
+      {
+        "region": "대구광역시 동구",
+        "state": "SELL/OUT",
+        "since": "2022-01-24"
+      },
+      {
+        "region": "대구광역시 서구",
+        "state": "SELL/OUT",
+        "since": "2026-08-17"
+      },
+      {
+        "region": "대구광역시 남구",
+        "state": "SELL/OUT",
+        "since": "2022-06-13"
+      },
+      {
+        "region": "대구광역시 북구",
+        "state": "SELL/OUT",
+        "since": "2022-06-13"
+      },
+      {
+        "region": "수성구",
+        "state": "SELL/OUT",
+        "since": "2022-05-02"
+      },
+      {
+        "region": "달서구",
+        "state": "SELL/OUT",
+        "since": "2022-02-21"
+      },
+      {
+        "region": "달성군",
+        "state": "SELL/OUT",
+        "since": "2022-05-16"
+      },
+      {
+        "region": "인천광역시 중구",
+        "state": "SELL/OUT",
+        "since": "2025-02-24"
+      },
+      {
+        "region": "인천광역시 동구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-29"
+      },
+      {
+        "region": "미추홀구",
+        "state": "SELL/OUT",
+        "since": "2022-09-05"
+      },
+      {
+        "region": "연수구",
+        "state": "BUY/HOLD",
+        "since": "2026-02-02"
+      },
+      {
+        "region": "남동구",
+        "state": "BUY/HOLD",
+        "since": "2024-09-09"
+      },
+      {
+        "region": "부평구",
+        "state": "BUY/HOLD",
+        "since": "2024-09-02"
+      },
+      {
+        "region": "계양구",
+        "state": "SELL/OUT",
+        "since": "2025-01-20"
+      },
+      {
+        "region": "인천광역시 서구",
+        "state": "BUY/HOLD",
+        "since": "2023-08-28"
+      },
+      {
+        "region": "제물포구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "영종구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "서해구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "검단구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "(구)광주광역시 동구",
+        "state": "SELL/OUT",
+        "since": "2022-08-22"
+      },
+      {
+        "region": "(구)광주광역시 서구",
+        "state": "SELL/OUT",
+        "since": "2022-08-22"
+      },
+      {
+        "region": "(구)광주광역시 남구",
+        "state": "SELL/OUT",
+        "since": "2022-09-05"
+      },
+      {
+        "region": "(구)광주광역시 북구",
+        "state": "SELL/OUT",
+        "since": "2022-09-19"
+      },
+      {
+        "region": "광산구",
+        "state": "SELL/OUT",
+        "since": "2022-08-22"
+      },
+      {
+        "region": "대전광역시 동구",
+        "state": "SELL/OUT",
+        "since": "2024-05-27"
+      },
+      {
+        "region": "대전광역시 중구",
+        "state": "SELL/OUT",
+        "since": "2024-03-04"
+      },
+      {
+        "region": "대전광역시 서구",
+        "state": "BUY/HOLD",
+        "since": "2026-02-02"
+      },
+      {
+        "region": "유성구",
+        "state": "SELL/OUT",
+        "since": "2024-12-23"
+      },
+      {
+        "region": "대덕구",
+        "state": "SELL/OUT",
+        "since": "2024-02-05"
+      },
+      {
+        "region": "울산광역시 중구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-22"
+      },
+      {
+        "region": "울산광역시 남구",
+        "state": "BUY/HOLD",
+        "since": "2023-10-16"
+      },
+      {
+        "region": "울산광역시 동구",
+        "state": "SELL/OUT",
+        "since": "2026-11-16"
+      },
+      {
+        "region": "울산광역시 북구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-29"
+      },
+      {
+        "region": "울주군",
+        "state": "BUY/HOLD",
+        "since": "2025-07-07"
+      },
+      {
+        "region": "수원시",
+        "state": "BUY/HOLD",
+        "since": "2023-08-14"
+      },
+      {
+        "region": "장안구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-22"
+      },
+      {
+        "region": "권선구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-22"
+      },
+      {
+        "region": "팔달구",
+        "state": "BUY/HOLD",
+        "since": "2024-08-19"
+      },
+      {
+        "region": "영통구",
+        "state": "BUY/HOLD",
+        "since": "2023-07-24"
+      },
+      {
+        "region": "성남시",
+        "state": "BUY/HOLD",
+        "since": "2023-08-07"
+      },
+      {
+        "region": "수정구",
+        "state": "BUY/HOLD",
+        "since": "2024-06-17"
+      },
+      {
+        "region": "중원구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-29"
+      },
+      {
+        "region": "분당구",
+        "state": "BUY/HOLD",
+        "since": "2023-07-03"
+      },
+      {
+        "region": "고양시",
+        "state": "BUY/HOLD",
+        "since": "2026-01-26"
+      },
+      {
+        "region": "덕양구",
+        "state": "BUY/HOLD",
+        "since": "2026-01-12"
+      },
+      {
+        "region": "일산동구",
+        "state": "BUY/HOLD",
+        "since": "2026-01-26"
+      },
+      {
+        "region": "일산서구",
+        "state": "SELL/OUT",
+        "since": "2022-08-29"
+      },
+      {
+        "region": "안양시",
+        "state": "BUY/HOLD",
+        "since": "2024-07-29"
+      },
+      {
+        "region": "만안구",
+        "state": "BUY/HOLD",
+        "since": "2024-08-19"
+      },
+      {
+        "region": "동안구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-08"
+      },
+      {
+        "region": "부천시",
+        "state": "BUY/HOLD",
+        "since": "2023-08-28"
+      },
+      {
+        "region": "원미구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "소사구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "오정구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "의정부시",
+        "state": "BUY/HOLD",
+        "since": "2026-01-19"
+      },
+      {
+        "region": "광명시",
+        "state": "BUY/HOLD",
+        "since": "2025-06-16"
+      },
+      {
+        "region": "평택시",
+        "state": "BUY/HOLD",
+        "since": "2026-06-15"
+      },
+      {
+        "region": "안산시",
+        "state": "BUY/HOLD",
+        "since": "2023-08-07"
+      },
+      {
+        "region": "단원구",
+        "state": "BUY/HOLD",
+        "since": "2023-07-31"
+      },
+      {
+        "region": "상록구",
+        "state": "BUY/HOLD",
+        "since": "2026-01-26"
+      },
+      {
+        "region": "과천시",
+        "state": "BUY/HOLD",
+        "since": "2023-05-29"
+      },
+      {
+        "region": "구리시",
+        "state": "BUY/HOLD",
+        "since": "2024-08-12"
+      },
+      {
+        "region": "남양주시",
+        "state": "BUY/HOLD",
+        "since": "2024-09-09"
+      },
+      {
+        "region": "용인시",
+        "state": "BUY/HOLD",
+        "since": "2023-08-28"
+      },
+      {
+        "region": "처인구",
+        "state": "BUY/HOLD",
+        "since": "2025-09-22"
+      },
+      {
+        "region": "기흥구",
+        "state": "BUY/HOLD",
+        "since": "2025-06-30"
+      },
+      {
+        "region": "수지구",
+        "state": "BUY/HOLD",
+        "since": "2023-07-10"
+      },
+      {
+        "region": "시흥시",
+        "state": "BUY/HOLD",
+        "since": "2024-08-19"
+      },
+      {
+        "region": "군포시",
+        "state": "BUY/HOLD",
+        "since": "2024-09-02"
+      },
+      {
+        "region": "의왕시",
+        "state": "BUY/HOLD",
+        "since": "2024-08-12"
+      },
+      {
+        "region": "하남시",
+        "state": "BUY/HOLD",
+        "since": "2024-07-08"
+      },
+      {
+        "region": "오산시",
+        "state": "BUY/HOLD",
+        "since": "2024-09-09"
+      },
+      {
+        "region": "파주시",
+        "state": "BUY/HOLD",
+        "since": "2026-06-15"
+      },
+      {
+        "region": "이천시",
+        "state": "SELL/OUT",
+        "since": "2022-11-14"
+      },
+      {
+        "region": "안성시",
+        "state": "BUY/HOLD",
+        "since": "2026-06-29"
+      },
+      {
+        "region": "김포시",
+        "state": "BUY/HOLD",
+        "since": "2023-08-28"
+      },
+      {
+        "region": "양주시",
+        "state": "BUY/HOLD",
+        "since": "2026-05-25"
+      },
+      {
+        "region": "동두천시",
+        "state": "BUY/HOLD",
+        "since": "2026-01-26"
+      },
+      {
+        "region": "광주시",
+        "state": "BUY/HOLD",
+        "since": "2025-10-20"
+      },
+      {
+        "region": "화성시",
+        "state": "BUY/HOLD",
+        "since": "2023-05-22"
+      },
+      {
+        "region": "만세구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "효행구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "병점구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "동탄구",
+        "state": "BUY/HOLD",
+        "since": null
+      },
+      {
+        "region": "춘천시",
+        "state": "SELL/OUT",
+        "since": "2026-12-14"
+      },
+      {
+        "region": "강릉시",
+        "state": "SELL/OUT",
+        "since": "2024-01-22"
+      },
+      {
+        "region": "원주시",
+        "state": "SELL/OUT",
+        "since": "2026-05-25"
+      },
+      {
+        "region": "청주시",
+        "state": "BUY/HOLD",
+        "since": "2023-09-11"
+      },
+      {
+        "region": "상당구",
+        "state": "BUY/HOLD",
+        "since": "2023-09-11"
+      },
+      {
+        "region": "서원구",
+        "state": "BUY/HOLD",
+        "since": "2023-10-09"
+      },
+      {
+        "region": "청원구",
+        "state": "BUY/HOLD",
+        "since": "2023-09-04"
+      },
+      {
+        "region": "흥덕구",
+        "state": "BUY/HOLD",
+        "since": "2023-09-04"
+      },
+      {
+        "region": "충주시",
+        "state": "BUY/HOLD",
+        "since": "2023-08-28"
+      },
+      {
+        "region": "제천시",
+        "state": "BUY/HOLD",
+        "since": "2024-03-04"
+      },
+      {
+        "region": "천안시",
+        "state": "SELL/OUT",
+        "since": "2022-09-26"
+      },
+      {
+        "region": "동남구",
+        "state": "SELL/OUT",
+        "since": "2022-09-19"
+      },
+      {
+        "region": "서북구",
+        "state": "SELL/OUT",
+        "since": "2022-09-26"
+      },
+      {
+        "region": "공주시",
+        "state": "BUY/HOLD",
+        "since": "2026-01-19"
+      },
+      {
+        "region": "아산시",
+        "state": "SELL/OUT",
+        "since": "2022-10-17"
+      },
+      {
+        "region": "논산시",
+        "state": "BUY/HOLD",
+        "since": "2023-10-16"
+      },
+      {
+        "region": "계룡시",
+        "state": "SELL/OUT",
+        "since": "2025-02-03"
+      },
+      {
+        "region": "당진시",
+        "state": "SELL/OUT",
+        "since": "2026-06-08"
+      },
+      {
+        "region": "서산시",
+        "state": "SELL/OUT",
+        "since": "2022-10-31"
+      },
+      {
+        "region": "전주시",
+        "state": "BUY/HOLD",
+        "since": "2024-06-24"
+      },
+      {
+        "region": "완산구",
+        "state": "BUY/HOLD",
+        "since": "2024-06-24"
+      },
+      {
+        "region": "덕진구",
+        "state": "BUY/HOLD",
+        "since": "2024-07-01"
+      },
+      {
+        "region": "익산시",
+        "state": "SELL/OUT",
+        "since": "2026-12-21"
+      },
+      {
+        "region": "군산시",
+        "state": "BUY/HOLD",
+        "since": "2026-10-12"
+      },
+      {
+        "region": "목포시",
+        "state": "BUY/HOLD",
+        "since": "2026-05-18"
+      },
+      {
+        "region": "순천시",
+        "state": "BUY/HOLD",
+        "since": "2026-01-26"
+      },
+      {
+        "region": "광양시",
+        "state": "BUY/HOLD",
+        "since": "2026-08-03"
+      },
+      {
+        "region": "여수시",
+        "state": "BUY/HOLD",
+        "since": "2026-08-24"
+      },
+      {
+        "region": "포항시",
+        "state": "SELL/OUT",
+        "since": "2022-10-24"
+      },
+      {
+        "region": "포항시 남구",
+        "state": "SELL/OUT",
+        "since": "2026-07-27"
+      },
+      {
+        "region": "포항시 북구",
+        "state": "SELL/OUT",
+        "since": "2022-10-24"
+      },
+      {
+        "region": "구미시",
+        "state": "BUY/HOLD",
+        "since": "2026-01-26"
+      },
+      {
+        "region": "경산시",
+        "state": "SELL/OUT",
+        "since": "2022-11-07"
+      },
+      {
+        "region": "안동시",
+        "state": "SELL/OUT",
+        "since": "2026-12-21"
+      },
+      {
+        "region": "김천시",
+        "state": "BUY/HOLD",
+        "since": "2023-09-11"
+      },
+      {
+        "region": "창원시",
+        "state": "BUY/HOLD",
+        "since": "2025-12-01"
+      },
+      {
+        "region": "마산합포구",
+        "state": "BUY/HOLD",
+        "since": "2026-07-06"
+      },
+      {
+        "region": "마산회원구",
+        "state": "BUY/HOLD",
+        "since": "2026-01-05"
+      },
+      {
+        "region": "성산구",
+        "state": "BUY/HOLD",
+        "since": "2025-10-27"
+      },
+      {
+        "region": "의창구",
+        "state": "BUY/HOLD",
+        "since": "2025-11-10"
+      },
+      {
+        "region": "진해구",
+        "state": "SELL/OUT",
+        "since": "2022-11-14"
+      },
+      {
+        "region": "양산시",
+        "state": "BUY/HOLD",
+        "since": "2026-08-03"
+      },
+      {
+        "region": "거제시",
+        "state": "SELL/OUT",
+        "since": "2022-10-24"
+      },
+      {
+        "region": "진주시",
+        "state": "BUY/HOLD",
+        "since": "2023-08-07"
+      },
+      {
+        "region": "김해시",
+        "state": "SELL/OUT",
+        "since": "2022-09-19"
+      },
+      {
+        "region": "통영시",
+        "state": "SELL/OUT",
+        "since": "2023-05-15"
+      },
+      {
+        "region": "제주특별자치도",
+        "state": "SELL/OUT",
+        "since": "2022-12-05"
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "written_before_results": true,
+  "question": "which technical indicators give useful buy / sell signals on the weekly KB index, alone, by vote or as model inputs",
+  "not_pristine": "the holdout was already used once for the rule study of the same day; 17 indicator families are compared on it, so the best holdout number is optimistic",
+  "trading": "identical to validation_runs/timing_rule_20261221 (design 2009-04..2018-12, holdout 2019-01..2026-12, 4 weeks from signal to trade, 2% per switch, cash 0, starts invested, city / gu)",
+  "families": "price vs SMA, SMA cross, EMA cross, MACD signal line, MACD zero line, TRIX zero line, TRIX signal line, RSI trend, RSI reversal, Bollinger breakout, Bollinger reversal, Donchian breakout, stochastic, Ichimoku cloud, momentum, the repository's weekly turning alert (fixed) and 7-week reversal (level threshold); parameter grids are in scripts/research_indicators.py as committed before the run",
+  "selection": "per family the parameters with the highest design-period mean annual net return",
+  "vote": "hold while more than half of the 17 design-chosen family states say hold (no holdout information used)",
+  "model": "walk-forward logistic / gradient boosting of 'higher in 26 weeks' on the 17 family states plus the price changes; thresholds chosen on 2012-2018 from the same grid as before",
+  "adoption": "something replaces a rule in the app only if it beats the current price rule in design and holdout net return, has no larger holdout drawdown, and the 52-week block bootstrap interval of the difference to the price rule is above zero; otherwise indicators are shown as reference with their record",
+  "no_tuning": "no grid or criterion is changed after seeing holdout results"
+}

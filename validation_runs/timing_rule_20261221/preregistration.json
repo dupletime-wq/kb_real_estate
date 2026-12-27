@@ -1,0 +1,17 @@
+{
+  "written_before_results": true,
+  "goal": "an explicit buy / sell signal per city or gu, judged as a trading rule (hold until a sell signal, stay out until a buy signal)",
+  "not_pristine": "both periods were already seen in earlier descriptive studies of this session (the buying-pressure level was noticed on the full sample)",
+  "design": "2009-04-06 .. 2018-12-31 (model thresholds: 2012-01-02 .. 2018-12-31, the models need training labels first)",
+  "holdout": "2019-01-07 .. 2026-12-21, evaluated once with the rules chosen on the design period",
+  "execution": "a signal of week t changes the position 4 weeks later (sensitivity 0 and 13); 2% cost per switch (sensitivity 0 and 4%); out of the market earns 0 (sensitivity: policy rate); every region starts invested",
+  "families": {
+    "price_only": "sell when the w-week log change < -a, buy when > +b; w in {4,13,26}, a,b in {0,0.002,0.005,0.01}",
+    "price_sentiment": "sell when (change < -a and S < s_sell) or S < floor; buy when (change > b and S > s_buy) or S > ceil; S = 4-week mean of the buying-pressure or sale-activity index of the region's scope; s_sell in design quantiles {0.25,0.5,0.75,off}, s_buy in {off,0.25,0.5,0.75}, floor in {off, q0.10}, ceil in {off, q0.90}",
+    "model": "walk-forward logistic or gradient boosting P(index higher in 26 weeks); sell when P < lo, buy when P > hi; lo in {0.2,0.3,0.4,0.5}, hi in {0.5,0.6,0.7,0.8}"
+  },
+  "selection": "in each family the rule with the highest design-period mean annual net return across region-weeks (ties: fewer switches)",
+  "holdout_measures": ["annual net return and excess over always holding", "average maximum drawdown", "switches and time out", "weeks and price move between each 10% zigzag turn and the signal", "block bootstrap (26 and 52 weeks) interval of the excess"],
+  "useful_for_timing": "the chosen rule beats always holding in the holdout with the 52-week bootstrap interval above zero; the sentiment family counts as an improvement only if it also beats the price-only choice that way",
+  "no_tuning": "no rule, grid or criterion is changed after seeing holdout results"
+}
