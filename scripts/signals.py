@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kbforecast import signals  # noqa: E402
+from kbforecast import selection, signals  # noqa: E402
 from kbforecast.kb_panel import parse_kb_panel  # noqa: E402
 
 
@@ -31,6 +31,7 @@ def main() -> None:
     table = signals.signal_table(kb)
     if args.command == "log":
         print(signals.write_signal_log(table, kb, args.log_dir)[1])
+        print(selection.write_selection_log(selection.ranking(kb, table), kb, args.log_dir)[1])
         return
     table["판정"] = table.apply(signals.verdict, axis=1)
     cities = signals.training_regions(kb)

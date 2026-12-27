@@ -14,7 +14,7 @@ import streamlit as st
 
 from kbforecast.engine import ENGINE_VERSION, EngineFit, fit_engine, forecast_region, recommended_workers, validation_summary
 from kbforecast.hub import HubData, HubReport, extend_kb_panel, fetch_hub
-from kbforecast import downturn, indicator_signals, signals
+from kbforecast import downturn, indicator_signals, selection, signals
 from kbforecast.timing import SELL, observed_prices, turning_alerts
 from kbforecast.indicators import IndicatorResult, evaluate_indicators
 from kbforecast.kb_panel import KBPanel, parse_kb_panel, seoul_region_keys
@@ -593,6 +593,7 @@ def show_trade_signal(kb: KBPanel, region: str) -> None:
                f"계속 보유 연 {t['always_hold']['annual_pct']:.1f}%. 평균 최대 낙폭은 {t['model']['max_drawdown_pct']:.0f}% · {t['price_only']['max_drawdown_pct']:.0f}% 대 "
                f"{t['always_hold']['max_drawdown_pct']:.0f}%. **이득은 대부분 2022~2023년 급락을 피한 데서 나왔고**, 2012~2018년에는 보유와 거의 같았습니다. 통계적으로 확정된 우위가 아닙니다. "
                "지수 기준이라 실거래가·세금·대출은 반영하지 않습니다. 아래 주간 '실험 신호'는 같은 검증에서 계속 보유보다 낮았습니다(연 1.6%).")
+    show_selection(kb, region, table)
     with st.expander("지표별 신호 (이동평균 · MACD · TRIX · RSI · 볼린저 등)"):
         listing = indicator_signals.region_table(kb, region)
         holding = int((listing["지금"] == "매수·보유").sum())
@@ -611,6 +612,30 @@ def show_trade_signal(kb: KBPanel, region: str) -> None:
         st.dataframe(pd.DataFrame({"지역": recent.index, "판정": recent["판정"].to_numpy(), "모델": recent["model_hold"].map(state).to_numpy(),
                                    "모델 전환일": pd.to_datetime(recent["model_since"]).dt.date.to_numpy(), "가격": recent["price_hold"].map(state).to_numpy(),
                                    "가격 전환일": pd.to_datetime(recent["price_since"]).dt.date.to_numpy()}), width="stretch", hide_index=True)
+
+
+def show_selection(kb: KBPanel, region: str, table: pd.DataFrame) -> None:
+    """Where to buy: the region's place in the 26-week ranking, and the current top fifth."""
+    store = st.session_state.setdefault("selection", {})
+    key = (kb.fingerprint, str(kb.sale.index.max()))
+    if key not in store:
+        store[key] = selection.ranking(kb, table.loc[signals.training_regions(kb)])
+    ranked = store[key]
+    if region in ranked.index:
+        row = ranked.loc[region]
+        st.write(f"**지역 선택** · 최근 26주 매매지수 {row['sale_pct']:+.1f}% · 시·구 {len(ranked)}곳 중 {row['rank']}위" + (" · **상위 20%**" if row["top"] else ""))
+    with st.expander("어디를 살까: 최근 26주 상승률 상위 지역"):
+        group = st.radio("권역", selection.GROUPS, horizontal=True, key="selection_group")
+        pool = ranked if group == "전체" else ranked[ranked["area"].isin(["서울", "수도권"] if group == "수도권" else [group])]
+        top = pool.head(max(1, round(len(pool) * selection.TOP_SHARE)))
+        st.dataframe(pd.DataFrame({"지역": top.index, "26주 매매(%)": top["sale_pct"].to_numpy(), "26주 전세(%)": top["jeonse_pct"].to_numpy(), "매수·매도 판정": top["verdict"].to_numpy()}),
+                     width="stretch", hide_index=True, column_config={c: st.column_config.NumberColumn(format="%.1f") for c in ("26주 매매(%)", "26주 전세(%)")})
+        result = selection.record()
+        if result:
+            monthly = result["results"]["momentum"]["confirm city_gu 2009-2026"]
+            st.caption(f"검증(월간 지수, 시·구 2009~2026): 상위 20% 지역은 이후 1년 동안 평균 지역보다 연 {monthly['excess_pct_per_year']:+.1f}%p 더 올랐고 "
+                       f"{monthly['years_top_beats_average']}개 해에서 앞섰습니다. 2021·2022년처럼 시장이 꺾이는 해에는 뒤졌습니다. "
+                       "조사 기반 KB 지수라 실거래에서는 효과가 더 작을 수 있습니다. 매년 갈아타면 거래비용과 단기 양도세가 이익을 넘을 수 있으니, 살 지역을 고를 때 쓰세요.")
 
 
 def show_timing(kb: KBPanel, region: str) -> None:

@@ -1,0 +1,704 @@
+{
+  "chosen_k": {
+    "momentum": 6,
+    "reversal": 36,
+    "jeonse_momentum": 6,
+    "jeonse_gap": 12
+  },
+  "results": {
+    "momentum": {
+      "k_months": 6,
+      "select markets 1987-2008": {
+        "excess_pct_per_year": 1.7064900892663104,
+        "ci24": [
+          0.7279731193133622,
+          2.6751333012638496
+        ],
+        "bottom_excess_pct": -1.8478850167577439,
+        "average_region_pct": 4.971703237700928,
+        "top_beats_average_pct": 72.34848484848484,
+        "years_top_beats_average": "14/22",
+        "turnover_pct": 76.19047619047619,
+        "switching_cost_pct": 3.0476190476190474,
+        "months": 264
+      },
+      "confirm markets 2009-2026": {
+        "excess_pct_per_year": 3.338385140109227,
+        "ci24": [
+          1.8151296764880176,
+          4.900484817973514
+        ],
+        "bottom_excess_pct": -3.1250723026328426,
+        "average_region_pct": 2.9882263310183186,
+        "top_beats_average_pct": 84.65346534653465,
+        "years_top_beats_average": "15/17",
+        "turnover_pct": 50.0,
+        "switching_cost_pct": 2.0,
+        "months": 202
+      },
+      "confirm city_gu 2009-2026": {
+        "excess_pct_per_year": 3.9323551145801448,
+        "ci24": [
+          2.642644880699787,
+          5.303388855932879
+        ],
+        "bottom_excess_pct": -3.5716111922779286,
+        "average_region_pct": 2.3422697721887746,
+        "top_beats_average_pct": 94.55445544554455,
+        "years_top_beats_average": "15/17",
+        "turnover_pct": 57.873318095566674,
+        "switching_cost_pct": 2.314932723822667,
+        "months": 202
+      }
+    },
+    "reversal": {
+      "k_months": 36,
+      "select markets 1987-2008": {
+        "excess_pct_per_year": -0.4598455752640661,
+        "ci24": [
+          -2.0147477057602403,
+          0.8476747913756734
+        ],
+        "bottom_excess_pct": 0.8954141057670845,
+        "average_region_pct": 3.452530878789036,
+        "top_beats_average_pct": 44.583333333333336,
+        "years_top_beats_average": "9/20",
+        "turnover_pct": 36.84210526315789,
+        "switching_cost_pct": 1.4736842105263157,
+        "months": 240
+      },
+      "confirm markets 2009-2026": {
+        "excess_pct_per_year": -1.452017746263733,
+        "ci24": [
+          -2.5346691740329574,
+          -0.40742049461924096
+        ],
+        "bottom_excess_pct": 0.8191129767289999,
+        "average_region_pct": 2.9882263310183186,
+        "top_beats_average_pct": 31.18811881188119,
+        "years_top_beats_average": "6/17",
+        "turnover_pct": 43.75,
+        "switching_cost_pct": 1.75,
+        "months": 202
+      },
+      "confirm city_gu 2009-2026": {
+        "excess_pct_per_year": -1.8948547681496164,
+        "ci24": [
+          -3.2926250025154458,
+          -0.39566694692439286
+        ],
+        "bottom_excess_pct": 1.0659380111418182,
+        "average_region_pct": 2.3812077664308653,
+        "top_beats_average_pct": 27.722772277227726,
+        "years_top_beats_average": "5/17",
+        "turnover_pct": 40.68976050830889,
+        "switching_cost_pct": 1.6275904203323557,
+        "months": 202
+      }
+    },
+    "jeonse_momentum": {
+      "k_months": 6,
+      "select markets 1987-2008": {
+        "excess_pct_per_year": 1.7409267903314953,
+        "ci24": [
+          1.0435253038511538,
+          2.4444323871662967
+        ],
+        "bottom_excess_pct": -1.8254684066468938,
+        "average_region_pct": 4.971703237700928,
+        "top_beats_average_pct": 71.5909090909091,
+        "years_top_beats_average": "17/22",
+        "turnover_pct": 73.80952380952381,
+        "switching_cost_pct": 2.9523809523809526,
+        "months": 264
+      },
+      "confirm markets 2009-2026": {
+        "excess_pct_per_year": 2.8428697923582114,
+        "ci24": [
+          1.682864489114524,
+          3.9960234425795176
+        ],
+        "bottom_excess_pct": -2.1199711991568475,
+        "average_region_pct": 2.9882263310183186,
+        "top_beats_average_pct": 82.67326732673267,
+        "years_top_beats_average": "13/17",
+        "turnover_pct": 68.75,
+        "switching_cost_pct": 2.75,
+        "months": 202
+      },
+      "confirm city_gu 2009-2026": {
+        "excess_pct_per_year": 2.6438044246055155,
+        "ci24": [
+          1.923058879468367,
+          3.408646069325921
+        ],
+        "bottom_excess_pct": -2.3422692448741644,
+        "average_region_pct": 2.3422697721887746,
+        "top_beats_average_pct": 88.61386138613861,
+        "years_top_beats_average": "14/17",
+        "turnover_pct": 68.56433643838767,
+        "switching_cost_pct": 2.742573457535507,
+        "months": 202
+      }
+    },
+    "jeonse_gap": {
+      "k_months": 12,
+      "select markets 1987-2008": {
+        "excess_pct_per_year": 0.5295898195934308,
+        "ci24": [
+          -0.3379017690874227,
+          1.4564938986637381
+        ],
+        "bottom_excess_pct": 0.3974398386131903,
+        "average_region_pct": 4.971703237700928,
+        "top_beats_average_pct": 48.484848484848484,
+        "years_top_beats_average": "11/22",
+        "turnover_pct": 76.19047619047619,
+        "switching_cost_pct": 3.0476190476190474,
+        "months": 264
+      },
+      "confirm markets 2009-2026": {
+        "excess_pct_per_year": -1.4157684357066627,
+        "ci24": [
+          -2.8433866890038693,
+          -0.06763353224623074
+        ],
+        "bottom_excess_pct": 1.735174636281177,
+        "average_region_pct": 2.9882263310183186,
+        "top_beats_average_pct": 32.67326732673268,
+        "years_top_beats_average": "5/17",
+        "turnover_pct": 68.75,
+        "switching_cost_pct": 2.75,
+        "months": 202
+      },
+      "confirm city_gu 2009-2026": {
+        "excess_pct_per_year": -1.938517232781799,
+        "ci24": [
+          -3.3353896889193746,
+          -0.6099285391295878
+        ],
+        "bottom_excess_pct": 2.1479382357649954,
+        "average_region_pct": 2.3318126160419737,
+        "top_beats_average_pct": 28.71287128712871,
+        "years_top_beats_average": "5/17",
+        "turnover_pct": 64.99788683801965,
+        "switching_cost_pct": 2.5999154735207863,
+        "months": 202
+      }
+    }
+  },
+  "robustness_posthoc_city_gu": {
+    "momentum": {
+      "group all": {
+        "excess_pct_per_year": 3.9323551145801448,
+        "ci24": [
+          2.642644880699787,
+          5.303388855932879
+        ],
+        "years_top_beats_average": "15/17",
+        "turnover_pct": 57.873318095566674,
+        "months": 202
+      },
+      "group capital_area_only": {
+        "excess_pct_per_year": 2.13271714970091,
+        "ci24": [
+          1.0781384545879815,
+          3.455514209283881
+        ],
+        "years_top_beats_average": "14/17",
+        "turnover_pct": 63.60294117647059,
+        "months": 202
+      },
+      "group outside_capital_only": {
+        "excess_pct_per_year": 2.8819570863166017,
+        "ci24": [
+          2.0827869609464105,
+          3.7151788094839118
+        ],
+        "years_top_beats_average": "16/17",
+        "turnover_pct": 63.06474673202614,
+        "months": 202
+      },
+      "group seoul_only": {
+        "excess_pct_per_year": 0.893091817756512,
+        "ci24": [
+          0.22300191429516966,
+          1.8035281289826302
+        ],
+        "years_top_beats_average": "13/17",
+        "turnover_pct": 73.75,
+        "months": 202
+      },
+      "entry 3 months": {
+        "excess_pct_per_year": 3.410318348555307,
+        "ci24": [
+          2.011735024743683,
+          4.833574376346867
+        ],
+        "years_top_beats_average": "15/17",
+        "turnover_pct": 57.873318095566674,
+        "months": 200
+      },
+      "entry 6 months": {
+        "excess_pct_per_year": 2.7154304719359286,
+        "ci24": [
+          1.1953492233351075,
+          4.180558462493761
+        ],
+        "years_top_beats_average": "13/17",
+        "turnover_pct": 57.873318095566674,
+        "months": 197
+      },
+      "hold 24 months": {
+        "excess_pct_per_year": 5.080794810439243,
+        "ci24": [
+          2.510010006359342,
+          7.630739325935858
+        ],
+        "years_top_beats_average": "13/16",
+        "turnover_pct": 57.80997067448681,
+        "months": 190,
+        "excess_pct_per_year_annualised": 2.5403974052196214
+      },
+      "hold 36 months": {
+        "excess_pct_per_year": 4.669662707759706,
+        "ci24": [
+          1.2938482570537913,
+          7.883951589320421
+        ],
+        "years_top_beats_average": "10/15",
+        "turnover_pct": 55.65354000837871,
+        "months": 178,
+        "excess_pct_per_year_annualised": 1.5565542359199018
+      },
+      "period 2009-2013": {
+        "excess_pct_per_year": 5.649444140015461,
+        "ci24": [
+          4.060746004771238,
+          7.75453091220641
+        ],
+        "years_top_beats_average": "5/5",
+        "turnover_pct": 54.75806451612903,
+        "months": 60
+      },
+      "period 2014-2019": {
+        "excess_pct_per_year": 3.2569419614392117,
+        "ci24": [
+          1.5106586934381474,
+          5.207731260816142
+        ],
+        "years_top_beats_average": "6/6",
+        "turnover_pct": 46.901270772238504,
+        "months": 72
+      },
+      "period 2020-2025": {
+        "excess_pct_per_year": 3.1552751931519767,
+        "ci24": [
+          1.3794481389924045,
+          5.142164824179824
+        ],
+        "years_top_beats_average": "4/6",
+        "turnover_pct": 82.09197860962567,
+        "months": 70
+      }
+    },
+    "jeonse_momentum": {
+      "group all": {
+        "excess_pct_per_year": 2.6438044246055155,
+        "ci24": [
+          1.923058879468367,
+          3.408646069325921
+        ],
+        "years_top_beats_average": "14/17",
+        "turnover_pct": 68.56433643838767,
+        "months": 202
+      },
+      "group capital_area_only": {
+        "excess_pct_per_year": 0.9779296435538426,
+        "ci24": [
+          0.4032799811387187,
+          1.6882902337423789
+        ],
+        "years_top_beats_average": "12/17",
+        "turnover_pct": 75.45955882352942,
+        "months": 202
+      },
+      "group outside_capital_only": {
+        "excess_pct_per_year": 2.3364714376102236,
+        "ci24": [
+          1.619375007699356,
+          3.0607318323669297
+        ],
+        "years_top_beats_average": "15/17",
+        "turnover_pct": 66.54411764705883,
+        "months": 202
+      },
+      "group seoul_only": {
+        "excess_pct_per_year": 0.013715019701104418,
+        "ci24": [
+          -0.21667581559725915,
+          0.2309391897349216
+        ],
+        "years_top_beats_average": "8/17",
+        "turnover_pct": 81.25,
+        "months": 202
+      },
+      "entry 3 months": {
+        "excess_pct_per_year": 2.260001370994802,
+        "ci24": [
+          1.4624314963400946,
+          3.0850336380331633
+        ],
+        "years_top_beats_average": "13/17",
+        "turnover_pct": 68.56433643838767,
+        "months": 200
+      },
+      "entry 6 months": {
+        "excess_pct_per_year": 1.777456942662323,
+        "ci24": [
+          0.8415284191193855,
+          2.7054003124592407
+        ],
+        "years_top_beats_average": "12/17",
+        "turnover_pct": 68.68688545799552,
+        "months": 197
+      },
+      "hold 24 months": {
+        "excess_pct_per_year": 3.511266438735314,
+        "ci24": [
+          1.7700930303090885,
+          5.230940478299409
+        ],
+        "years_top_beats_average": "12/16",
+        "turnover_pct": 69.86731834473771,
+        "months": 190,
+        "excess_pct_per_year_annualised": 1.755633219367657
+      },
+      "hold 36 months": {
+        "excess_pct_per_year": 3.247393874453329,
+        "ci24": [
+          0.8336529007369132,
+          5.709465958902232
+        ],
+        "years_top_beats_average": "11/15",
+        "turnover_pct": 67.85784108364753,
+        "months": 178,
+        "excess_pct_per_year_annualised": 1.0824646248177763
+      },
+      "period 2009-2013": {
+        "excess_pct_per_year": 2.970112917751426,
+        "ci24": [
+          1.6709069977107693,
+          4.080620378563651
+        ],
+        "years_top_beats_average": "4/5",
+        "turnover_pct": 76.23655913978494,
+        "months": 60
+      },
+      "period 2014-2019": {
+        "excess_pct_per_year": 2.6226778913425894,
+        "ci24": [
+          1.3320166314025812,
+          4.28322248339068
+        ],
+        "years_top_beats_average": "6/6",
+        "turnover_pct": 56.52003910068426,
+        "months": 72
+      },
+      "period 2020-2025": {
+        "excess_pct_per_year": 2.3858415789794583,
+        "ci24": [
+          1.2431649944330827,
+          3.6025932001496597
+        ],
+        "years_top_beats_average": "4/6",
+        "turnover_pct": 74.2524064171123,
+        "months": 70
+      }
+    }
+  },
+  "top_now": {
+    "as_of": "2026-11-01",
+    "city_gu": {
+      "momentum": [
+        {
+          "region": "경기 화성시 동탄구",
+          "value_pct": 24.505537843021454
+        },
+        {
+          "region": "경기 수원시 영통구",
+          "value_pct": 18.595584918690893
+        },
+        {
+          "region": "경기 화성시",
+          "value_pct": 13.415660633835987
+        },
+        {
+          "region": "경기 화성시 병점구",
+          "value_pct": 13.258379325655373
+        },
+        {
+          "region": "경기 수원시",
+          "value_pct": 13.16897158710989
+        },
+        {
+          "region": "경기 용인시 수지구",
+          "value_pct": 13.045658773433919
+        },
+        {
+          "region": "경기 광명시",
+          "value_pct": 12.917310912431358
+        },
+        {
+          "region": "경기 군포시",
+          "value_pct": 12.206784778695733
+        },
+        {
+          "region": "경기 수원시 팔달구",
+          "value_pct": 11.29764898813701
+        },
+        {
+          "region": "서울 성북구",
+          "value_pct": 11.191774152714375
+        },
+        {
+          "region": "서울 중랑구",
+          "value_pct": 11.109663330461563
+        },
+        {
+          "region": "경기 안양시 동안구",
+          "value_pct": 11.094863527233354
+        },
+        {
+          "region": "경기 성남시 중원구",
+          "value_pct": 10.809602435071085
+        },
+        {
+          "region": "서울 노원구",
+          "value_pct": 10.519294840988081
+        },
+        {
+          "region": "경기 수원시 장안구",
+          "value_pct": 10.455339418945076
+        }
+      ],
+      "reversal": [
+        {
+          "region": "경북 고령군",
+          "value_pct": 30.473490112199897
+        },
+        {
+          "region": "경남 거제시",
+          "value_pct": 25.068970080042423
+        },
+        {
+          "region": "경기 이천시",
+          "value_pct": 22.248905955834573
+        },
+        {
+          "region": "전북 익산시",
+          "value_pct": 17.35503393474036
+        },
+        {
+          "region": "경기 평택시",
+          "value_pct": 15.404350227431502
+        },
+        {
+          "region": "부산 영도구",
+          "value_pct": 14.981189154299496
+        },
+        {
+          "region": "경기 동두천시",
+          "value_pct": 14.811714636664691
+        },
+        {
+          "region": "충남 홍성군",
+          "value_pct": 14.205242195004061
+        },
+        {
+          "region": "경북 포항시 북구",
+          "value_pct": 13.636040575175532
+        },
+        {
+          "region": "대구 남구",
+          "value_pct": 13.509843162620571
+        },
+        {
+          "region": "전북 군산시",
+          "value_pct": 13.034389546360496
+        },
+        {
+          "region": "경기 안성시",
+          "value_pct": 12.421560154007668
+        },
+        {
+          "region": "광주 남구",
+          "value_pct": 12.178621018521435
+        },
+        {
+          "region": "경북 포항시",
+          "value_pct": 11.125092690485856
+        },
+        {
+          "region": "대구 북구",
+          "value_pct": 10.712103895995288
+        }
+      ],
+      "jeonse_momentum": [
+        {
+          "region": "경기 화성시 동탄구",
+          "value_pct": 15.54297154549816
+        },
+        {
+          "region": "경기 광명시",
+          "value_pct": 11.730973270656975
+        },
+        {
+          "region": "서울 성북구",
+          "value_pct": 10.60770719194872
+        },
+        {
+          "region": "서울 노원구",
+          "value_pct": 10.38291893755313
+        },
+        {
+          "region": "서울 강북구",
+          "value_pct": 10.285261517781578
+        },
+        {
+          "region": "경기 화성시 병점구",
+          "value_pct": 9.853960368861967
+        },
+        {
+          "region": "경기 화성시",
+          "value_pct": 9.780807865964396
+        },
+        {
+          "region": "서울 강동구",
+          "value_pct": 9.336273963259714
+        },
+        {
+          "region": "경기 수원시 영통구",
+          "value_pct": 9.286588688563842
+        },
+        {
+          "region": "경기 구리시",
+          "value_pct": 8.70789569860882
+        },
+        {
+          "region": "서울 중랑구",
+          "value_pct": 8.428500563165725
+        },
+        {
+          "region": "서울 송파구",
+          "value_pct": 8.355784129128779
+        },
+        {
+          "region": "경기 용인시 기흥구",
+          "value_pct": 8.247816968655973
+        },
+        {
+          "region": "서울 금천구",
+          "value_pct": 8.184929149044516
+        },
+        {
+          "region": "경기 수원시",
+          "value_pct": 8.171146223509922
+        }
+      ],
+      "jeonse_gap": [
+        {
+          "region": "전북 고창군",
+          "value_pct": 12.606502999710623
+        },
+        {
+          "region": "경기 양주시",
+          "value_pct": 10.318496116504676
+        },
+        {
+          "region": "세종 세종시",
+          "value_pct": 9.865647483556486
+        },
+        {
+          "region": "경남 거제시",
+          "value_pct": 9.206249194185895
+        },
+        {
+          "region": "경기 평택시",
+          "value_pct": 6.609471930641192
+        },
+        {
+          "region": "충북 영동군",
+          "value_pct": 6.558936765904176
+        },
+        {
+          "region": "충남 홍성군",
+          "value_pct": 6.41517508718558
+        },
+        {
+          "region": "인천 강화군",
+          "value_pct": 6.265306184569051
+        },
+        {
+          "region": "경북 고령군",
+          "value_pct": 6.002392489879955
+        },
+        {
+          "region": "부산 서구",
+          "value_pct": 5.946163598124214
+        },
+        {
+          "region": "인천 연수구",
+          "value_pct": 5.557130948541982
+        },
+        {
+          "region": "경기 고양시 일산서구",
+          "value_pct": 5.517012776554828
+        },
+        {
+          "region": "강원 고성군",
+          "value_pct": 5.486584621294708
+        },
+        {
+          "region": "부산 영도구",
+          "value_pct": 5.475734649560002
+        },
+        {
+          "region": "광주 남구",
+          "value_pct": 5.449595172582197
+        }
+      ]
+    }
+  },
+  "weekly_workbook": {
+    "excess_pct_per_year": 4.247971538650339,
+    "ci26": [
+      2.733661395911583,
+      5.8652210769756525
+    ],
+    "decisions": 188,
+    "top_beats_average_pct": 94.68085106382979,
+    "with_price_signal_posthoc": {
+      "top_hold": {
+        "mean_return_pct": 7.066902146624631,
+        "fell_pct": 13.9604133823787,
+        "n": 5709
+      },
+      "top_sell": {
+        "mean_return_pct": 0.9590270877898692,
+        "fell_pct": 42.95302013422819,
+        "n": 298
+      },
+      "all_hold": {
+        "mean_return_pct": 3.44544643294191,
+        "fell_pct": 33.24608471840509,
+        "n": 22923
+      },
+      "all_sell": {
+        "mean_return_pct": -0.6310054421277304,
+        "fell_pct": 61.926260346124906,
+        "n": 6645
+      }
+    }
+  }
+}
