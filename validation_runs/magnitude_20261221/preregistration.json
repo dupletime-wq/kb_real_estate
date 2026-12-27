@@ -1,0 +1,16 @@
+{
+  "written_before_results": true,
+  "earlier_study_gap": "the timing study (PR #24) judged only the direction and used one sentiment signal; magnitude of further falls / rebounds was not studied",
+  "lead_lag": {"series": "regions that are also sentiment scopes", "turns": "zigzag with a 3% reversal on the weekly sale index (hindsight labels, descriptive only)",
+    "measure": "weeks from the extreme of the 4-week mean of the buying-pressure / sale-activity index inside [turn-52w, turn+26w] to the price turn (positive = sentiment turned first)"},
+  "targets": "for horizons 26 and 52 weeks: down = lowest cumulative log return along the path (<=0), up = highest (>=0); observed prices only",
+  "universe": "city and gu series; origins every 4 weeks from 2014-01-06; walk-forward, refit every 52 weeks on labels closed at the block start",
+  "feature_sets": {"price": "r4 r13 r26 r52 accel gap52 dd52 ru52 vol13", "price_sentiment": "price + level, 13w change, 26w change and 3-year percentile of the four sentiment indices of the region's scope",
+    "all": "price_sentiment + jeonse momentum, jeonse-sale spread, policy rate change, Seoul and national 26-week returns"},
+  "model": "HistGradientBoostingRegressor(loss='quantile', quantile in [0.1,0.5,0.9], max_iter=120, learning_rate=0.05, max_leaf_nodes=15, min_samples_leaf=400, random_state=0)",
+  "baseline": "unconditional quantiles of the closed training labels",
+  "metric": "mean pinball loss over the three quantiles (per origin date, averaged over regions); also median MAE and coverage of [q10, q90]",
+  "tests": "per origin date loss difference, origins at least h weeks apart, two-sided sign-flip, Holm over 8 tests: {price_sentiment vs price, all vs baseline} x {down, up} x {26, 52}",
+  "subsets_reported": {"falling": "price already >=3% below its 52-week high at the origin", "rebounding": "price >=3% above its 52-week low and not falling"},
+  "no_tuning": "nothing above is changed after seeing results"
+}
