@@ -32,7 +32,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kbforecast.engine import ENGINE_VERSION, fit_engine  # noqa: E402
+from kbforecast.engine import ENGINE_VERSION, fit_engine, recommended_workers  # noqa: E402
 from kbforecast.forecastlog import TARGETS, compare_variants, load_log, score_log, summarize, write_log  # noqa: E402
 from kbforecast.hub import extend_kb_panel, fetch_hub  # noqa: E402
 from kbforecast.kb_panel import parse_kb_panel, seoul_region_keys  # noqa: E402
@@ -79,9 +79,11 @@ def main() -> None:
     parser.add_argument("--targets", default=",".join(TARGETS), help="comma-separated: sale, jeonse")
     parser.add_argument("--variants", default="current,off", help=f"comma-separated, from {', '.join(VARIANTS)}")
     parser.add_argument("--note", default="")
+    parser.add_argument("--workers", default="1", help="processes for the anchor fits: a number or 'auto' (CPUs and memory permitting); the predictions are identical, only faster")
     args = parser.parse_args()
 
     kb = load_panel(args.workbook, args.hub)
+    workers = recommended_workers() if args.workers == "auto" else max(1, int(args.workers))
     if args.command == "log":
         targets = [t.strip() for t in args.targets.split(",") if t.strip()]
         variants = [v.strip() for v in args.variants.split(",") if v.strip()]
@@ -98,7 +100,7 @@ def main() -> None:
                 if target not in applies_to:
                     continue
                 if name in RELATIVE or name in PAIRED:
-                    current_fit = current_fit or fit_engine(model_kb, rate=rate, cd=cd, target=target)
+                    current_fit = current_fit or fit_engine(model_kb, rate=rate, cd=cd, target=target, workers=workers)
                 if name in PAIRED:
                     # A separate baseline of the same series avoids collisions with other variants' snapshots.
                     apply, regions_of, horizons_of = PAIRED[name]
@@ -113,7 +115,7 @@ def main() -> None:
                     _, message = write_log(fit, kb, args.log_dir, seoul_region_keys(kb.hierarchy), args.note, target=target, variant=label,
                                            horizons=set(SPEC["horizons"]), extra_metadata={"relative_price": live_summary(diagnostics)})
                 else:
-                    fit = fit_engine(model_kb, rate=rate, cd=cd, target=target, **overrides)
+                    fit = fit_engine(model_kb, rate=rate, cd=cd, target=target, workers=workers, **overrides)
                     current_fit = fit if name == "current" else current_fit
                     _, message = write_log(fit, kb, args.log_dir, regions, args.note, target=target, variant=label)
                 print(f"[{target} / {label}] {message}")

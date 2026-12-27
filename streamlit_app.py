@@ -12,7 +12,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import streamlit as st
 
-from kbforecast.engine import ENGINE_VERSION, EngineFit, fit_engine, forecast_region, validation_summary
+from kbforecast.engine import ENGINE_VERSION, EngineFit, fit_engine, forecast_region, recommended_workers, validation_summary
 from kbforecast.hub import HubData, HubReport, extend_kb_panel, fetch_hub
 from kbforecast.indicators import IndicatorResult, evaluate_indicators
 from kbforecast.kb_panel import KBPanel, parse_kb_panel, seoul_region_keys
@@ -130,13 +130,13 @@ def get_engine(
                 macro_w = macro_weekly(macro, model_kb.sale.index)
             else:
                 use_macro = False
-        with st.status("전국 패널 예측 엔진을 학습하고 검증하는 중입니다 (파일당 최초 1회, 약 3~4분).", expanded=True) as status:
+        with st.status("전국 패널 예측 엔진을 학습하고 검증하는 중입니다 (파일당 최초 1회, 여러 CPU가 있으면 약 1분, 아니면 2~4분).", expanded=True) as status:
             bar = st.progress(0.0, text="준비 중")
 
             def progress(done: int, total: int, message: str) -> None:
                 bar.progress(min(1.0, done / max(total, 1)), text=message)
 
-            fit = fit_engine(model_kb, macro_w, use_macro=use_macro, rate=rate, cd=cd, progress=progress, target=target)
+            fit = fit_engine(model_kb, macro_w, use_macro=use_macro, rate=rate, cd=cd, progress=progress, target=target, workers=recommended_workers())
             status.update(label="예측 엔진 준비 완료", state="complete", expanded=False)
         _save_engine_to_disk(path, fit)
     store[key] = fit
