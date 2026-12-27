@@ -70,7 +70,7 @@ def downturn_flags(kb: KBPanel) -> pd.DataFrame:
 def outcomes(kb: KBPanel, weeks: int = OUTCOME_WEEKS) -> pd.Series:
     """Cumulative log return over the next `weeks` weeks where both ends were actually observed (indexed by (date, region))."""
     logp = _observed_log(kb)
-    s = (logp.shift(-weeks) - logp).stack()
+    s = (logp.shift(-weeks) - logp).stack(future_stack=True)  # retain unscored origins on pandas 2.x too
     s.index.names = ["date", "region"]
     return s.rename("y")
 

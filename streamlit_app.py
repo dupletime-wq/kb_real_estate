@@ -15,6 +15,7 @@ import streamlit as st
 from kbforecast.engine import ENGINE_VERSION, EngineFit, fit_engine, forecast_region, recommended_workers, validation_summary
 from kbforecast.hub import HubData, HubReport, extend_kb_panel, fetch_hub
 from kbforecast import downturn
+from kbforecast.timing import SELL, observed_prices, turning_alerts
 from kbforecast.indicators import IndicatorResult, evaluate_indicators
 from kbforecast.kb_panel import KBPanel, parse_kb_panel, seoul_region_keys
 from kbforecast.macro import ecos_api_key, load_macro, macro_weekly
@@ -564,12 +565,41 @@ def _rank_tab(fit: EngineFit, kb: KBPanel, horizon: int) -> None:
 
 
 # ----------------------------------------------------------------------------- main
+def show_timing(kb: KBPanel, region: str) -> None:
+    raw = observed_prices(kb, [region])
+    alerts = turning_alerts(raw)[region]
+    history = alerts[alerts != 0]
+    st.markdown("**매매 타이밍 · 실험 신호**")
+    if history.empty:
+        st.caption("현재 자료에서 확인된 매매 신호가 없습니다.")
+    else:
+        last = history.index[-1]
+        weeks = (alerts.index[-1] - last).days // 7
+        side = "매도" if history.iloc[-1] == SELL else "매수"
+        if weeks == 0:
+            st.info(f"이번 주 {side} 신호 · {last.date()}")
+        else:
+            st.write(f"마지막 신호는 {side} · {last.date()} · {weeks}주 경과")
+            st.caption("이번 주 새 신호는 없습니다. 과거 신호의 효력이 현재까지 검증된 것은 아닙니다.")
+    if pd.isna(raw.iloc[-1, 0]):
+        st.warning("이번 주 매매지수 실측값이 없어 새 신호를 판단할 수 없습니다.")
+    with st.expander("매매 신호 이력과 기준"):
+        st.caption("2~4주 전 13주 최고점 또는 최저점을 기록한 뒤 2주 연속 반대로 움직이면 각각 매도 또는 매수 신호를 표시합니다. "
+                   "같은 방향은 직전 알림에서 13주가 지나야 다시 표시합니다. 예측값에는 반영하지 않습니다.")
+        st.caption("과거 자료에서 선택한 규칙으로 잘못된 신호가 많습니다. 새 자료를 불러올 때마다 전체 이력을 다시 계산합니다.")
+        if not history.empty:
+            table = history.iloc[::-1].map({SELL: "매도", -SELL: "매수"}).rename("신호").to_frame()
+            table.index = table.index.date
+            st.dataframe(table.rename_axis("발생일"), width="stretch")
+
+
 def show_sale_signals(kb: KBPanel, fit: EngineFit, region: str, horizon: int) -> None:
+    show_timing(kb, region)
     state = reversal_state(kb, region)
     if state is None:
         st.caption("전환 신호 · 관측 자료 부족")
     elif not state[0]:
-        st.caption("전환 신호 · 현재 감지된 반전 없음")
+        st.caption("최근 7주 반전 지표 · 해당 없음")
     else:
         direction, move = state
         level = "추세 변화" if move >= 0.20 else "전환 경계" if move >= 0.10 else "전환 주의"
