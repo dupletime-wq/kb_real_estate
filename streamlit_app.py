@@ -14,6 +14,7 @@ import streamlit as st
 
 from kbforecast.engine import ENGINE_VERSION, EngineFit, fit_engine, forecast_region, recommended_workers, validation_summary
 from kbforecast.hub import HubData, HubReport, extend_kb_panel, fetch_hub
+from kbforecast import downturn
 from kbforecast.indicators import IndicatorResult, evaluate_indicators
 from kbforecast.kb_panel import KBPanel, parse_kb_panel, seoul_region_keys
 from kbforecast.macro import ecos_api_key, load_macro, macro_weekly
@@ -600,6 +601,42 @@ def relative_momentum_path(kb: KBPanel, fit: EngineFit, region: str) -> pd.DataF
     return candidate_path(candidate, region)
 
 
+def show_downturn_flag(kb: KBPanel, fit: EngineFit, region: str, horizon: int) -> None:
+    """Warning level of the region next to the forecast: a rule on the data up to the origin, never an input of the forecast."""
+    store = st.session_state.setdefault("downturn", {})
+    key = (kb.fingerprint, str(kb.sale.index.max()), ENGINE_VERSION)
+    if key not in store:
+        flags = downturn.downturn_flags(kb)
+        store[key] = (flags, downturn.evaluate_flags(kb, flags))
+    flags, evaluated = store[key]
+    last = flags.index.get_level_values("date").max()
+    if (last, region) not in flags.index:
+        st.caption("하락 전환 경고 · 관측 자료 부족")
+        return
+    row = flags.loc[(last, region)]
+    level = int(row["level"])
+    hist = evaluated["table"]["fell_pct"].to_dict()
+    test = evaluated["test"]
+    if level == 0:
+        ratio = f"직전 9주의 {row['pace4'] / row['pace_prev'] * 100:.0f}%" if row["pace_prev"] > 0 else "직전 9주는 상승이 아니었음"
+        st.caption(f"하락 전환 경고 · 해당 없음 (최근 13주 {row['r13'] * 100:+.1f}%, 최근 4주 속도는 {ratio})")
+    else:
+        text = {1: "상승 중이지만 속도가 절반 아래로 둔화", 2: "상승 둔화에 심리지표(매수우위·거래활발)도 함께 하락", 3: "최근 13주 하락 중"}[level]
+        (st.error if level == 3 else st.warning)(f"하락 전환 경고 {level}단계 · {downturn.LEVELS[level]}: {text} (최근 13주 {row['r13'] * 100:+.1f}%)")
+        st.caption(f"과거 같은 단계였던 사례 중 이후 26주 수익률이 음수였던 비율 {hist.get(level, float('nan')):.0f}% (전 지역·전 기간 풀링, 사례 {int(evaluated['table'].loc[level, 'n']):,}건). "
+                   + ("이 비율은 하락이 이미 진행 중이라는 사실을 거의 그대로 반영합니다. " if level == 3 else
+                      f"'상승 중' 기준일끼리 2단계와 그 외를 비교하면 이후 26주 하락 비율이 {evaluated['flagged_fell_pct']:.0f}% 대 {evaluated['others_fell_pct']:.0f}%였지만 검정에서 유의하지 않아(부호반전 p={test['p']:.2f}, 검정 표본 {evaluated['test_dates']}개 기준일) 근거가 약합니다. ")
+                   + "예측값에는 반영하지 않았고 참고 신호입니다. 규칙은 결과를 보기 전에 고정했고 이후 조정하지 않았습니다.")
+    cur = flags.xs(last, level="date")
+    with st.expander("전국 경고 현황"):
+        st.write(" · ".join(f"{downturn.LEVELS[k]} {int((cur['level'] == k).sum())}개" for k in sorted(downturn.LEVELS)))
+        hot = cur[cur["level"] >= 2].assign(지역=lambda x: x.index, 단계=lambda x: x["label"], **{"최근 13주(%)": lambda x: x["r13"] * 100})
+        if horizon in fit.anchors:
+            live = fit.predictions[horizon].xs(fit.last_date, level="date")["pred"]
+            hot[f"엔진 {horizon}주 예측(%)"] = (np.expm1(live.reindex(hot.index)) * 100).to_numpy()
+        st.dataframe(hot.sort_values(["level", "r13"], ascending=[False, True]).drop(columns=["decel", "sentiment", "level", "label", "r13", "pace4", "pace_prev"]).reset_index(drop=True), width="stretch", hide_index=True)
+
+
 def show_relative_momentum(kb: KBPanel, fit: EngineFit, region: str, horizon: int) -> None:
     """Seoul 52- and 104-week candidate next to the engine forecast (an experiment: the chart and the intervals stay those of the base model)."""
     if horizon not in RM_HORIZONS or horizon not in fit.anchors or region not in seoul_region_keys(kb.hierarchy):
@@ -755,6 +792,7 @@ def main() -> None:
             if target == "sale":
                 show_sale_signals(kb, fit, region, horizon)
                 show_relative_momentum(kb, fit, region, horizon)
+                show_downturn_flag(kb, fit, region, horizon)
             overlay = relative_momentum_path(kb, fit, region) if (target == "sale" and horizon == 104) else None
             st.plotly_chart(make_forecast_chart(series, fc.path, f"KB {target_label}", overlay), width="stretch")
             if horizon >= 78:
