@@ -1,0 +1,14 @@
+{
+  "written_before_results": true,
+  "data": "KB monthly apartment sale / jeonse index from the KB data hub (1986-01..2026-11), not committed; sha256 of the cache is recorded in results.json",
+  "universes": {"markets": "Gangbuk14, Gangnam11, Busan, Daegu, Incheon, (old) Gwangju, Daejeon, Ulsan: observed since 1986", "city_gu": "all city / district nodes (from 2002-2003)"},
+  "trading": "monthly signals, position changes 1 month after the signal, 2% per switch, cash 0, starts invested; score = mean over months of the mean over observed regions, annualised",
+  "part_A_frozen_rules": "month equivalents fixed now: price rule 1-month change < -1% sell / > +0.5% buy; SMA 6 months (band 0.5%); SMA cross 1/6 months (band 0.5%); logistic model on changes 1,3,6,12 months and jeonse 6 months, label higher in 6 months, sell p<0.2 buy p>0.8, refit every 6 months on closed labels, signals from 1991-01",
+  "part_A_periods": "markets 1987-01..2008-12 (never used by any earlier choice); city_gu 2004-01..2008-03; also markets and city_gu 2009-01..2026-11",
+  "part_B_selection": "each candidate family: parameters with the best score on markets 1987-01..2008-12 only (model families: 1991-01..2008-12); grids are in scripts/research_history.py as committed before the run",
+  "part_B_families": ["momentum", "sma", "jeonse_confirm", "breadth", "leader_gangnam", "model_base", "model_extended"],
+  "part_B_confirmation": "2009-01..2026-11, markets and city_gu",
+  "adoption": "a candidate replaces the current rule only if, on city_gu 2009-2026, it beats both frozen price and frozen model rules with the 12-month block bootstrap interval of the difference above zero and no larger drawdown",
+  "note": "2009-2026 has been seen at weekly frequency; the candidates are selected without it",
+  "no_tuning": "no grid or criterion is changed after seeing results"
+}
