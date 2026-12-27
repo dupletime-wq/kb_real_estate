@@ -180,6 +180,15 @@ def record(d, state: np.ndarray, reference: np.ndarray, span_design) -> dict:
     return row
 
 
+# Usual chart settings, added after the first results (descriptive only: nothing is chosen from them)
+STANDARD = {"SMA26": ("sma_price", {"n": 26, "band": 0}), "SMA13/52": ("sma_cross", {"short": 13, "long": 52, "band": 0}),
+            "MACD12-26-9": ("macd_signal", {"fast": 12, "slow": 26, "signal": 9, "band": 0}), "MACD12-26-zero": ("macd_zero", {"fast": 12, "slow": 26, "band": 0}),
+            "TRIX12/9": ("trix_signal", {"n": 12, "signal": 9, "band": 0}), "TRIX12-zero": ("trix_zero", {"n": 12, "band": 0}),
+            "RSI14-trend30/70": ("rsi_trend", {"n": 14, "sell_below": 30, "buy_above": 70}), "RSI14-overbought-sell70/30": ("rsi_reversal", {"n": 14, "sell_above": 70, "buy_below": 30}),
+            "Bollinger20-2-breakout": ("bollinger_breakout", {"n": 20, "k": 2.0}), "Bollinger20-2-overbought-sell": ("bollinger_reversal", {"n": 20, "k": 2.0}),
+            "Ichimoku9-26-52": ("ichimoku", {"tenkan": 9, "kijun": 26, "span": 52})}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("workbook", type=Path)
@@ -221,8 +230,13 @@ def main() -> None:
     results = {name: record(d, s, price_rule, rr.MODEL_DESIGN if "model" in name else rr.DESIGN) for name, s in everything.items()}
     now = {name: {"hold_cities": int(s[-1].sum()), "regions": {r: bool(s[-1, d.cities.index(r)]) for r in ("광명시", "강남구", "송파구", "서초구", "노원구", "영통구", "분당구") if r in d.cities}}
            for name, s in everything.items()}
+    standard = {}
+    for label, (family, params) in STANDARD.items():
+        sell, buy = next((a, b) for q, a, b in grid[family] if q == params)
+        row = record(d, states(sell, buy), price_rule, rr.DESIGN)
+        standard[label] = {k: row[k] for k in ("design_annual_pct", "annual_pct", "cost0_annual_pct", "max_drawdown_pct", "switches_per_region_year", "rebought_cheaper_pct")}
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    out = {"workbook_sha256": hashlib.sha256(data).hexdigest(), "rules_searched": int(sum(len(v) for v in grid.values())), "chosen": chosen, "results": results, "signals_now": now}
+    out = {"workbook_sha256": hashlib.sha256(data).hexdigest(), "rules_searched": int(sum(len(v) for v in grid.values())), "chosen": chosen, "results": results, "standard_settings_posthoc": standard, "signals_now": now}
     (args.output_dir / "results.json").write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
 
     table = pd.DataFrame({k: {c: v[c] for c in ("design_annual_pct", "annual_pct", "excess_vs_price_rule_pct", "max_drawdown_pct", "switches_per_region_year", "cost0_annual_pct", "round_trips", "rebought_cheaper_pct")}

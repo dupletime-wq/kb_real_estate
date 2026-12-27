@@ -1,0 +1,1179 @@
+{
+  "workbook_sha256": "a8f177a8d986da57944797c58339aac0a798aa7121b9cd1a513a431882a99fd3",
+  "rules_searched": 398,
+  "chosen": {
+    "sma_price": {
+      "params": {
+        "n": 26,
+        "band": 0.005
+      },
+      "candidates": 20
+    },
+    "sma_cross": {
+      "params": {
+        "short": 4,
+        "long": 26,
+        "band": 0.005
+      },
+      "candidates": 18
+    },
+    "ema_cross": {
+      "params": {
+        "short": 4,
+        "long": 26,
+        "band": 0.005
+      },
+      "candidates": 18
+    },
+    "macd_signal": {
+      "params": {
+        "fast": 26,
+        "slow": 52,
+        "signal": 9,
+        "band": 0.001
+      },
+      "candidates": 12
+    },
+    "macd_zero": {
+      "params": {
+        "fast": 19,
+        "slow": 39,
+        "band": 0.002
+      },
+      "candidates": 12
+    },
+    "trix_zero": {
+      "params": {
+        "n": 26,
+        "band": 0.0002
+      },
+      "candidates": 28
+    },
+    "trix_signal": {
+      "params": {
+        "n": 18,
+        "signal": 4,
+        "band": 0.0003
+      },
+      "candidates": 63
+    },
+    "rsi_trend": {
+      "params": {
+        "n": 26,
+        "sell_below": 20,
+        "buy_above": 80
+      },
+      "candidates": 48
+    },
+    "rsi_reversal": {
+      "params": {
+        "n": 26,
+        "sell_above": 80,
+        "buy_below": 20
+      },
+      "candidates": 27
+    },
+    "bollinger_breakout": {
+      "params": {
+        "n": 52,
+        "k": 2.0
+      },
+      "candidates": 12
+    },
+    "bollinger_reversal": {
+      "params": {
+        "n": 52,
+        "k": 2.0
+      },
+      "candidates": 12
+    },
+    "donchian": {
+      "params": {
+        "n": 52
+      },
+      "candidates": 5
+    },
+    "stochastic": {
+      "params": {
+        "n": 52,
+        "sell_below": 20,
+        "buy_above": 80
+      },
+      "candidates": 36
+    },
+    "ichimoku": {
+      "params": {
+        "tenkan": 9,
+        "kijun": 26,
+        "span": 52
+      },
+      "candidates": 3
+    },
+    "momentum": {
+      "params": {
+        "n": 4,
+        "sell_fall": 0.01,
+        "buy_rise": 0.005
+      },
+      "candidates": 80
+    },
+    "weekly_turn_alert": {
+      "params": {},
+      "candidates": 1
+    },
+    "reversal_7w": {
+      "params": {
+        "level": 0.2
+      },
+      "candidates": 3
+    },
+    "indicator_model": {
+      "params": {
+        "model": "logit",
+        "lo": 0.2,
+        "hi": 0.8
+      },
+      "candidates": 32
+    }
+  },
+  "results": {
+    "sma_price": {
+      "annual_pct": 3.643937204561345,
+      "max_drawdown_pct": 4.842275294429101,
+      "switches_per_region_year": 0.2875722543352601,
+      "time_out_pct": 45.749377491941765,
+      "design_annual_pct": 2.3553158796101186,
+      "excess_vs_price_rule_pct": 0.20348764084109217,
+      "ci52_vs_price_rule": [
+        -0.20135412095308022,
+        0.7853693856993413
+      ],
+      "cost0_annual_pct": 4.2762526290125455,
+      "round_trips": 142,
+      "rebought_cheaper_pct": 75.35211267605634,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 100.0,
+          "median_weeks": 21.0,
+          "median_price_move_pct": -1.547198621608552,
+          "median_share_of_move_left_pct": 90.21996570142989
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 100.0,
+          "median_weeks": 20.0,
+          "median_price_move_pct": 1.4463685175172811,
+          "median_share_of_move_left_pct": 93.52709396972257
+        }
+      }
+    },
+    "sma_cross": {
+      "annual_pct": 3.575529735365529,
+      "max_drawdown_pct": 5.064452689826344,
+      "switches_per_region_year": 0.2774566473988439,
+      "time_out_pct": 45.83339698446403,
+      "design_annual_pct": 2.318221152143532,
+      "excess_vs_price_rule_pct": 0.1375336301798544,
+      "ci52_vs_price_rule": [
+        -0.2516288047476672,
+        0.639450368275798
+      ],
+      "cost0_annual_pct": 4.1856029087053805,
+      "round_trips": 137,
+      "rebought_cheaper_pct": 74.45255474452554,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 100.0,
+          "median_weeks": 23.0,
+          "median_price_move_pct": -1.9663167202994873,
+          "median_share_of_move_left_pct": 87.38312651340377
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 100.0,
+          "median_weeks": 22.0,
+          "median_price_move_pct": 1.6506179781452048,
+          "median_share_of_move_left_pct": 92.30854776954533
+        }
+      }
+    },
+    "ema_cross": {
+      "annual_pct": 3.476185699642784,
+      "max_drawdown_pct": 5.45785653494209,
+      "switches_per_region_year": 0.23916184971098267,
+      "time_out_pct": 47.86361344922931,
+      "design_annual_pct": 2.35203217866212,
+      "excess_vs_price_rule_pct": 0.04211424890197089,
+      "ci52_vs_price_rule": [
+        -0.2790893198432402,
+        0.35015489637008074
+      ],
+      "cost0_annual_pct": 4.002056065203957,
+      "round_trips": 105,
+      "rebought_cheaper_pct": 81.9047619047619,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 100.0,
+          "median_weeks": 26.0,
+          "median_price_move_pct": -2.926776250128429,
+          "median_share_of_move_left_pct": 81.52841044209393
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 100.0,
+          "median_weeks": 32.5,
+          "median_price_move_pct": 2.2906643613694477,
+          "median_share_of_move_left_pct": 89.61884065350597
+        }
+      }
+    },
+    "macd_signal": {
+      "annual_pct": 3.2148721288876714,
+      "max_drawdown_pct": 4.8271568743553495,
+      "switches_per_region_year": 0.32442196531791906,
+      "time_out_pct": 45.237622401124334,
+      "design_annual_pct": 1.926185440640094,
+      "excess_vs_price_rule_pct": -0.2103719614604786,
+      "ci52_vs_price_rule": [
+        -1.2449492992743996,
+        1.1335503601484602
+      ],
+      "cost0_annual_pct": 3.9282128966730707,
+      "round_trips": 170,
+      "rebought_cheaper_pct": 69.41176470588235,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 100.0,
+          "median_weeks": 0.0,
+          "median_price_move_pct": 0.0,
+          "median_share_of_move_left_pct": 100.0
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 100.0,
+          "median_weeks": 10.0,
+          "median_price_move_pct": 0.38982080571216016,
+          "median_share_of_move_left_pct": 98.02068753467768
+        }
+      }
+    },
+    "macd_zero": {
+      "annual_pct": 3.0903702606797965,
+      "max_drawdown_pct": 7.5811227635374125,
+      "switches_per_region_year": 0.24421965317919075,
+      "time_out_pct": 47.93388429752066,
+      "design_annual_pct": 2.342957270850415,
+      "excess_vs_price_rule_pct": -0.3320348490524914,
+      "ci52_vs_price_rule": [
+        -0.7321364857690034,
+        0.023624466550221296
+      ],
+      "cost0_annual_pct": 3.627361751796645,
+      "round_trips": 115,
+      "rebought_cheaper_pct": 69.56521739130434,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 100.0,
+          "median_weeks": 34.0,
+          "median_price_move_pct": -5.468301925919046,
+          "median_share_of_move_left_pct": 63.39991978522296
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 100.0,
+          "median_weeks": 41.5,
+          "median_price_move_pct": 2.7287632981596515,
+          "median_share_of_move_left_pct": 87.20948578116457
+        }
+      }
+    },
+    "trix_zero": {
+      "annual_pct": 2.5468569997354926,
+      "max_drawdown_pct": 9.961291030425953,
+      "switches_per_region_year": 0.25072254335260113,
+      "time_out_pct": 47.75820717679229,
+      "design_annual_pct": 2.4208271489758966,
+      "excess_vs_price_rule_pct": -0.858385935641604,
+      "ci52_vs_price_rule": [
+        -1.8094788675093618,
+        -0.11824606907760722
+      ],
+      "cost0_annual_pct": 3.098147080852494,
+      "round_trips": 117,
+      "rebought_cheaper_pct": 47.008547008547005,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 100.0,
+          "median_weeks": 43.0,
+          "median_price_move_pct": -8.614708054323899,
+          "median_share_of_move_left_pct": 42.171481714167534
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 100.0,
+          "median_weeks": 55.0,
+          "median_price_move_pct": 4.055955756731349,
+          "median_share_of_move_left_pct": 81.79075311227713
+        }
+      }
+    },
+    "trix_signal": {
+      "annual_pct": 2.5886966307039008,
+      "max_drawdown_pct": 12.501869066513743,
+      "switches_per_region_year": 0.0072254335260115606,
+      "time_out_pct": 5.00145124577993,
+      "design_annual_pct": 2.4493370160120684,
+      "excess_vs_price_rule_pct": -0.8141475995684075,
+      "ci52_vs_price_rule": [
+        -1.8884403910722745,
+        -0.07649015886192498
+      ],
+      "cost0_annual_pct": 2.6045839529262924,
+      "round_trips": 0,
+      "rebought_cheaper_pct": null,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 10.236220472440944,
+          "median_weeks": 38.0,
+          "median_price_move_pct": -11.799731327440409,
+          "median_share_of_move_left_pct": 39.438604472987514
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 93.58974358974359,
+          "median_weeks": 0.0,
+          "median_price_move_pct": 0.0,
+          "median_share_of_move_left_pct": 100.0
+        }
+      }
+    },
+    "rsi_trend": {
+      "annual_pct": 2.8340469595175115,
+      "max_drawdown_pct": 9.088444535193265,
+      "switches_per_region_year": 0.24566473988439305,
+      "time_out_pct": 47.78264921098058,
+      "design_annual_pct": 2.504913512086176,
+      "excess_vs_price_rule_pct": -0.5806111004624497,
+      "ci52_vs_price_rule": [
+        -1.2920960772604912,
+        -0.021635481613783352
+      ],
+      "cost0_annual_pct": 3.374215915078839,
+      "round_trips": 107,
+      "rebought_cheaper_pct": 61.6822429906542,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 100.0,
+          "median_weeks": 40.0,
+          "median_price_move_pct": -7.205334208907586,
+          "median_share_of_move_left_pct": 50.46124621310675
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 100.0,
+          "median_weeks": 55.0,
+          "median_price_move_pct": 3.652415875333893,
+          "median_share_of_move_left_pct": 85.14355296890915
+        }
+      }
+    },
+    "rsi_reversal": {
+      "annual_pct": -1.3272413974781638,
+      "max_drawdown_pct": 10.157750174103448,
+      "switches_per_region_year": 0.24710982658959538,
+      "time_out_pct": 51.66740501978278,
+      "design_annual_pct": -0.7376489825691241,
+      "excess_vs_price_rule_pct": -4.584149330922646,
+      "ci52_vs_price_rule": [
+        -8.19082512887408,
+        -1.774633744682064
+      ],
+      "cost0_annual_pct": -0.7838949774723585,
+      "round_trips": 80,
+      "rebought_cheaper_pct": 3.75,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 100.0,
+          "median_weeks": 0.0,
+          "median_price_move_pct": 0.0,
+          "median_share_of_move_left_pct": 100.0
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 100.0,
+          "median_weeks": 0.0,
+          "median_price_move_pct": 0.0,
+          "median_share_of_move_left_pct": 100.0
+        }
+      }
+    },
+    "bollinger_breakout": {
+      "annual_pct": 3.4020805822714237,
+      "max_drawdown_pct": 6.098811570860486,
+      "switches_per_region_year": 0.2630057803468208,
+      "time_out_pct": 48.011793281495855,
+      "design_annual_pct": 2.5432372076523784,
+      "excess_vs_price_rule_pct": -0.029909144932246,
+      "ci52_vs_price_rule": [
+        -0.32964139887904165,
+        0.24108675043351865
+      ],
+      "cost0_annual_pct": 3.9803791111664903,
+      "round_trips": 118,
+      "rebought_cheaper_pct": 82.20338983050848,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 100.0,
+          "median_weeks": 29.0,
+          "median_price_move_pct": -3.3438212136223666,
+          "median_share_of_move_left_pct": 78.61439672629882
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 100.0,
+          "median_weeks": 37.5,
+          "median_price_move_pct": 2.077914056101789,
+          "median_share_of_move_left_pct": 91.26027126917381
+        }
+      }
+    },
+    "bollinger_reversal": {
+      "annual_pct": -1.9538271859122398,
+      "max_drawdown_pct": 13.80010205535008,
+      "switches_per_region_year": 0.2615606936416185,
+      "time_out_pct": 50.934143994133905,
+      "design_annual_pct": -0.8784139765061736,
+      "excess_vs_price_rule_pct": -5.192187062590386,
+      "ci52_vs_price_rule": [
+        -8.55932276167441,
+        -2.697523724232505
+      ],
+      "cost0_annual_pct": -1.3787061214616512,
+      "round_trips": 93,
+      "rebought_cheaper_pct": 5.376344086021505,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 100.0,
+          "median_weeks": 0.0,
+          "median_price_move_pct": 0.0,
+          "median_share_of_move_left_pct": 100.0
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 100.0,
+          "median_weeks": 0.0,
+          "median_price_move_pct": 0.0,
+          "median_share_of_move_left_pct": 100.0
+        }
+      }
+    },
+    "donchian": {
+      "annual_pct": 3.3628610097927085,
+      "max_drawdown_pct": 6.501721776197779,
+      "switches_per_region_year": 0.2861271676300578,
+      "time_out_pct": 46.64151173981455,
+      "design_annual_pct": 2.4243693960572896,
+      "excess_vs_price_rule_pct": -0.06766635440541659,
+      "ci52_vs_price_rule": [
+        -0.3393056327102969,
+        0.17682015521013505
+      ],
+      "cost0_annual_pct": 3.9919989697994303,
+      "round_trips": 141,
+      "rebought_cheaper_pct": 78.01418439716312,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 100.0,
+          "median_weeks": 29.0,
+          "median_price_move_pct": -3.5904049151712623,
+          "median_share_of_move_left_pct": 77.48451357414936
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 100.0,
+          "median_weeks": 30.0,
+          "median_price_move_pct": 1.6734407378294351,
+          "median_share_of_move_left_pct": 92.22969372714726
+        }
+      }
+    },
+    "stochastic": {
+      "annual_pct": 3.412575939509136,
+      "max_drawdown_pct": 6.304478749916523,
+      "switches_per_region_year": 0.3070809248554913,
+      "time_out_pct": 46.15114342891187,
+      "design_annual_pct": 2.0943142304366487,
+      "excess_vs_price_rule_pct": -0.019176645644515544,
+      "ci52_vs_price_rule": [
+        -0.3081598473060486,
+        0.24911437324075544
+      ],
+      "cost0_annual_pct": 4.087787133960794,
+      "round_trips": 157,
+      "rebought_cheaper_pct": 77.70700636942675,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 100.0,
+          "median_weeks": 27.0,
+          "median_price_move_pct": -3.0820231955516717,
+          "median_share_of_move_left_pct": 80.2485245062571
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 100.0,
+          "median_weeks": 27.5,
+          "median_price_move_pct": 1.5158883722709584,
+          "median_share_of_move_left_pct": 93.12748730146004
+        }
+      }
+    },
+    "ichimoku": {
+      "annual_pct": 3.4251594508565284,
+      "max_drawdown_pct": 6.099637569181382,
+      "switches_per_region_year": 0.33598265895953755,
+      "time_out_pct": 46.264187837032736,
+      "design_annual_pct": 2.0654471236633167,
+      "excess_vs_price_rule_pct": -0.006362635490390678,
+      "ci52_vs_price_rule": [
+        -0.34064976405146175,
+        0.38544501528366326
+      ],
+      "cost0_annual_pct": 4.163919934197755,
+      "round_trips": 175,
+      "rebought_cheaper_pct": 73.14285714285714,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 100.0,
+          "median_weeks": 25.0,
+          "median_price_move_pct": -2.552184552620262,
+          "median_share_of_move_left_pct": 82.90585678863425
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 100.0,
+          "median_weeks": 24.5,
+          "median_price_move_pct": 1.44050614926014,
+          "median_share_of_move_left_pct": 93.3374054187117
+        }
+      }
+    },
+    "momentum": {
+      "annual_pct": 3.4327073188805914,
+      "max_drawdown_pct": 6.59811806866937,
+      "switches_per_region_year": 0.2023121387283237,
+      "time_out_pct": 37.43755824078459,
+      "design_annual_pct": 2.389074756033905,
+      "excess_vs_price_rule_pct": 0.0,
+      "ci52_vs_price_rule": [
+        0.0,
+        0.0
+      ],
+      "cost0_annual_pct": 3.8775523411075667,
+      "round_trips": 100,
+      "rebought_cheaper_pct": 87.0,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 99.21259842519686,
+          "median_weeks": 28.5,
+          "median_price_move_pct": -3.870946568817295,
+          "median_share_of_move_left_pct": 75.62397388487395
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 100.0,
+          "median_weeks": 18.0,
+          "median_price_move_pct": 1.5532663135682392,
+          "median_share_of_move_left_pct": 93.1435943695931
+        }
+      }
+    },
+    "weekly_turn_alert": {
+      "annual_pct": 1.6227895854330174,
+      "max_drawdown_pct": 9.664802885195504,
+      "switches_per_region_year": 0.5455202312138728,
+      "time_out_pct": 46.08087258062052,
+      "design_annual_pct": 0.21346212466443087,
+      "excess_vs_price_rule_pct": -1.735505648057727,
+      "ci52_vs_price_rule": [
+        -2.81723020052022,
+        -0.5088336341597335
+      ],
+      "cost0_annual_pct": 2.82228241322361,
+      "round_trips": 311,
+      "rebought_cheaper_pct": 69.45337620578779,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 96.8503937007874,
+          "median_weeks": 0.0,
+          "median_price_move_pct": 0.0,
+          "median_share_of_move_left_pct": 100.0
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 96.15384615384616,
+          "median_weeks": 7.0,
+          "median_price_move_pct": 0.11505770679494443,
+          "median_share_of_move_left_pct": 99.52040175660248
+        }
+      }
+    },
+    "reversal_7w": {
+      "annual_pct": 1.9622520751660748,
+      "max_drawdown_pct": 6.434989551868298,
+      "switches_per_region_year": 0.15028901734104047,
+      "time_out_pct": 45.9174164769863,
+      "design_annual_pct": 1.6103101362035361,
+      "excess_vs_price_rule_pct": -1.419046787975812,
+      "ci52_vs_price_rule": [
+        -2.996168588679494,
+        -0.16828882910457904
+      ],
+      "cost0_annual_pct": 2.2927083773918278,
+      "round_trips": 60,
+      "rebought_cheaper_pct": 73.33333333333333,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 74.01574803149606,
+          "median_weeks": 0.0,
+          "median_price_move_pct": 0.0,
+          "median_share_of_move_left_pct": 100.0
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 89.74358974358975,
+          "median_weeks": 0.0,
+          "median_price_move_pct": 0.0,
+          "median_share_of_move_left_pct": 100.0
+        }
+      }
+    },
+    "vote_of_17": {
+      "annual_pct": 3.461791785627988,
+      "max_drawdown_pct": 6.149071472009883,
+      "switches_per_region_year": 0.2940751445086705,
+      "time_out_pct": 44.855715616932216,
+      "design_annual_pct": 2.275544337444986,
+      "excess_vs_price_rule_pct": 0.027756136947760194,
+      "ci52_vs_price_rule": [
+        -0.2635662275224484,
+        0.326789461654322
+      ],
+      "cost0_annual_pct": 4.108405800079342,
+      "round_trips": 154,
+      "rebought_cheaper_pct": 75.97402597402598,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 100.0,
+          "median_weeks": 26.0,
+          "median_price_move_pct": -2.8839761187016113,
+          "median_share_of_move_left_pct": 80.8381376861929
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 100.0,
+          "median_weeks": 22.0,
+          "median_price_move_pct": 1.5215324424351309,
+          "median_share_of_move_left_pct": 93.3794653688794
+        }
+      }
+    },
+    "indicator_model": {
+      "annual_pct": 3.506944919882122,
+      "max_drawdown_pct": 5.951569901056499,
+      "switches_per_region_year": 0.3872832369942196,
+      "time_out_pct": 42.571913047463376,
+      "design_annual_pct": 1.5920313163219684,
+      "excess_vs_price_rule_pct": 0.07243717111091895,
+      "ci52_vs_price_rule": [
+        -0.38580293920023195,
+        0.6675709339764438
+      ],
+      "cost0_annual_pct": 4.358505391002332,
+      "round_trips": 212,
+      "rebought_cheaper_pct": 75.0,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 100.0,
+          "median_weeks": 20.0,
+          "median_price_move_pct": -1.4944366346936628,
+          "median_share_of_move_left_pct": 90.3321123455853
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 100.0,
+          "median_weeks": 9.0,
+          "median_price_move_pct": 0.6897888574829132,
+          "median_share_of_move_left_pct": 96.63546652029777
+        }
+      }
+    },
+    "current_model_rule": {
+      "annual_pct": 3.630493973602526,
+      "max_drawdown_pct": 5.058875521499217,
+      "switches_per_region_year": 0.3916184971098266,
+      "time_out_pct": 42.471089656436654,
+      "design_annual_pct": 1.617965662486073,
+      "excess_vs_price_rule_pct": 0.1924291417754139,
+      "ci52_vs_price_rule": [
+        -0.38247699403608254,
+        1.0029342919946052
+      ],
+      "cost0_annual_pct": 4.49158683805617,
+      "round_trips": 231,
+      "rebought_cheaper_pct": 77.92207792207793,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 100.0,
+          "median_weeks": 15.0,
+          "median_price_move_pct": -0.7273019378732275,
+          "median_share_of_move_left_pct": 95.41998159900612
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 100.0,
+          "median_weeks": 9.0,
+          "median_price_move_pct": 0.4317296539726925,
+          "median_share_of_move_left_pct": 98.22473264085102
+        }
+      }
+    },
+    "current_price_rule": {
+      "annual_pct": 3.4327073188805914,
+      "max_drawdown_pct": 6.59811806866937,
+      "switches_per_region_year": 0.2023121387283237,
+      "time_out_pct": 37.43755824078459,
+      "design_annual_pct": 2.389074756033905,
+      "excess_vs_price_rule_pct": 0.0,
+      "ci52_vs_price_rule": [
+        0.0,
+        0.0
+      ],
+      "cost0_annual_pct": 3.8775523411075667,
+      "round_trips": 100,
+      "rebought_cheaper_pct": 87.0,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 99.21259842519686,
+          "median_weeks": 28.5,
+          "median_price_move_pct": -3.870946568817295,
+          "median_share_of_move_left_pct": 75.62397388487395
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 100.0,
+          "median_weeks": 18.0,
+          "median_price_move_pct": 1.5532663135682392,
+          "median_share_of_move_left_pct": 93.1435943695931
+        }
+      }
+    },
+    "always_hold": {
+      "annual_pct": 2.57525010126923,
+      "max_drawdown_pct": 13.216522795357196,
+      "switches_per_region_year": 0.0,
+      "time_out_pct": 0.0,
+      "design_annual_pct": 2.4405236937283004,
+      "excess_vs_price_rule_pct": -0.8289306556252752,
+      "ci52_vs_price_rule": [
+        -2.047129937285052,
+        -0.0031736262455988973
+      ],
+      "cost0_annual_pct": 2.57525010126923,
+      "round_trips": 0,
+      "rebought_cheaper_pct": null,
+      "turns": {
+        "peak": {
+          "turns": 127,
+          "signalled_pct": 0.0,
+          "median_weeks": null,
+          "median_price_move_pct": null,
+          "median_share_of_move_left_pct": null
+        },
+        "trough": {
+          "turns": 78,
+          "signalled_pct": 100.0,
+          "median_weeks": 0.0,
+          "median_price_move_pct": 0.0,
+          "median_share_of_move_left_pct": 100.0
+        }
+      }
+    }
+  },
+  "standard_settings_posthoc": {
+    "SMA26": {
+      "design_annual_pct": 1.7688406034202508,
+      "annual_pct": 3.1838880766114595,
+      "cost0_annual_pct": 4.50730201773671,
+      "max_drawdown_pct": 7.071288525284326,
+      "switches_per_region_year": 0.601878612716763,
+      "rebought_cheaper_pct": 57.80821917808219
+    },
+    "SMA13/52": {
+      "design_annual_pct": 1.9642069397152524,
+      "annual_pct": 3.2883813710332435,
+      "cost0_annual_pct": 4.109755929930907,
+      "max_drawdown_pct": 6.621188041972786,
+      "switches_per_region_year": 0.3735549132947977,
+      "rebought_cheaper_pct": 65.0485436893204
+    },
+    "MACD12-26-9": {
+      "design_annual_pct": -1.7664446994081662,
+      "annual_pct": 0.02569673608014677,
+      "cost0_annual_pct": 3.3223160972264782,
+      "max_drawdown_pct": 14.949887306451618,
+      "switches_per_region_year": 1.4992774566473988,
+      "rebought_cheaper_pct": 54.55455455455456
+    },
+    "MACD12-26-zero": {
+      "design_annual_pct": 2.1444547188758767,
+      "annual_pct": 3.4048328835182917,
+      "cost0_annual_pct": 4.232562371304914,
+      "max_drawdown_pct": 6.3547912805270705,
+      "switches_per_region_year": 0.3764450867052023,
+      "rebought_cheaper_pct": 67.96116504854369
+    },
+    "TRIX12/9": {
+      "design_annual_pct": -1.3841039995555404,
+      "annual_pct": 0.10768124213304886,
+      "cost0_annual_pct": 3.2184189332773947,
+      "max_drawdown_pct": 14.254784606794457,
+      "switches_per_region_year": 1.4147398843930636,
+      "rebought_cheaper_pct": 53.18471337579618
+    },
+    "TRIX12-zero": {
+      "design_annual_pct": 2.0822599393260584,
+      "annual_pct": 3.2618335176021125,
+      "cost0_annual_pct": 4.232548905390261,
+      "max_drawdown_pct": 6.7934563209169,
+      "switches_per_region_year": 0.44147398843930635,
+      "rebought_cheaper_pct": 59.599999999999994
+    },
+    "RSI14-trend30/70": {
+      "design_annual_pct": 2.2817836516520607,
+      "annual_pct": 3.5829219486804225,
+      "cost0_annual_pct": 4.256544410909843,
+      "max_drawdown_pct": 5.507033342529371,
+      "switches_per_region_year": 0.3063583815028902,
+      "rebought_cheaper_pct": 83.55263157894737
+    },
+    "RSI14-overbought-sell70/30": {
+      "design_annual_pct": -1.308829590741619,
+      "annual_pct": -2.3464319814196046,
+      "cost0_annual_pct": -1.6791644480791426,
+      "max_drawdown_pct": 15.672887779875547,
+      "switches_per_region_year": 0.30346820809248554,
+      "rebought_cheaper_pct": 11.76470588235294
+    },
+    "Bollinger20-2-breakout": {
+      "design_annual_pct": 2.1816326039973646,
+      "annual_pct": 3.548573823820842,
+      "cost0_annual_pct": 4.419199081607921,
+      "max_drawdown_pct": 5.295325955073736,
+      "switches_per_region_year": 0.3959537572254335,
+      "rebought_cheaper_pct": 67.88990825688074
+    },
+    "Bollinger20-2-overbought-sell": {
+      "design_annual_pct": -1.560800065779105,
+      "annual_pct": -2.709107123302551,
+      "cost0_annual_pct": -1.8368931332932326,
+      "max_drawdown_pct": 17.88171446474961,
+      "switches_per_region_year": 0.39667630057803466,
+      "rebought_cheaper_pct": 17.36842105263158
+    },
+    "Ichimoku9-26-52": {
+      "design_annual_pct": 2.0654471236633167,
+      "annual_pct": 3.4251594508565284,
+      "cost0_annual_pct": 4.163919934197755,
+      "max_drawdown_pct": 6.099637569181382,
+      "switches_per_region_year": 0.33598265895953755,
+      "rebought_cheaper_pct": 73.14285714285714
+    }
+  },
+  "signals_now": {
+    "sma_price": {
+      "hold_cities": 104,
+      "regions": {
+        "광명시": true,
+        "강남구": false,
+        "송파구": false,
+        "서초구": true,
+        "노원구": true,
+        "영통구": true,
+        "분당구": true
+      }
+    },
+    "sma_cross": {
+      "hold_cities": 105,
+      "regions": {
+        "광명시": true,
+        "강남구": false,
+        "송파구": true,
+        "서초구": true,
+        "노원구": true,
+        "영통구": true,
+        "분당구": true
+      }
+    },
+    "ema_cross": {
+      "hold_cities": 96,
+      "regions": {
+        "광명시": true,
+        "강남구": false,
+        "송파구": true,
+        "서초구": true,
+        "노원구": true,
+        "영통구": true,
+        "분당구": true
+      }
+    },
+    "macd_signal": {
+      "hold_cities": 113,
+      "regions": {
+        "광명시": true,
+        "강남구": false,
+        "송파구": false,
+        "서초구": false,
+        "노원구": true,
+        "영통구": true,
+        "분당구": false
+      }
+    },
+    "macd_zero": {
+      "hold_cities": 104,
+      "regions": {
+        "광명시": true,
+        "강남구": true,
+        "송파구": true,
+        "서초구": true,
+        "노원구": true,
+        "영통구": true,
+        "분당구": true
+      }
+    },
+    "trix_zero": {
+      "hold_cities": 101,
+      "regions": {
+        "광명시": true,
+        "강남구": true,
+        "송파구": true,
+        "서초구": true,
+        "노원구": true,
+        "영통구": true,
+        "분당구": true
+      }
+    },
+    "trix_signal": {
+      "hold_cities": 159,
+      "regions": {
+        "광명시": false,
+        "강남구": true,
+        "송파구": true,
+        "서초구": true,
+        "노원구": true,
+        "영통구": true,
+        "분당구": true
+      }
+    },
+    "rsi_trend": {
+      "hold_cities": 102,
+      "regions": {
+        "광명시": true,
+        "강남구": true,
+        "송파구": true,
+        "서초구": true,
+        "노원구": true,
+        "영통구": true,
+        "분당구": true
+      }
+    },
+    "rsi_reversal": {
+      "hold_cities": 75,
+      "regions": {
+        "광명시": false,
+        "강남구": false,
+        "송파구": false,
+        "서초구": false,
+        "노원구": false,
+        "영통구": false,
+        "분당구": false
+      }
+    },
+    "bollinger_breakout": {
+      "hold_cities": 108,
+      "regions": {
+        "광명시": true,
+        "강남구": false,
+        "송파구": true,
+        "서초구": true,
+        "노원구": true,
+        "영통구": true,
+        "분당구": true
+      }
+    },
+    "bollinger_reversal": {
+      "hold_cities": 73,
+      "regions": {
+        "광명시": false,
+        "강남구": true,
+        "송파구": false,
+        "서초구": false,
+        "노원구": false,
+        "영통구": false,
+        "분당구": false
+      }
+    },
+    "donchian": {
+      "hold_cities": 117,
+      "regions": {
+        "광명시": true,
+        "강남구": false,
+        "송파구": true,
+        "서초구": true,
+        "노원구": true,
+        "영통구": true,
+        "분당구": true
+      }
+    },
+    "stochastic": {
+      "hold_cities": 118,
+      "regions": {
+        "광명시": true,
+        "강남구": false,
+        "송파구": true,
+        "서초구": true,
+        "노원구": true,
+        "영통구": true,
+        "분당구": true
+      }
+    },
+    "ichimoku": {
+      "hold_cities": 116,
+      "regions": {
+        "광명시": true,
+        "강남구": false,
+        "송파구": true,
+        "서초구": true,
+        "노원구": true,
+        "영통구": true,
+        "분당구": true
+      }
+    },
+    "momentum": {
+      "hold_cities": 107,
+      "regions": {
+        "광명시": true,
+        "강남구": false,
+        "송파구": false,
+        "서초구": true,
+        "노원구": true,
+        "영통구": true,
+        "분당구": true
+      }
+    },
+    "weekly_turn_alert": {
+      "hold_cities": 92,
+      "regions": {
+        "광명시": false,
+        "강남구": false,
+        "송파구": false,
+        "서초구": false,
+        "노원구": true,
+        "영통구": true,
+        "분당구": true
+      }
+    },
+    "reversal_7w": {
+      "hold_cities": 97,
+      "regions": {
+        "광명시": true,
+        "강남구": false,
+        "송파구": false,
+        "서초구": false,
+        "노원구": true,
+        "영통구": true,
+        "분당구": true
+      }
+    },
+    "vote_of_17": {
+      "hold_cities": 108,
+      "regions": {
+        "광명시": true,
+        "강남구": false,
+        "송파구": true,
+        "서초구": true,
+        "노원구": true,
+        "영통구": true,
+        "분당구": true
+      }
+    },
+    "indicator_model": {
+      "hold_cities": 115,
+      "regions": {
+        "광명시": true,
+        "강남구": false,
+        "송파구": false,
+        "서초구": false,
+        "노원구": true,
+        "영통구": true,
+        "분당구": true
+      }
+    },
+    "current_model_rule": {
+      "hold_cities": 113,
+      "regions": {
+        "광명시": true,
+        "강남구": false,
+        "송파구": false,
+        "서초구": false,
+        "노원구": true,
+        "영통구": true,
+        "분당구": true
+      }
+    },
+    "current_price_rule": {
+      "hold_cities": 107,
+      "regions": {
+        "광명시": true,
+        "강남구": false,
+        "송파구": false,
+        "서초구": true,
+        "노원구": true,
+        "영통구": true,
+        "분당구": true
+      }
+    },
+    "always_hold": {
+      "hold_cities": 173,
+      "regions": {
+        "광명시": true,
+        "강남구": true,
+        "송파구": true,
+        "서초구": true,
+        "노원구": true,
+        "영통구": true,
+        "분당구": true
+      }
+    }
+  }
+}

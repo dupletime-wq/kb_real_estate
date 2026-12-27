@@ -14,7 +14,7 @@ import streamlit as st
 
 from kbforecast.engine import ENGINE_VERSION, EngineFit, fit_engine, forecast_region, recommended_workers, validation_summary
 from kbforecast.hub import HubData, HubReport, extend_kb_panel, fetch_hub
-from kbforecast import downturn, signals
+from kbforecast import downturn, indicator_signals, signals
 from kbforecast.timing import SELL, observed_prices, turning_alerts
 from kbforecast.indicators import IndicatorResult, evaluate_indicators
 from kbforecast.kb_panel import KBPanel, parse_kb_panel, seoul_region_keys
@@ -593,6 +593,14 @@ def show_trade_signal(kb: KBPanel, region: str) -> None:
                f"계속 보유 연 {t['always_hold']['annual_pct']:.1f}%. 평균 최대 낙폭은 {t['model']['max_drawdown_pct']:.0f}% · {t['price_only']['max_drawdown_pct']:.0f}% 대 "
                f"{t['always_hold']['max_drawdown_pct']:.0f}%. **이득은 대부분 2022~2023년 급락을 피한 데서 나왔고**, 2012~2018년에는 보유와 거의 같았습니다. 통계적으로 확정된 우위가 아닙니다. "
                "지수 기준이라 실거래가·세금·대출은 반영하지 않습니다. 아래 주간 '실험 신호'는 같은 검증에서 계속 보유보다 낮았습니다(연 1.6%).")
+    with st.expander("지표별 신호 (이동평균 · MACD · TRIX · RSI · 볼린저 등)"):
+        listing = indicator_signals.region_table(kb, region)
+        holding = int((listing["지금"] == "매수·보유").sum())
+        st.write(f"{len(listing)}개 지표 중 매수·보유 {holding}개, 매도·관망 {len(listing) - holding}개")
+        st.dataframe(listing, width="stretch", hide_index=True,
+                     column_config={c: st.column_config.NumberColumn(format="%.1f") for c in ("검증 연수익(%)", "최대 낙폭(%)", "싸게 되산 비율(%)")})
+        st.caption("참고용입니다. 설정은 2009~2018년에서 고르고 2019~2026년 시·구에서 채점했습니다(계속 보유 연 2.6%, 낙폭 13%). 가격 규칙보다 통계적으로 나은 지표는 없었습니다. "
+                   "RSI·볼린저를 '과열이면 매도'로 읽는 방식은 두 기간 모두 손해여서 뺐고, 차트의 표준 MACD(12·26·9)·TRIX 교차는 너무 자주 뒤집혀 거래비용을 빼면 수익이 거의 없었습니다.")
     with st.expander("전국 신호 현황"):
         view = table.loc[signals.training_regions(kb)].copy()
         view["판정"] = view.apply(signals.verdict, axis=1)
