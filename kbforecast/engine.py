@@ -12,6 +12,11 @@ Design decisions are the ones that survived walk-forward validation (see tests/v
 """
 from __future__ import annotations
 
+import dataclasses
+import multiprocessing
+import os
+import warnings
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -124,6 +129,7 @@ def fit_engine(
     robust_intervals: bool = True,
     interval_floor: float | None = None,
     interval_floor_centered: bool | None = None,
+    workers: int = 1,
 ) -> EngineFit:
     """Walk-forward fit at every anchor horizon (also yields the live-origin forecasts and calibrated intervals).
 
@@ -137,6 +143,11 @@ def fit_engine(
     volatility-scaled conformal intervals at every horizon; `interval_floor` / `interval_floor_centered` override the per-target defaults of the
     52+ week intervals.
     """
+    if workers > 1 and len(anchors) > 1:
+        options = dict(first_origin=first_origin, refit_every=refit_every, eval_step=eval_step, use_macro=use_macro, rate=rate, cd=cd, overlay_max_horizon=overlay_max_horizon,
+                       observed_only=observed_only, target=target, drift_shrink=drift_shrink, robust_intervals=robust_intervals, interval_floor=interval_floor,
+                       interval_floor_centered=interval_floor_centered)
+        return _fit_engine_parallel(kb, macro_weekly, tuple(anchors), options, int(workers), progress)
     fs = build_features(kb, macro_weekly if use_macro else None)
     cols = model_columns(fs, use_macro)
     dates = fs.log_price.index
@@ -373,3 +384,63 @@ def validation_summary(fit: EngineFit, regions: tuple[str, ...] | None, horizons
             }
         )
     return pd.DataFrame(rows)
+
+
+# ----------------------------------------------------------------------------- anchors in parallel processes
+# The anchors are independent: each trains its own models on the same features. Running them in separate processes gives exactly the same
+# predictions (the models are seeded) in a fraction of the time, since the tree-model anchors (below LONG_HORIZON) dominate the run time.
+WORKER_MEMORY_MB = 700  # peak of one process fitting one anchor is about 540 MB
+RESERVED_MEMORY_MB = 1200  # left for the app and the system
+
+
+def recommended_workers(anchors: tuple[int, ...] = ANCHORS, max_workers: int = 4) -> int:
+    """How many processes to use: the CPUs, the number of tree-model anchors and the memory that is available (1 means run in this process)."""
+    heavy = sum(1 for h in anchors if h < LONG_HORIZON)
+    limit = min(os.cpu_count() or 1, heavy, max_workers)
+    try:
+        with open("/proc/meminfo", encoding="utf-8") as handle:
+            available_mb = next(int(line.split()[1]) // 1024 for line in handle if line.startswith("MemAvailable"))
+        limit = min(limit, int((available_mb - RESERVED_MEMORY_MB) // WORKER_MEMORY_MB))
+    except (OSError, StopIteration, ValueError):
+        pass  # memory not readable here (not Linux): keep the CPU-based limit
+    return limit if limit >= 2 else 1
+
+
+def _fit_anchor_group(kb: KBPanel, macro_weekly: pd.DataFrame | None, group: tuple[int, ...], options: dict, threads: int) -> EngineFit:
+    """Runs in a worker process: the ordinary sequential fit for a subset of the anchors."""
+    from threadpoolctl import threadpool_limits
+
+    with threadpool_limits(limits=threads):
+        return fit_engine(kb, macro_weekly, anchors=group, workers=1, **options)
+
+
+def _fit_engine_parallel(kb: KBPanel, macro_weekly: pd.DataFrame | None, anchors: tuple[int, ...], options: dict, workers: int, progress) -> EngineFit:
+    # one process per tree-model anchor (the expensive ones); the ridge-only anchors are cheap and share one task
+    heavy = sorted((h for h in anchors if h < LONG_HORIZON), reverse=True)
+    light = tuple(h for h in anchors if h >= LONG_HORIZON)
+    groups = [(h,) for h in heavy] + ([light] if light else [])
+    workers = max(1, min(workers, len(groups)))
+    threads = max(1, (os.cpu_count() or 1) // workers)
+    methods = multiprocessing.get_all_start_methods()
+    context = multiprocessing.get_context("forkserver" if "forkserver" in methods else "spawn")  # not fork: this process may already run OpenMP threads
+    parts: dict[tuple[int, ...], EngineFit] = {}
+    try:
+        with ProcessPoolExecutor(max_workers=workers, mp_context=context) as pool:
+            futures = {pool.submit(_fit_anchor_group, kb, macro_weekly, group, options, threads): group for group in groups}
+            if progress:
+                progress(0, len(groups), f"{len(groups)}개 작업을 {workers}개 프로세스로 학습·검증 중")
+            for done, future in enumerate(as_completed(futures), start=1):
+                parts[futures[future]] = future.result()
+                if progress:
+                    progress(done, len(groups), f"{'·'.join(str(h) for h in futures[future])}주 앵커 완료")
+    except Exception as exc:  # no process pool here (restricted environment, out of memory): the same result, slower
+        warnings.warn(f"병렬 학습을 쓰지 못해 순차로 다시 학습합니다: {type(exc).__name__}: {str(exc)[:120]}", RuntimeWarning, stacklevel=2)
+        return fit_engine(kb, macro_weekly, anchors=anchors, workers=1, progress=progress, **options)
+    fits = [parts[g] for g in groups]
+    first = fits[0]
+    pick = lambda name: {h: getattr(f, name)[h] for h in anchors for f in fits if h in f.predictions}  # noqa: E731
+    return dataclasses.replace(
+        first, anchors=tuple(anchors), predictions=pick("predictions"), baselines=pick("baselines"), contributions=pick("contributions"),
+        overlay={h: o for f in fits for h, o in f.overlay.items() if h in anchors and o},
+        settings={**first.settings, "anchors": list(anchors)},
+    )
