@@ -1,0 +1,26 @@
+{
+  "question": "Can any causal signal time buying/selling (direction of the next 26/52 weeks) better than following the last 26 weeks, and is that worth it after switching costs?",
+  "written_before_results": true,
+  "universe": "city and gu series (KB weekly sale index, observed values only)",
+  "origins": "every 4 weeks from 2014-01-06, walk-forward; learned signals refit every 26 weeks on labels already closed (s + h <= t)",
+  "horizons_weeks": [26, 52],
+  "label": "cumulative log return over the next h weeks > 0",
+  "signals": {
+    "momentum26": "baseline: return of the last 26 weeks > 0",
+    "engine": "sign of the v8 walk-forward forecast at h",
+    "alert": "last weekly turning alert of kbforecast/timing.py (buy=up, sell=down; before any alert: momentum26)",
+    "ma52": "index above its 52-week mean",
+    "buyer13": "buying-pressure index of the sentiment scope above its value 13 weeks ago",
+    "jeonse26": "jeonse index return of the last 26 weeks > 0",
+    "rate26": "policy rate not higher than 26 weeks ago",
+    "logit": "L2 logistic (C=0.1) on the fixed feature list, train-median imputation, train-only standardisation",
+    "hgb": "HistGradientBoostingClassifier(max_iter=150, learning_rate=0.05, max_leaf_nodes=15, min_samples_leaf=500, random_state=0) on the same features"
+  },
+  "features": ["r4", "r13", "r26", "r52", "accel", "gap52", "buyer", "buyer_d13", "buyer_d26", "txn", "txn_d13", "j13", "j26", "spread26", "jsupply", "rate_d26", "seoul_r26", "nation_r26"],
+  "primary_metric": "per origin date, hit rate of the signal minus hit rate of momentum26 over the city/gu series",
+  "primary_test": "origins at least h weeks apart, two-sided sign-flip (kbforecast.evaluation), Holm over all 16 signal x horizon tests",
+  "secondary": ["hit rate on turn cases (sign of last 26 weeks differs from the sign of the outcome) and on continuation cases", "AUC of logit and hgb"],
+  "economic": {"rule": "every h weeks (non-overlapping): hold the region if the signal is up, otherwise stay out (cash earns 0, rent and carry ignored)", "switch_cost_per_change": [0.0, 0.02, 0.04], "compare_with": "always holding"},
+  "useful_for_timing": "only if the Holm p of the primary test is < 0.05 with a positive difference AND the 2% cost strategy beats always holding; anything else is reported as not actionable",
+  "no_tuning": "parameters above are not changed after seeing results"
+}
