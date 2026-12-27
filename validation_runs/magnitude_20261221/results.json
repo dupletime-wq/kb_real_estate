@@ -1,0 +1,1866 @@
+{
+  "workbook_sha256": "a8f177a8d986da57944797c58339aac0a798aa7121b9cd1a513a431882a99fd3",
+  "origin": "2026-12-21",
+  "scores": {
+    "26_down": {
+      "baseline": {
+        "all": {
+          "rows": 25255,
+          "pinball_pct": 0.3154808077042118,
+          "median_mae_pp": 0.8137689334573728,
+          "coverage_10_90_pct": 87.1273015244506
+        },
+        "falling": {
+          "rows": 4114,
+          "pinball_pct": 0.6973484130248995,
+          "median_mae_pp": 2.0688935845935217,
+          "coverage_10_90_pct": 63.247447739426356
+        },
+        "rebounding": {
+          "rows": 9061,
+          "pinball_pct": 0.24472184863723917,
+          "median_mae_pp": 0.5137763935107809,
+          "coverage_10_90_pct": 91.20406136188059
+        }
+      },
+      "price": {
+        "all": {
+          "rows": 25255,
+          "pinball_pct": 0.22453782744413908,
+          "median_mae_pp": 0.5911006106922502,
+          "coverage_10_90_pct": 84.13779449613938
+        },
+        "falling": {
+          "rows": 4114,
+          "pinball_pct": 0.45967842728685077,
+          "median_mae_pp": 1.27274478507669,
+          "coverage_10_90_pct": 74.623237724842
+        },
+        "rebounding": {
+          "rows": 9061,
+          "pinball_pct": 0.19433825138872451,
+          "median_mae_pp": 0.46500236124076444,
+          "coverage_10_90_pct": 87.01026376779605
+        }
+      },
+      "price_sentiment": {
+        "all": {
+          "rows": 25255,
+          "pinball_pct": 0.2135063678591976,
+          "median_mae_pp": 0.557475665732276,
+          "coverage_10_90_pct": 83.38942783607206
+        },
+        "falling": {
+          "rows": 4114,
+          "pinball_pct": 0.4281538720391165,
+          "median_mae_pp": 1.206607552422255,
+          "coverage_10_90_pct": 76.08167233835684
+        },
+        "rebounding": {
+          "rows": 9061,
+          "pinball_pct": 0.1907832783715484,
+          "median_mae_pp": 0.4481906852036575,
+          "coverage_10_90_pct": 86.34808520030901
+        }
+      },
+      "all": {
+        "all": {
+          "rows": 25255,
+          "pinball_pct": 0.22494902536542224,
+          "median_mae_pp": 0.579441618577349,
+          "coverage_10_90_pct": 83.30231637299545
+        },
+        "falling": {
+          "rows": 4114,
+          "pinball_pct": 0.4577695790288257,
+          "median_mae_pp": 1.2803942968122988,
+          "coverage_10_90_pct": 73.86971317452601
+        },
+        "rebounding": {
+          "rows": 9061,
+          "pinball_pct": 0.19903147684875036,
+          "median_mae_pp": 0.4578182830062681,
+          "coverage_10_90_pct": 86.535702461097
+        }
+      }
+    },
+    "26_up": {
+      "baseline": {
+        "all": {
+          "rows": 25255,
+          "pinball_pct": 0.6835703816149772,
+          "median_mae_pp": 1.9464131180609825,
+          "coverage_10_90_pct": 86.84220946347257
+        },
+        "falling": {
+          "rows": 4114,
+          "pinball_pct": 0.32655748228183473,
+          "median_mae_pp": 0.7407712648212174,
+          "coverage_10_90_pct": 99.85415653864852
+        },
+        "rebounding": {
+          "rows": 9061,
+          "pinball_pct": 1.2011116724726891,
+          "median_mae_pp": 3.5753316085429967,
+          "coverage_10_90_pct": 69.09833351727183
+        }
+      },
+      "price": {
+        "all": {
+          "rows": 25255,
+          "pinball_pct": 0.43201578047241057,
+          "median_mae_pp": 1.2780885941373816,
+          "coverage_10_90_pct": 80.39596119580281
+        },
+        "falling": {
+          "rows": 4114,
+          "pinball_pct": 0.07597308985463798,
+          "median_mae_pp": 0.1977967528760723,
+          "coverage_10_90_pct": 86.38794360719494
+        },
+        "rebounding": {
+          "rows": 9061,
+          "pinball_pct": 0.7708568720356324,
+          "median_mae_pp": 2.3596030318435814,
+          "coverage_10_90_pct": 74.38472574770996
+        }
+      },
+      "price_sentiment": {
+        "all": {
+          "rows": 25255,
+          "pinball_pct": 0.4213658724604611,
+          "median_mae_pp": 1.218751089506554,
+          "coverage_10_90_pct": 79.82181746188873
+        },
+        "falling": {
+          "rows": 4114,
+          "pinball_pct": 0.07661094945197872,
+          "median_mae_pp": 0.19030674310029405,
+          "coverage_10_90_pct": 85.46426835196888
+        },
+        "rebounding": {
+          "rows": 9061,
+          "pinball_pct": 0.7402006406179645,
+          "median_mae_pp": 2.190124608670972,
+          "coverage_10_90_pct": 72.34300849795828
+        }
+      },
+      "all": {
+        "all": {
+          "rows": 25255,
+          "pinball_pct": 0.49953482904812796,
+          "median_mae_pp": 1.3767665880672157,
+          "coverage_10_90_pct": 73.40724608988319
+        },
+        "falling": {
+          "rows": 4114,
+          "pinball_pct": 0.07574869109543314,
+          "median_mae_pp": 0.18843593520391072,
+          "coverage_10_90_pct": 85.53719008264463
+        },
+        "rebounding": {
+          "rows": 9061,
+          "pinball_pct": 0.9488450263578052,
+          "median_mae_pp": 2.641853770613593,
+          "coverage_10_90_pct": 59.209800242798806
+        }
+      }
+    },
+    "52_down": {
+      "baseline": {
+        "all": {
+          "rows": 24411,
+          "pinball_pct": 0.6130892805085995,
+          "median_mae_pp": 1.6361281934034921,
+          "coverage_10_90_pct": 84.85109172094548
+        },
+        "falling": {
+          "rows": 4050,
+          "pinball_pct": 0.964999718013759,
+          "median_mae_pp": 3.1110007817082406,
+          "coverage_10_90_pct": 68.14814814814815
+        },
+        "rebounding": {
+          "rows": 8789,
+          "pinball_pct": 0.709800117810115,
+          "median_mae_pp": 1.6459982673830875,
+          "coverage_10_90_pct": 84.23028785982478
+        }
+      },
+      "price": {
+        "all": {
+          "rows": 24411,
+          "pinball_pct": 0.5049685098492668,
+          "median_mae_pp": 1.3021080186251208,
+          "coverage_10_90_pct": 80.2998648150424
+        },
+        "falling": {
+          "rows": 4050,
+          "pinball_pct": 0.658731975679328,
+          "median_mae_pp": 1.9412967059443171,
+          "coverage_10_90_pct": 77.87654320987654
+        },
+        "rebounding": {
+          "rows": 8789,
+          "pinball_pct": 0.686272114013978,
+          "median_mae_pp": 1.5492087667117418,
+          "coverage_10_90_pct": 77.9269541472295
+        }
+      },
+      "price_sentiment": {
+        "all": {
+          "rows": 24411,
+          "pinball_pct": 0.4780384947043106,
+          "median_mae_pp": 1.2317908590950728,
+          "coverage_10_90_pct": 78.20654622915899
+        },
+        "falling": {
+          "rows": 4050,
+          "pinball_pct": 0.601520972305003,
+          "median_mae_pp": 1.796444211924358,
+          "coverage_10_90_pct": 77.28395061728395
+        },
+        "rebounding": {
+          "rows": 8789,
+          "pinball_pct": 0.6718262352363046,
+          "median_mae_pp": 1.513607902895683,
+          "coverage_10_90_pct": 77.57424052793264
+        }
+      },
+      "all": {
+        "all": {
+          "rows": 24411,
+          "pinball_pct": 0.49795490666336756,
+          "median_mae_pp": 1.2540537171297659,
+          "coverage_10_90_pct": 75.41272377206997
+        },
+        "falling": {
+          "rows": 4050,
+          "pinball_pct": 0.6517648830181865,
+          "median_mae_pp": 1.8465242433144635,
+          "coverage_10_90_pct": 66.19753086419753
+        },
+        "rebounding": {
+          "rows": 8789,
+          "pinball_pct": 0.6871116379744281,
+          "median_mae_pp": 1.530240947582372,
+          "coverage_10_90_pct": 77.24428262600979
+        }
+      }
+    },
+    "52_up": {
+      "baseline": {
+        "all": {
+          "rows": 24411,
+          "pinball_pct": 1.2961148867150698,
+          "median_mae_pp": 3.7916866711034967,
+          "coverage_10_90_pct": 86.1455901028225
+        },
+        "falling": {
+          "rows": 4050,
+          "pinball_pct": 0.6875281641898079,
+          "median_mae_pp": 1.7407290734140717,
+          "coverage_10_90_pct": 99.4074074074074
+        },
+        "rebounding": {
+          "rows": 8789,
+          "pinball_pct": 1.9994388128416145,
+          "median_mae_pp": 6.054652573537234,
+          "coverage_10_90_pct": 72.12424621686199
+        }
+      },
+      "price": {
+        "all": {
+          "rows": 24411,
+          "pinball_pct": 0.975290938530796,
+          "median_mae_pp": 2.8954697962457905,
+          "coverage_10_90_pct": 80.43914628651018
+        },
+        "falling": {
+          "rows": 4050,
+          "pinball_pct": 0.22905488659161793,
+          "median_mae_pp": 0.5792717214040068,
+          "coverage_10_90_pct": 84.71604938271605
+        },
+        "rebounding": {
+          "rows": 8789,
+          "pinball_pct": 1.5285449867681302,
+          "median_mae_pp": 4.7479342804324505,
+          "coverage_10_90_pct": 74.25190579133007
+        }
+      },
+      "price_sentiment": {
+        "all": {
+          "rows": 24411,
+          "pinball_pct": 1.001637735379111,
+          "median_mae_pp": 2.8704837855140015,
+          "coverage_10_90_pct": 75.29392486993568
+        },
+        "falling": {
+          "rows": 4050,
+          "pinball_pct": 0.2536595008829141,
+          "median_mae_pp": 0.6676380434250618,
+          "coverage_10_90_pct": 81.11111111111111
+        },
+        "rebounding": {
+          "rows": 8789,
+          "pinball_pct": 1.5654593281704345,
+          "median_mae_pp": 4.565876639969188,
+          "coverage_10_90_pct": 65.82091250426669
+        }
+      },
+      "all": {
+        "all": {
+          "rows": 24411,
+          "pinball_pct": 1.1671915586080144,
+          "median_mae_pp": 3.1639106792862512,
+          "coverage_10_90_pct": 73.12277252058497
+        },
+        "falling": {
+          "rows": 4050,
+          "pinball_pct": 0.28990791649109615,
+          "median_mae_pp": 0.674761020315117,
+          "coverage_10_90_pct": 83.35802469135803
+        },
+        "rebounding": {
+          "rows": 8789,
+          "pinball_pct": 1.9163430106769286,
+          "median_mae_pp": 5.27421899785938,
+          "coverage_10_90_pct": 59.46068949823643
+        }
+      }
+    }
+  },
+  "tests": [
+    {
+      "horizon": 26,
+      "target": "down",
+      "comparison": "price_sentiment vs price",
+      "improvement_pct": 11.67206572726144,
+      "improvement_all_dates_pct": 4.974690078036856,
+      "test_dates": 23,
+      "p_raw": 0.17168283171682833,
+      "p_holm": 0.6867313268673133
+    },
+    {
+      "horizon": 26,
+      "target": "down",
+      "comparison": "all vs baseline",
+      "improvement_pct": 25.025020666581483,
+      "improvement_all_dates_pct": 28.76834721273161,
+      "test_dates": 23,
+      "p_raw": 9.999000099990002e-05,
+      "p_holm": 0.0007999200079992001
+    },
+    {
+      "horizon": 26,
+      "target": "up",
+      "comparison": "price_sentiment vs price",
+      "improvement_pct": 4.96146527180415,
+      "improvement_all_dates_pct": 2.401772055157801,
+      "test_dates": 23,
+      "p_raw": 0.28147185281471854,
+      "p_holm": 0.6867313268673133
+    },
+    {
+      "horizon": 26,
+      "target": "up",
+      "comparison": "all vs baseline",
+      "improvement_pct": 28.98634147165592,
+      "improvement_all_dates_pct": 26.881974534904025,
+      "test_dates": 23,
+      "p_raw": 0.00019998000199980003,
+      "p_holm": 0.0013998600139986002
+    },
+    {
+      "horizon": 52,
+      "target": "down",
+      "comparison": "price_sentiment vs price",
+      "improvement_pct": 9.9659104305928,
+      "improvement_all_dates_pct": 5.364757272086288,
+      "test_dates": 13,
+      "p_raw": 0.226318359375,
+      "p_holm": 0.6867313268673133
+    },
+    {
+      "horizon": 52,
+      "target": "down",
+      "comparison": "all vs baseline",
+      "improvement_pct": 29.86192319420531,
+      "improvement_all_dates_pct": 18.874403678767546,
+      "test_dates": 13,
+      "p_raw": 0.01416015625,
+      "p_holm": 0.0849609375
+    },
+    {
+      "horizon": 52,
+      "target": "up",
+      "comparison": "price_sentiment vs price",
+      "improvement_pct": 4.518993255357735,
+      "improvement_all_dates_pct": -2.733202946125329,
+      "test_dates": 13,
+      "p_raw": 0.416015625,
+      "p_holm": 0.6867313268673133
+    },
+    {
+      "horizon": 52,
+      "target": "up",
+      "comparison": "all vs baseline",
+      "improvement_pct": 18.263604805505228,
+      "improvement_all_dates_pct": 9.781434744884823,
+      "test_dates": 13,
+      "p_raw": 0.024658203125,
+      "p_holm": 0.123291015625
+    }
+  ],
+  "current": [
+    {
+      "region": "서울특별시",
+      "dd52_pct": -0.03786009238690198,
+      "r26_pct": 4.643776370522096,
+      "down26_price": [
+        -2.8,
+        -0.4,
+        0.0
+      ],
+      "down26_price_sentiment": [
+        -1.7,
+        -0.3,
+        0.0
+      ],
+      "down26_all": [
+        -1.2,
+        -0.2,
+        0.0
+      ],
+      "up26_price": [
+        0.0,
+        0.5,
+        4.6
+      ],
+      "up26_price_sentiment": [
+        1.0,
+        1.3,
+        4.0
+      ],
+      "up26_all": [
+        0.7,
+        1.0,
+        3.4
+      ],
+      "down52_price": [
+        -5.5,
+        -2.0,
+        0.0
+      ],
+      "down52_price_sentiment": [
+        -3.8,
+        -2.0,
+        0.0
+      ],
+      "down52_all": [
+        -5.1,
+        -3.9,
+        0.0
+      ],
+      "up52_price": [
+        0.0,
+        0.7,
+        10.4
+      ],
+      "up52_price_sentiment": [
+        0.0,
+        1.7,
+        5.9
+      ],
+      "up52_all": [
+        0.0,
+        1.7,
+        5.1
+      ]
+    },
+    {
+      "region": "경기도",
+      "dd52_pct": 0.0,
+      "r26_pct": 5.01143473166622,
+      "down26_price": [
+        -0.1,
+        -0.0,
+        0.0
+      ],
+      "down26_price_sentiment": [
+        -0.2,
+        -0.0,
+        0.0
+      ],
+      "down26_all": [
+        -0.2,
+        -0.0,
+        0.0
+      ],
+      "up26_price": [
+        0.6,
+        2.6,
+        7.5
+      ],
+      "up26_price_sentiment": [
+        1.5,
+        2.4,
+        5.9
+      ],
+      "up26_all": [
+        0.9,
+        3.0,
+        5.5
+      ],
+      "down52_price": [
+        -0.9,
+        -0.0,
+        0.0
+      ],
+      "down52_price_sentiment": [
+        -1.2,
+        -0.0,
+        0.0
+      ],
+      "down52_all": [
+        -0.6,
+        -0.3,
+        0.0
+      ],
+      "up52_price": [
+        0.0,
+        5.8,
+        16.1
+      ],
+      "up52_price_sentiment": [
+        0.0,
+        4.7,
+        11.1
+      ],
+      "up52_all": [
+        0.0,
+        4.7,
+        10.9
+      ]
+    },
+    {
+      "region": "광명시",
+      "dd52_pct": 0.0,
+      "r26_pct": 11.491406704115315,
+      "down26_price": [
+        -0.4,
+        -0.0,
+        0.0
+      ],
+      "down26_price_sentiment": [
+        -0.1,
+        -0.0,
+        0.0
+      ],
+      "down26_all": [
+        -0.1,
+        -0.0,
+        0.0
+      ],
+      "up26_price": [
+        0.3,
+        1.8,
+        6.1
+      ],
+      "up26_price_sentiment": [
+        2.1,
+        2.9,
+        5.7
+      ],
+      "up26_all": [
+        1.6,
+        3.4,
+        5.7
+      ],
+      "down52_price": [
+        -6.5,
+        -0.0,
+        0.0
+      ],
+      "down52_price_sentiment": [
+        -3.2,
+        -0.0,
+        0.0
+      ],
+      "down52_all": [
+        -2.3,
+        -0.3,
+        0.0
+      ],
+      "up52_price": [
+        0.6,
+        2.3,
+        7.1
+      ],
+      "up52_price_sentiment": [
+        2.5,
+        3.6,
+        9.6
+      ],
+      "up52_all": [
+        1.9,
+        4.1,
+        10.0
+      ]
+    },
+    {
+      "region": "강남구",
+      "dd52_pct": -2.6743419912929616,
+      "r26_pct": -2.0565581793243837,
+      "down26_price": [
+        -10.9,
+        -4.3,
+        -0.5
+      ],
+      "down26_price_sentiment": [
+        -4.3,
+        -2.2,
+        -0.4
+      ],
+      "down26_all": [
+        -4.4,
+        -2.1,
+        -0.4
+      ],
+      "up26_price": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "up26_price_sentiment": [
+        0.0,
+        0.0,
+        0.4
+      ],
+      "up26_all": [
+        0.0,
+        0.0,
+        0.5
+      ],
+      "down52_price": [
+        -13.0,
+        -5.6,
+        -0.6
+      ],
+      "down52_price_sentiment": [
+        -6.3,
+        -2.4,
+        -0.3
+      ],
+      "down52_all": [
+        -8.9,
+        -3.3,
+        -0.3
+      ],
+      "up52_price": [
+        0.0,
+        0.0,
+        0.1
+      ],
+      "up52_price_sentiment": [
+        0.0,
+        0.0,
+        2.4
+      ],
+      "up52_all": [
+        0.0,
+        0.0,
+        2.5
+      ]
+    },
+    {
+      "region": "노원구",
+      "dd52_pct": 0.0,
+      "r26_pct": 10.220589548696953,
+      "down26_price": [
+        -0.2,
+        -0.0,
+        0.0
+      ],
+      "down26_price_sentiment": [
+        -0.4,
+        -0.0,
+        0.0
+      ],
+      "down26_all": [
+        -0.3,
+        -0.0,
+        0.0
+      ],
+      "up26_price": [
+        1.7,
+        3.7,
+        7.9
+      ],
+      "up26_price_sentiment": [
+        2.4,
+        2.5,
+        5.3
+      ],
+      "up26_all": [
+        1.3,
+        3.0,
+        5.3
+      ],
+      "down52_price": [
+        -1.8,
+        -0.0,
+        0.0
+      ],
+      "down52_price_sentiment": [
+        -2.4,
+        -0.0,
+        0.0
+      ],
+      "down52_all": [
+        -3.6,
+        -2.8,
+        0.0
+      ],
+      "up52_price": [
+        1.8,
+        3.9,
+        12.7
+      ],
+      "up52_price_sentiment": [
+        3.1,
+        3.7,
+        11.0
+      ],
+      "up52_all": [
+        2.3,
+        3.4,
+        9.7
+      ]
+    },
+    {
+      "region": "수원시",
+      "dd52_pct": 0.0,
+      "r26_pct": 13.086822331103212,
+      "down26_price": [
+        -0.1,
+        -0.0,
+        0.0
+      ],
+      "down26_price_sentiment": [
+        -0.0,
+        -0.0,
+        0.0
+      ],
+      "down26_all": [
+        -0.1,
+        -0.0,
+        0.0
+      ],
+      "up26_price": [
+        2.3,
+        5.1,
+        9.6
+      ],
+      "up26_price_sentiment": [
+        2.8,
+        4.1,
+        7.6
+      ],
+      "up26_all": [
+        2.2,
+        4.6,
+        7.7
+      ],
+      "down52_price": [
+        -2.1,
+        -0.0,
+        0.0
+      ],
+      "down52_price_sentiment": [
+        -1.6,
+        -0.0,
+        0.0
+      ],
+      "down52_all": [
+        -0.8,
+        -0.3,
+        0.0
+      ],
+      "up52_price": [
+        2.2,
+        4.7,
+        12.5
+      ],
+      "up52_price_sentiment": [
+        4.4,
+        6.7,
+        12.0
+      ],
+      "up52_all": [
+        2.9,
+        5.6,
+        12.8
+      ]
+    },
+    {
+      "region": "영통구",
+      "dd52_pct": 0.0,
+      "r26_pct": 18.637881152296305,
+      "down26_price": [
+        -0.0,
+        -0.0,
+        0.0
+      ],
+      "down26_price_sentiment": [
+        -0.0,
+        -0.0,
+        0.0
+      ],
+      "down26_all": [
+        -0.1,
+        -0.0,
+        0.0
+      ],
+      "up26_price": [
+        0.9,
+        3.7,
+        8.4
+      ],
+      "up26_price_sentiment": [
+        2.6,
+        4.3,
+        7.6
+      ],
+      "up26_all": [
+        1.9,
+        4.7,
+        7.7
+      ],
+      "down52_price": [
+        -4.0,
+        -0.0,
+        0.0
+      ],
+      "down52_price_sentiment": [
+        -2.9,
+        -0.0,
+        0.0
+      ],
+      "down52_all": [
+        -2.3,
+        -0.3,
+        0.0
+      ],
+      "up52_price": [
+        0.9,
+        3.8,
+        9.5
+      ],
+      "up52_price_sentiment": [
+        3.5,
+        6.4,
+        11.3
+      ],
+      "up52_all": [
+        2.7,
+        5.3,
+        12.6
+      ]
+    },
+    {
+      "region": "분당구",
+      "dd52_pct": 0.0,
+      "r26_pct": 6.476958278649613,
+      "down26_price": [
+        -1.6,
+        -0.0,
+        0.0
+      ],
+      "down26_price_sentiment": [
+        -0.4,
+        -0.0,
+        0.0
+      ],
+      "down26_all": [
+        -0.6,
+        -0.0,
+        0.0
+      ],
+      "up26_price": [
+        0.2,
+        0.8,
+        3.1
+      ],
+      "up26_price_sentiment": [
+        1.1,
+        1.9,
+        6.1
+      ],
+      "up26_all": [
+        1.3,
+        2.6,
+        5.8
+      ],
+      "down52_price": [
+        -8.0,
+        -3.2,
+        0.0
+      ],
+      "down52_price_sentiment": [
+        -1.6,
+        -0.0,
+        0.0
+      ],
+      "down52_all": [
+        -1.3,
+        -0.3,
+        0.0
+      ],
+      "up52_price": [
+        0.2,
+        1.3,
+        6.1
+      ],
+      "up52_price_sentiment": [
+        2.2,
+        3.9,
+        11.0
+      ],
+      "up52_all": [
+        1.0,
+        3.9,
+        10.4
+      ]
+    },
+    {
+      "region": "과천시",
+      "dd52_pct": 0.0,
+      "r26_pct": 1.3992577319584623,
+      "down26_price": [
+        -0.3,
+        -0.0,
+        0.0
+      ],
+      "down26_price_sentiment": [
+        -0.1,
+        -0.0,
+        0.0
+      ],
+      "down26_all": [
+        -0.5,
+        -0.0,
+        0.0
+      ],
+      "up26_price": [
+        0.0,
+        0.7,
+        2.4
+      ],
+      "up26_price_sentiment": [
+        0.0,
+        0.8,
+        1.9
+      ],
+      "up26_all": [
+        0.0,
+        1.2,
+        2.6
+      ],
+      "down52_price": [
+        -1.2,
+        -0.0,
+        0.0
+      ],
+      "down52_price_sentiment": [
+        -0.9,
+        -0.0,
+        0.0
+      ],
+      "down52_all": [
+        -0.7,
+        -0.2,
+        0.0
+      ],
+      "up52_price": [
+        0.0,
+        1.4,
+        6.7
+      ],
+      "up52_price_sentiment": [
+        0.0,
+        2.0,
+        8.1
+      ],
+      "up52_all": [
+        0.0,
+        2.2,
+        5.1
+      ]
+    },
+    {
+      "region": "해운대구",
+      "dd52_pct": -0.0718186494386349,
+      "r26_pct": 0.34324498676961346,
+      "down26_price": [
+        -2.5,
+        -0.2,
+        -0.0
+      ],
+      "down26_price_sentiment": [
+        -0.7,
+        -0.3,
+        -0.2
+      ],
+      "down26_all": [
+        -1.2,
+        -0.4,
+        -0.2
+      ],
+      "up26_price": [
+        0.0,
+        0.1,
+        1.4
+      ],
+      "up26_price_sentiment": [
+        0.0,
+        0.0,
+        0.5
+      ],
+      "up26_all": [
+        0.0,
+        0.1,
+        0.5
+      ],
+      "down52_price": [
+        -4.1,
+        -0.5,
+        -0.0
+      ],
+      "down52_price_sentiment": [
+        -1.8,
+        -0.6,
+        -0.3
+      ],
+      "down52_all": [
+        -3.1,
+        -2.2,
+        -0.3
+      ],
+      "up52_price": [
+        0.0,
+        0.5,
+        4.6
+      ],
+      "up52_price_sentiment": [
+        0.0,
+        0.1,
+        3.4
+      ],
+      "up52_all": [
+        0.0,
+        0.2,
+        2.1
+      ]
+    }
+  ],
+  "lead_lag": {
+    "buyer": [
+      {
+        "scope": "전국",
+        "turn": "2022-06-06",
+        "kind": "peak",
+        "lead_weeks": 40
+      },
+      {
+        "scope": "전국",
+        "turn": "2025-02-24",
+        "kind": "trough",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "서울특별시",
+        "turn": "2013-09-02",
+        "kind": "trough",
+        "lead_weeks": 51
+      },
+      {
+        "scope": "서울특별시",
+        "turn": "2022-07-11",
+        "kind": "peak",
+        "lead_weeks": 45
+      },
+      {
+        "scope": "서울특별시",
+        "turn": "2024-05-13",
+        "kind": "trough",
+        "lead_weeks": 20
+      },
+      {
+        "scope": "6개광역시",
+        "turn": "2022-05-16",
+        "kind": "peak",
+        "lead_weeks": 36
+      },
+      {
+        "scope": "수도권",
+        "turn": "2013-09-09",
+        "kind": "trough",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "수도권",
+        "turn": "2022-05-23",
+        "kind": "peak",
+        "lead_weeks": 38
+      },
+      {
+        "scope": "수도권",
+        "turn": "2024-05-27",
+        "kind": "trough",
+        "lead_weeks": 21
+      },
+      {
+        "scope": "경기도",
+        "turn": "2013-09-09",
+        "kind": "trough",
+        "lead_weeks": 37
+      },
+      {
+        "scope": "경기도",
+        "turn": "2022-05-23",
+        "kind": "peak",
+        "lead_weeks": 39
+      },
+      {
+        "scope": "경기도",
+        "turn": "2024-06-24",
+        "kind": "trough",
+        "lead_weeks": 22
+      },
+      {
+        "scope": "기타지방",
+        "turn": "2016-01-25",
+        "kind": "peak",
+        "lead_weeks": 41
+      },
+      {
+        "scope": "기타지방",
+        "turn": "2019-12-02",
+        "kind": "trough",
+        "lead_weeks": 22
+      },
+      {
+        "scope": "기타지방",
+        "turn": "2022-08-01",
+        "kind": "peak",
+        "lead_weeks": 47
+      },
+      {
+        "scope": "강북14개구",
+        "turn": "2008-09-15",
+        "kind": "peak",
+        "lead_weeks": 21
+      },
+      {
+        "scope": "강북14개구",
+        "turn": "2013-09-09",
+        "kind": "trough",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "강북14개구",
+        "turn": "2022-06-06",
+        "kind": "peak",
+        "lead_weeks": 41
+      },
+      {
+        "scope": "강북14개구",
+        "turn": "2024-05-13",
+        "kind": "trough",
+        "lead_weeks": 20
+      },
+      {
+        "scope": "강남11개구",
+        "turn": "2009-01-12",
+        "kind": "trough",
+        "lead_weeks": 4
+      },
+      {
+        "scope": "강남11개구",
+        "turn": "2010-03-01",
+        "kind": "peak",
+        "lead_weeks": 25
+      },
+      {
+        "scope": "강남11개구",
+        "turn": "2013-09-02",
+        "kind": "trough",
+        "lead_weeks": 51
+      },
+      {
+        "scope": "강남11개구",
+        "turn": "2022-07-11",
+        "kind": "peak",
+        "lead_weeks": 45
+      },
+      {
+        "scope": "강남11개구",
+        "turn": "2023-05-29",
+        "kind": "trough",
+        "lead_weeks": 28
+      },
+      {
+        "scope": "부산광역시",
+        "turn": "2017-09-25",
+        "kind": "peak",
+        "lead_weeks": 49
+      },
+      {
+        "scope": "부산광역시",
+        "turn": "2019-11-04",
+        "kind": "trough",
+        "lead_weeks": 13
+      },
+      {
+        "scope": "부산광역시",
+        "turn": "2022-06-20",
+        "kind": "peak",
+        "lead_weeks": 41
+      },
+      {
+        "scope": "대구광역시",
+        "turn": "2009-06-22",
+        "kind": "trough",
+        "lead_weeks": 23
+      },
+      {
+        "scope": "대구광역시",
+        "turn": "2015-11-30",
+        "kind": "peak",
+        "lead_weeks": 18
+      },
+      {
+        "scope": "대구광역시",
+        "turn": "2017-07-03",
+        "kind": "trough",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "대구광역시",
+        "turn": "2021-11-22",
+        "kind": "peak",
+        "lead_weeks": 50
+      },
+      {
+        "scope": "인천광역시",
+        "turn": "2008-10-06",
+        "kind": "peak",
+        "lead_weeks": 14
+      },
+      {
+        "scope": "인천광역시",
+        "turn": "2013-09-09",
+        "kind": "trough",
+        "lead_weeks": 40
+      },
+      {
+        "scope": "인천광역시",
+        "turn": "2022-05-16",
+        "kind": "peak",
+        "lead_weeks": 36
+      },
+      {
+        "scope": "(구)광주광역시",
+        "turn": "2022-08-08",
+        "kind": "peak",
+        "lead_weeks": 47
+      },
+      {
+        "scope": "대전광역시",
+        "turn": "2022-01-03",
+        "kind": "peak",
+        "lead_weeks": 50
+      },
+      {
+        "scope": "울산광역시",
+        "turn": "2016-04-25",
+        "kind": "peak",
+        "lead_weeks": 40
+      },
+      {
+        "scope": "울산광역시",
+        "turn": "2019-09-30",
+        "kind": "trough",
+        "lead_weeks": 30
+      },
+      {
+        "scope": "울산광역시",
+        "turn": "2022-05-23",
+        "kind": "peak",
+        "lead_weeks": 42
+      },
+      {
+        "scope": "울산광역시",
+        "turn": "2024-07-01",
+        "kind": "trough",
+        "lead_weeks": 24
+      },
+      {
+        "scope": "5개광역시",
+        "turn": "2022-05-23",
+        "kind": "peak",
+        "lead_weeks": 37
+      },
+      {
+        "scope": "강원특별자치도",
+        "turn": "2018-01-01",
+        "kind": "peak",
+        "lead_weeks": 21
+      },
+      {
+        "scope": "강원특별자치도",
+        "turn": "2020-05-18",
+        "kind": "trough",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "강원특별자치도",
+        "turn": "2022-10-10",
+        "kind": "peak",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "충청북도",
+        "turn": "2015-10-26",
+        "kind": "peak",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "충청북도",
+        "turn": "2020-05-04",
+        "kind": "trough",
+        "lead_weeks": 46
+      },
+      {
+        "scope": "충청북도",
+        "turn": "2022-07-18",
+        "kind": "peak",
+        "lead_weeks": 44
+      },
+      {
+        "scope": "충청남도",
+        "turn": "2015-05-18",
+        "kind": "peak",
+        "lead_weeks": 35
+      },
+      {
+        "scope": "충청남도",
+        "turn": "2019-12-02",
+        "kind": "trough",
+        "lead_weeks": 30
+      },
+      {
+        "scope": "충청남도",
+        "turn": "2022-08-15",
+        "kind": "peak",
+        "lead_weeks": 45
+      },
+      {
+        "scope": "전북특별자치도",
+        "turn": "2020-06-22",
+        "kind": "trough",
+        "lead_weeks": 51
+      },
+      {
+        "scope": "전북특별자치도",
+        "turn": "2022-10-10",
+        "kind": "peak",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "전북특별자치도",
+        "turn": "2024-05-27",
+        "kind": "trough",
+        "lead_weeks": 25
+      },
+      {
+        "scope": "(구)전라남도",
+        "turn": "2015-08-03",
+        "kind": "trough",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "(구)전라남도",
+        "turn": "2022-03-21",
+        "kind": "peak",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "경상북도",
+        "turn": "2015-11-16",
+        "kind": "peak",
+        "lead_weeks": 32
+      },
+      {
+        "scope": "경상북도",
+        "turn": "2020-05-18",
+        "kind": "trough",
+        "lead_weeks": 51
+      },
+      {
+        "scope": "경상북도",
+        "turn": "2022-08-29",
+        "kind": "peak",
+        "lead_weeks": 51
+      },
+      {
+        "scope": "경상남도",
+        "turn": "2016-02-15",
+        "kind": "peak",
+        "lead_weeks": 44
+      },
+      {
+        "scope": "경상남도",
+        "turn": "2020-06-01",
+        "kind": "trough",
+        "lead_weeks": 45
+      },
+      {
+        "scope": "경상남도",
+        "turn": "2022-07-11",
+        "kind": "peak",
+        "lead_weeks": 41
+      },
+      {
+        "scope": "제주특별자치도",
+        "turn": "2017-03-20",
+        "kind": "peak",
+        "lead_weeks": 14
+      },
+      {
+        "scope": "제주특별자치도",
+        "turn": "2020-11-09",
+        "kind": "trough",
+        "lead_weeks": 38
+      },
+      {
+        "scope": "제주특별자치도",
+        "turn": "2022-09-05",
+        "kind": "peak",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "세종특별자치시",
+        "turn": "2021-07-05",
+        "kind": "peak",
+        "lead_weeks": 46
+      },
+      {
+        "scope": "세종특별자치시",
+        "turn": "2025-04-07",
+        "kind": "trough",
+        "lead_weeks": 46
+      }
+    ],
+    "sale_txn": [
+      {
+        "scope": "전국",
+        "turn": "2022-06-06",
+        "kind": "peak",
+        "lead_weeks": 39
+      },
+      {
+        "scope": "전국",
+        "turn": "2025-02-24",
+        "kind": "trough",
+        "lead_weeks": 8
+      },
+      {
+        "scope": "서울특별시",
+        "turn": "2013-09-02",
+        "kind": "trough",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "서울특별시",
+        "turn": "2022-07-11",
+        "kind": "peak",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "서울특별시",
+        "turn": "2024-05-13",
+        "kind": "trough",
+        "lead_weeks": 18
+      },
+      {
+        "scope": "6개광역시",
+        "turn": "2022-05-16",
+        "kind": "peak",
+        "lead_weeks": 49
+      },
+      {
+        "scope": "수도권",
+        "turn": "2013-09-09",
+        "kind": "trough",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "수도권",
+        "turn": "2022-05-23",
+        "kind": "peak",
+        "lead_weeks": 38
+      },
+      {
+        "scope": "수도권",
+        "turn": "2024-05-27",
+        "kind": "trough",
+        "lead_weeks": 21
+      },
+      {
+        "scope": "경기도",
+        "turn": "2013-09-09",
+        "kind": "trough",
+        "lead_weeks": 34
+      },
+      {
+        "scope": "경기도",
+        "turn": "2022-05-23",
+        "kind": "peak",
+        "lead_weeks": 36
+      },
+      {
+        "scope": "경기도",
+        "turn": "2024-06-24",
+        "kind": "trough",
+        "lead_weeks": 25
+      },
+      {
+        "scope": "기타지방",
+        "turn": "2016-01-25",
+        "kind": "peak",
+        "lead_weeks": 42
+      },
+      {
+        "scope": "기타지방",
+        "turn": "2019-12-02",
+        "kind": "trough",
+        "lead_weeks": 43
+      },
+      {
+        "scope": "기타지방",
+        "turn": "2022-08-01",
+        "kind": "peak",
+        "lead_weeks": 45
+      },
+      {
+        "scope": "강북14개구",
+        "turn": "2008-09-15",
+        "kind": "peak",
+        "lead_weeks": 21
+      },
+      {
+        "scope": "강북14개구",
+        "turn": "2013-09-09",
+        "kind": "trough",
+        "lead_weeks": 29
+      },
+      {
+        "scope": "강북14개구",
+        "turn": "2022-06-06",
+        "kind": "peak",
+        "lead_weeks": 40
+      },
+      {
+        "scope": "강북14개구",
+        "turn": "2024-05-13",
+        "kind": "trough",
+        "lead_weeks": 17
+      },
+      {
+        "scope": "강남11개구",
+        "turn": "2009-01-12",
+        "kind": "trough",
+        "lead_weeks": 4
+      },
+      {
+        "scope": "강남11개구",
+        "turn": "2010-03-01",
+        "kind": "peak",
+        "lead_weeks": 25
+      },
+      {
+        "scope": "강남11개구",
+        "turn": "2013-09-02",
+        "kind": "trough",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "강남11개구",
+        "turn": "2022-07-11",
+        "kind": "peak",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "강남11개구",
+        "turn": "2023-05-29",
+        "kind": "trough",
+        "lead_weeks": 29
+      },
+      {
+        "scope": "부산광역시",
+        "turn": "2017-09-25",
+        "kind": "peak",
+        "lead_weeks": 49
+      },
+      {
+        "scope": "부산광역시",
+        "turn": "2019-11-04",
+        "kind": "trough",
+        "lead_weeks": 39
+      },
+      {
+        "scope": "부산광역시",
+        "turn": "2022-06-20",
+        "kind": "peak",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "대구광역시",
+        "turn": "2009-06-22",
+        "kind": "trough",
+        "lead_weeks": 21
+      },
+      {
+        "scope": "대구광역시",
+        "turn": "2015-11-30",
+        "kind": "peak",
+        "lead_weeks": 34
+      },
+      {
+        "scope": "대구광역시",
+        "turn": "2017-07-03",
+        "kind": "trough",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "대구광역시",
+        "turn": "2021-11-22",
+        "kind": "peak",
+        "lead_weeks": 50
+      },
+      {
+        "scope": "인천광역시",
+        "turn": "2008-10-06",
+        "kind": "peak",
+        "lead_weeks": 24
+      },
+      {
+        "scope": "인천광역시",
+        "turn": "2013-09-09",
+        "kind": "trough",
+        "lead_weeks": 35
+      },
+      {
+        "scope": "인천광역시",
+        "turn": "2022-05-16",
+        "kind": "peak",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "(구)광주광역시",
+        "turn": "2022-08-08",
+        "kind": "peak",
+        "lead_weeks": 45
+      },
+      {
+        "scope": "대전광역시",
+        "turn": "2022-01-03",
+        "kind": "peak",
+        "lead_weeks": 45
+      },
+      {
+        "scope": "울산광역시",
+        "turn": "2016-04-25",
+        "kind": "peak",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "울산광역시",
+        "turn": "2019-09-30",
+        "kind": "trough",
+        "lead_weeks": 41
+      },
+      {
+        "scope": "울산광역시",
+        "turn": "2022-05-23",
+        "kind": "peak",
+        "lead_weeks": 45
+      },
+      {
+        "scope": "울산광역시",
+        "turn": "2024-07-01",
+        "kind": "trough",
+        "lead_weeks": 27
+      },
+      {
+        "scope": "5개광역시",
+        "turn": "2022-05-23",
+        "kind": "peak",
+        "lead_weeks": 37
+      },
+      {
+        "scope": "강원특별자치도",
+        "turn": "2018-01-01",
+        "kind": "peak",
+        "lead_weeks": 33
+      },
+      {
+        "scope": "강원특별자치도",
+        "turn": "2020-05-18",
+        "kind": "trough",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "강원특별자치도",
+        "turn": "2022-10-10",
+        "kind": "peak",
+        "lead_weeks": 50
+      },
+      {
+        "scope": "충청북도",
+        "turn": "2015-10-26",
+        "kind": "peak",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "충청북도",
+        "turn": "2020-05-04",
+        "kind": "trough",
+        "lead_weeks": 42
+      },
+      {
+        "scope": "충청북도",
+        "turn": "2022-07-18",
+        "kind": "peak",
+        "lead_weeks": 42
+      },
+      {
+        "scope": "충청남도",
+        "turn": "2015-05-18",
+        "kind": "peak",
+        "lead_weeks": 32
+      },
+      {
+        "scope": "충청남도",
+        "turn": "2019-12-02",
+        "kind": "trough",
+        "lead_weeks": 46
+      },
+      {
+        "scope": "충청남도",
+        "turn": "2022-08-15",
+        "kind": "peak",
+        "lead_weeks": 45
+      },
+      {
+        "scope": "전북특별자치도",
+        "turn": "2020-06-22",
+        "kind": "trough",
+        "lead_weeks": 50
+      },
+      {
+        "scope": "전북특별자치도",
+        "turn": "2022-10-10",
+        "kind": "peak",
+        "lead_weeks": 51
+      },
+      {
+        "scope": "전북특별자치도",
+        "turn": "2024-05-27",
+        "kind": "trough",
+        "lead_weeks": 21
+      },
+      {
+        "scope": "(구)전라남도",
+        "turn": "2015-08-03",
+        "kind": "trough",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "(구)전라남도",
+        "turn": "2022-03-21",
+        "kind": "peak",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "경상북도",
+        "turn": "2015-11-16",
+        "kind": "peak",
+        "lead_weeks": 33
+      },
+      {
+        "scope": "경상북도",
+        "turn": "2020-05-18",
+        "kind": "trough",
+        "lead_weeks": 48
+      },
+      {
+        "scope": "경상북도",
+        "turn": "2022-08-29",
+        "kind": "peak",
+        "lead_weeks": 49
+      },
+      {
+        "scope": "경상남도",
+        "turn": "2016-02-15",
+        "kind": "peak",
+        "lead_weeks": 47
+      },
+      {
+        "scope": "경상남도",
+        "turn": "2020-06-01",
+        "kind": "trough",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "경상남도",
+        "turn": "2022-07-11",
+        "kind": "peak",
+        "lead_weeks": 44
+      },
+      {
+        "scope": "제주특별자치도",
+        "turn": "2017-03-20",
+        "kind": "peak",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "제주특별자치도",
+        "turn": "2020-11-09",
+        "kind": "trough",
+        "lead_weeks": 29
+      },
+      {
+        "scope": "제주특별자치도",
+        "turn": "2022-09-05",
+        "kind": "peak",
+        "lead_weeks": 7
+      },
+      {
+        "scope": "세종특별자치시",
+        "turn": "2021-07-05",
+        "kind": "peak",
+        "lead_weeks": 52
+      },
+      {
+        "scope": "세종특별자치시",
+        "turn": "2025-04-07",
+        "kind": "trough",
+        "lead_weeks": -13
+      }
+    ]
+  }
+}
