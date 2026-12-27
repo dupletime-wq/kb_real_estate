@@ -14,7 +14,7 @@ import streamlit as st
 
 from kbforecast.engine import ENGINE_VERSION, EngineFit, fit_engine, forecast_region, recommended_workers, validation_summary
 from kbforecast.hub import HubData, HubReport, extend_kb_panel, fetch_hub
-from kbforecast import downturn
+from kbforecast import downturn, signals
 from kbforecast.timing import SELL, observed_prices, turning_alerts
 from kbforecast.indicators import IndicatorResult, evaluate_indicators
 from kbforecast.kb_panel import KBPanel, parse_kb_panel, seoul_region_keys
@@ -565,6 +565,46 @@ def _rank_tab(fit: EngineFit, kb: KBPanel, horizon: int) -> None:
 
 
 # ----------------------------------------------------------------------------- main
+def show_trade_signal(kb: KBPanel, region: str) -> None:
+    """Buy / sell verdict of the two rules of kbforecast/signals.py, with what they did on 2019-2026."""
+    store = st.session_state.setdefault("trade_signals", {})
+    key = (kb.fingerprint, str(kb.sale.index.max()), signals.RULE)
+    if key not in store:
+        store[key] = signals.signal_table(kb)
+    table = store[key]
+    st.markdown("**매수·매도 신호**")
+    if region not in table.index:
+        st.caption("이 지역은 신호를 만들 자료가 없습니다.")
+        return
+    row = table.loc[region]
+    verdict = signals.verdict(row)
+
+    def side(prefix):
+        since = row[prefix + "_since"]
+        state = "매수·보유" if row[prefix + "_hold"] else "매도·관망"
+        return f"{state} (전환 신호 없음)" if pd.isna(since) else f"{state} ({since.date()}부터, {int(row[prefix + '_weeks'])}주째)"
+
+    text = f"**{verdict}** · 모델 규칙: {side('model')} · 가격 규칙: {side('price')}"
+    {"매수·보유": st.success, "매도·관망": st.error, "엇갈림": st.warning}[verdict](text)
+    if not row["price_known"]:
+        st.warning("이번 주 매매지수 실측값이 없어 이번 주 판단은 갱신되지 않았습니다.")
+    t = signals.TRACK
+    st.caption(f"2019~2026년 시·구 검증(신호 4주 뒤 거래, 매도·매수 때마다 비용 2%): 모델 규칙 연 {t['model']['annual_pct']:.1f}%, 가격 규칙 연 {t['price_only']['annual_pct']:.1f}%, "
+               f"계속 보유 연 {t['always_hold']['annual_pct']:.1f}%. 평균 최대 낙폭은 {t['model']['max_drawdown_pct']:.0f}% · {t['price_only']['max_drawdown_pct']:.0f}% 대 "
+               f"{t['always_hold']['max_drawdown_pct']:.0f}%. **이득은 대부분 2022~2023년 급락을 피한 데서 나왔고**, 2012~2018년에는 보유와 거의 같았습니다. 통계적으로 확정된 우위가 아닙니다. "
+               "지수 기준이라 실거래가·세금·대출은 반영하지 않습니다. 아래 주간 '실험 신호'는 같은 검증에서 계속 보유보다 낮았습니다(연 1.6%).")
+    with st.expander("전국 신호 현황"):
+        view = table.loc[signals.training_regions(kb)].copy()
+        view["판정"] = view.apply(signals.verdict, axis=1)
+        st.write(" · ".join(f"{k} {v}곳" for k, v in view["판정"].value_counts().items()))
+        recent = view[(view["model_weeks"] <= 8) | (view["price_weeks"] <= 8)]
+        st.caption(f"최근 8주 안에 신호가 바뀐 시·구 {len(recent)}곳")
+        state = {True: "매수·보유", False: "매도·관망"}
+        st.dataframe(pd.DataFrame({"지역": recent.index, "판정": recent["판정"].to_numpy(), "모델": recent["model_hold"].map(state).to_numpy(),
+                                   "모델 전환일": pd.to_datetime(recent["model_since"]).dt.date.to_numpy(), "가격": recent["price_hold"].map(state).to_numpy(),
+                                   "가격 전환일": pd.to_datetime(recent["price_since"]).dt.date.to_numpy()}), width="stretch", hide_index=True)
+
+
 def show_timing(kb: KBPanel, region: str) -> None:
     raw = observed_prices(kb, [region])
     alerts = turning_alerts(raw)[region]
@@ -820,6 +860,7 @@ def main() -> None:
             cols[1].metric("예측구간 (하단 ~ 상단)", f"{_format_value(end['p10'], 1)} ~ {_format_value(end['p90'], 1)}")
             cols[2].metric("기준일", str(fc.origin.date()))
             if target == "sale":
+                show_trade_signal(kb, region)
                 show_sale_signals(kb, fit, region, horizon)
                 show_relative_momentum(kb, fit, region, horizon)
                 show_downturn_flag(kb, fit, region, horizon)
