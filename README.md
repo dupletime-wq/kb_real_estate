@@ -292,3 +292,15 @@ python scripts/research_history.py kb_monthly.pkl --output-dir validation_runs/h
 python scripts/research_selection.py kb_monthly.pkl --output-dir validation_runs/history_1986 --workbook 20261221_주간시계열.xlsx
 ```
 
+## 업로드 없는 실행과 주간 자동 기록
+
+- 앱에서 파일을 올리지 않으면 KB 데이터허브의 최신 주간 자료를 바로 불러옵니다(처음 약 1분, 6시간 캐시). 매수·매도 신호가 먼저 나오고, 예측 엔진 학습(1–4분)은 그 아래에서 이어집니다.
+- `.github/workflows/weekly_signals.yml` 이 매일 새 주가 나왔는지 확인하고, 새 주가 있으면 신호와 지역 순위를 `signal-data` 브랜치에 기록합니다. 실행 요약에 판정이 바뀐 지역과 상승률 상위 지역이 나옵니다. main에 병합돼 있어야 예약 실행됩니다.
+- 원자료는 저장하지 않습니다. `kbforecast/hub_regions.json` 에는 지역 이름과 허브 코드만 있습니다.
+- 허브와 워크북의 차이: 가격 지수는 같습니다. 심리지수는 소수 첫째 자리까지이고, 권역·옛 행정구역 8개 범위는 서울 또는 전국 값을 대신 씁니다. 2026-12-21 기준 시·구 173곳 중 4곳의 판정이 달랐고 지역 순위는 같았습니다.
+- KB가 행정구역을 개편하면 `python scripts/build_hub_regions.py <워크북>` 으로 지역 매핑을 다시 만듭니다. 비공식 API라 언제든 바뀔 수 있고, 그때는 파일 업로드를 쓰면 됩니다.
+
+```bash
+python scripts/update_signals.py --log-dir data/signal_log --history signal_log
+```
+

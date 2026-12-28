@@ -14,6 +14,7 @@ import streamlit as st
 
 from kbforecast.engine import ENGINE_VERSION, EngineFit, fit_engine, forecast_region, recommended_workers, validation_summary
 from kbforecast.hub import HubData, HubReport, extend_kb_panel, fetch_hub
+from kbforecast.hub_panel import load_hub_panel
 from kbforecast import downturn, indicator_signals, selection, signals
 from kbforecast.timing import SELL, observed_prices, turning_alerts
 from kbforecast.indicators import IndicatorResult, evaluate_indicators
@@ -40,6 +41,12 @@ PROVINCE_ORDER = (
 @st.cache_data(show_spinner=False)
 def load_panel(file_bytes: bytes) -> KBPanel:
     return parse_kb_panel(file_bytes)
+
+
+@st.cache_data(show_spinner=False, ttl=6 * 3600)
+def load_latest_panel() -> KBPanel:
+    """The whole weekly panel straight from the KB data hub, shared by every visitor for six hours. Errors are not cached."""
+    return load_hub_panel()
 
 
 @st.cache_data(show_spinner=False, ttl=24 * 3600)
@@ -349,7 +356,7 @@ def _drift_note(fit: EngineFit, region: str, horizon: int) -> None:
     st.info(
         f"**전세 상승 편향 보정** · {anchor}주 예측 수익률에 **{adj:+.2f}%p** 반영 (그 시점까지 확정된 전국 패널 평균 수익률의 {drift['shrink']:.0%}를 차감). "
         "전세 모델이 과거의 높은 상승률을 계속 이어 붙여 상승폭을 과대 예측하던 편향을 줄이려는 것으로, 과거 검증(전국 평균오차)에서 26·52·104주 각각 약 13%·23%·29% 줄었습니다. "
-        "다만 개선은 2014~19년에 집중되었고, 전세가 급등한 2020~21년에는 26·52주 오차가 오히려 약 8~10% 커졌습니다. 보정 전후 비교는 '검증' 탭에 있습니다."
+        "다만 개선은 2014–19년에 집중되었고, 전세가 급등한 2020–21년에는 26·52주 오차가 오히려 약 8–10% 커졌습니다. 보정 전후 비교는 '검증' 탭에 있습니다."
     )
 
 
@@ -377,7 +384,7 @@ def _four_year_scenarios(series: pd.Series, region: str) -> None:
         past = (series / series.shift(208) - 1).dropna() * 100.0
         if len(past) >= 52:
             st.caption(
-                f"참고(과거 실제 기록, {region}): 지난 4년 구간 수익률은 최소 {past.min():+.1f}% ~ 중앙값 {past.median():+.1f}% ~ 최대 {past.max():+.1f}% "
+                f"참고(과거 실제 기록, {region}): 지난 4년 구간 수익률은 최소 {past.min():+.1f}% – 중앙값 {past.median():+.1f}% – 최대 {past.max():+.1f}% "
                 f"(겹치는 구간이 많아 독립 표본 수는 아주 적습니다). 가정을 정할 때의 눈금으로만 쓰세요."
             )
 
@@ -431,8 +438,8 @@ def _indicator_tab(series: pd.Series, horizon: int) -> None:
     period = ind.period or {}
     if period.get("eval_start") is not None:
         st.caption(
-            f"실제 평가기간: {period['eval_start'].date()} ~ {period['eval_end'].date()} (선행수익률이 확정된 {period['weeks']:,}주, 선행 {period['forward_weeks']}주). "
-            f"시리즈는 {period['series_start'].date()} ~ {period['series_end'].date()}이고 마지막 {period['forward_weeks']}주는 결과가 없어 평가에서 빠집니다. "
+            f"실제 평가기간: {period['eval_start'].date()} – {period['eval_end'].date()} (선행수익률이 확정된 {period['weeks']:,}주, 선행 {period['forward_weeks']}주). "
+            f"시리즈는 {period['series_start'].date()} – {period['series_end'].date()}이고 마지막 {period['forward_weeks']}주는 결과가 없어 평가에서 빠집니다. "
             f"과거 백테스트이며 같은 자료로 {period['tests']}개 신호를 함께 검정했습니다."
         )
     if ind.passed_summary.empty:
@@ -519,7 +526,7 @@ def _validation_tab(fit: EngineFit, kb: KBPanel, region: str, horizon: int) -> N
             width="stretch", hide_index=True,
             column_config={c: st.column_config.NumberColumn(format="%.3f") for c in ("보정 전", "보정 후", "보정 효과(%)")},
         )
-        st.caption("서울 시리즈는 보정하지 않으므로 '서울 28개 지역 평균'의 보정 전후는 같습니다. 개선은 주로 2014~19년에 나타났고 2020~21년 급등기에는 오히려 오차가 커졌습니다(README 참고).")
+        st.caption("서울 시리즈는 보정하지 않으므로 '서울 28개 지역 평균'의 보정 전후는 같습니다. 개선은 주로 2014–19년에 나타났고 2020–21년 급등기에는 오히려 오차가 커졌습니다(README 참고).")
     first, last = table["from"].min().date(), table["to"].max().date()
     robust = fit.settings.get("robust_intervals") or {}
     st.caption(
@@ -572,7 +579,7 @@ def show_trade_signal(kb: KBPanel, region: str) -> None:
     if key not in store:
         store[key] = signals.signal_table(kb)
     table = store[key]
-    st.markdown("**매수·매도 신호**")
+    st.markdown(f"**매수·매도 신호 · {region}**")
     if region not in table.index:
         st.caption("이 지역은 신호를 만들 자료가 없습니다.")
         return
@@ -589,9 +596,9 @@ def show_trade_signal(kb: KBPanel, region: str) -> None:
     if not row["price_known"]:
         st.warning("이번 주 매매지수 실측값이 없어 이번 주 판단은 갱신되지 않았습니다.")
     t = signals.TRACK
-    st.caption(f"2019~2026년 시·구 검증(신호 4주 뒤 거래, 매도·매수 때마다 비용 2%): 모델 규칙 연 {t['model']['annual_pct']:.1f}%, 가격 규칙 연 {t['price_only']['annual_pct']:.1f}%, "
+    st.caption(f"2019–2026년 시·구 검증(신호 4주 뒤 거래, 매도·매수 때마다 비용 2%): 모델 규칙 연 {t['model']['annual_pct']:.1f}%, 가격 규칙 연 {t['price_only']['annual_pct']:.1f}%, "
                f"계속 보유 연 {t['always_hold']['annual_pct']:.1f}%. 평균 최대 낙폭은 {t['model']['max_drawdown_pct']:.0f}% · {t['price_only']['max_drawdown_pct']:.0f}% 대 "
-               f"{t['always_hold']['max_drawdown_pct']:.0f}%. **이득은 대부분 2022~2023년 급락을 피한 데서 나왔고**, 2012~2018년에는 보유와 거의 같았습니다. 통계적으로 확정된 우위가 아닙니다. "
+               f"{t['always_hold']['max_drawdown_pct']:.0f}%. **이득은 대부분 2022–2023년 급락을 피한 데서 나왔고**, 2012–2018년에는 보유와 거의 같았습니다. 통계적으로 확정된 우위가 아닙니다. "
                "지수 기준이라 실거래가·세금·대출은 반영하지 않습니다. 아래 주간 '실험 신호'는 같은 검증에서 계속 보유보다 낮았습니다(연 1.6%).")
     show_selection(kb, region, table)
     with st.expander("지표별 신호 (이동평균 · MACD · TRIX · RSI · 볼린저 등)"):
@@ -600,7 +607,7 @@ def show_trade_signal(kb: KBPanel, region: str) -> None:
         st.write(f"{len(listing)}개 지표 중 매수·보유 {holding}개, 매도·관망 {len(listing) - holding}개")
         st.dataframe(listing, width="stretch", hide_index=True,
                      column_config={c: st.column_config.NumberColumn(format="%.1f") for c in ("검증 연수익(%)", "최대 낙폭(%)", "싸게 되산 비율(%)")})
-        st.caption("참고용입니다. 설정은 2009~2018년에서 고르고 2019~2026년 시·구에서 채점했습니다(계속 보유 연 2.6%, 낙폭 13%). 가격 규칙보다 통계적으로 나은 지표는 없었습니다. "
+        st.caption("참고용입니다. 설정은 2009–2018년에서 고르고 2019–2026년 시·구에서 채점했습니다(계속 보유 연 2.6%, 낙폭 13%). 가격 규칙보다 통계적으로 나은 지표는 없었습니다. "
                    "RSI·볼린저를 '과열이면 매도'로 읽는 방식은 두 기간 모두 손해여서 뺐고, 차트의 표준 MACD(12·26·9)·TRIX 교차는 너무 자주 뒤집혀 거래비용을 빼면 수익이 거의 없었습니다.")
     with st.expander("전국 신호 현황"):
         view = table.loc[signals.training_regions(kb)].copy()
@@ -783,7 +790,7 @@ def main() -> None:
     st.markdown(
         """
         <div class="app-note">
-        KB 주간시계열 XLSX의 전국 지역 전체를 하나의 패널로 학습해 주간 가격지수의 13·26·52·104주 뒤 변화를 예측합니다.
+        KB 주간 통계(데이터허브에서 자동으로 불러오거나 올린 XLSX)의 전국 지역 전체를 하나의 패널로 학습해 주간 가격지수의 13·26·52·104주 뒤 변화를 예측합니다.
         모든 성능 수치는 과거 시점마다 재학습해 미래를 맞혀 본 walk-forward 검증 결과이며, 투자 권유가 아닙니다.
         </div>
         """,
@@ -792,9 +799,9 @@ def main() -> None:
 
     with st.sidebar:
         st.header("입력")
-        uploaded = st.file_uploader("KB 주간시계열 XLSX 업로드", type=["xlsx"])
+        uploaded = st.file_uploader("KB 주간시계열 XLSX 업로드 (선택)", type=["xlsx"], help="올리지 않으면 KB 데이터허브의 최신 주간 자료를 자동으로 불러옵니다.")
         use_hub = st.checkbox(
-            "KB 데이터허브 최신 주간 자료 보강", value=True,
+            "올린 파일에 최신 주간 자료 보강", value=True,
             help="업로드한 파일 이후에 KB 데이터허브(data.kbland.kr)가 공개한 주간 가격지수·심리지표를 붙여 예측 기준일을 앞당깁니다. "
                  "지역별로 워크북과 값이 정확히 일치하는 경우에만 사용하며, 실패하면 업로드한 파일만 씁니다. 비공식 공개 API를 사용합니다.",
         )
@@ -806,20 +813,27 @@ def main() -> None:
                 use_sample = st.checkbox("로컬 샘플 파일 사용", value=False)
             except StopIteration:
                 sample_path = None
+    kb, source_name = None, "KB 데이터허브"
     if uploaded is None and not use_sample:
-        st.info("왼쪽에서 `20260420_주간시계열.xlsx`와 같은 KB 주간시계열 파일을 업로드하세요.")
-        return
-    file_bytes = uploaded.getvalue() if uploaded is not None else sample_path.read_bytes()
-    source_name = uploaded.name if uploaded is not None else sample_path.name
-    try:
-        kb = load_panel(file_bytes)
-    except Exception as exc:
-        st.error(f"파일을 해석하지 못했습니다: {exc}")
-        return
+        try:
+            with st.spinner("KB 데이터허브에서 최신 주간 자료를 불러오는 중입니다 (처음 한 번 약 1분, 이후 6시간 동안 바로 열림)."):
+                kb = load_latest_panel()
+        except Exception as exc:  # noqa: BLE001 - the upload remains the fallback for any hub problem
+            st.error(f"KB 데이터허브에서 자료를 불러오지 못했습니다: {exc}")
+            st.info("왼쪽에서 KB 주간시계열 XLSX 파일을 올리면 그 파일로 분석합니다.")
+            return
+    else:
+        file_bytes = uploaded.getvalue() if uploaded is not None else sample_path.read_bytes()
+        source_name = uploaded.name if uploaded is not None else sample_path.name
+        try:
+            kb = load_panel(file_bytes)
+        except Exception as exc:
+            st.error(f"파일을 해석하지 못했습니다: {exc}")
+            return
     for message in kb.warnings:
         st.warning(message)
     hub_report, hub_problem = None, None
-    if use_hub:
+    if use_hub and not kb.fingerprint.startswith("hub-"):
         kb, hub_report, hub_problem = extend_with_hub(kb)
     if hub_report is not None and hub_report.applied:
         st.info(hub_report.message + f" · 원본 워크북 기준일 {(hub_report.new_dates[0] - pd.Timedelta(weeks=1)).date()}")
@@ -852,9 +866,11 @@ def main() -> None:
     stale = [name for name, series in (("기준금리", rate), ("CD91", cd)) if series is not None and series.known_through < kb.last_date]
     if stale:
         st.sidebar.warning(
-            f"{', '.join(stale)} 자료가 워크북 기준일보다 오래되어 그 이후 금리 변화는 보정에 들어가지 않습니다 "
+            f"{', '.join(stale)} 자료가 지수 기준일보다 오래되어 그 이후 금리 변화는 보정에 들어가지 않습니다 "
             "(ECOS 인증키를 넣으면 최신 자료로 갱신됩니다)."
         )
+    if target == "sale":  # the buy / sell signals need no model training, so they appear before it
+        show_trade_signal(kb, region)
     fit, fit_warnings = get_engine(kb, target, use_macro and bool(api_key), api_key, rate, cd)
     for message in fit_warnings:
         st.sidebar.warning(message)
@@ -893,7 +909,6 @@ def main() -> None:
             cols[1].metric("예측구간 (하단 ~ 상단)", f"{_format_value(end['p10'], 1)} ~ {_format_value(end['p90'], 1)}")
             cols[2].metric("기준일", str(fc.origin.date()))
             if target == "sale":
-                show_trade_signal(kb, region)
                 show_sale_signals(kb, fit, region, horizon)
                 show_relative_momentum(kb, fit, region, horizon)
                 show_downturn_flag(kb, fit, region, horizon)
@@ -905,7 +920,7 @@ def main() -> None:
                     "관측값 전용 검증에서 그 기준 대비 개선은 서울 약 18%(평균오차 7.9%p vs 9.7%p), 전국 약 10%(8.6%p vs 9.6%p)이고 전국은 2020년 이후 구간에서 무변화보다 낫지 않았습니다. "
                     "서울은 과소예측 편향(−2.6%p)도 있습니다. "
                     + (
-                        "예측구간(목표 90%)은 2014년 이후 검증 전체에서 실제로 서울·전국 모두 약 90% 들어왔지만, 2020~21년 상승기에는 79~86%에 그쳤습니다(검증 탭). "
+                        "예측구간(목표 90%)은 2014년 이후 검증 전체에서 실제로 서울·전국 모두 약 90% 들어왔지만, 2020–21년 상승기에는 79–86%에 그쳤습니다(검증 탭). "
                         if target == "sale"
                         else "예측구간의 실제 적중률은 검증 탭에서 확인하세요(전세는 구간이 넓게 잡혀 목표 90%보다 높게 나옵니다). "
                     )
