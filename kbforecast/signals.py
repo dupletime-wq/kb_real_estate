@@ -148,13 +148,15 @@ def verdict(row: pd.Series) -> str:
 
 
 def write_signal_log(table: pd.DataFrame, kb: KBPanel, log_dir: str | Path) -> tuple[Path | None, str]:
-    """Append-only record of the signals at the latest origin. The same origin and data are never rewritten."""
+    """Append-only record of the signals at the latest origin. One record per origin: an origin already recorded (from the workbook
+    or from the hub) is never written again."""
     import hashlib
 
     last = kb.sale.index.max()
     path = Path(log_dir) / f"{last.date().isoformat()}_{hashlib.sha256(kb.fingerprint.encode()).hexdigest()[:10]}.csv"
-    if path.exists():
-        return None, f"이미 기록됨: {path.name}"
+    recorded = sorted(Path(log_dir).glob(f"{last.date().isoformat()}_*.csv"))
+    if recorded:
+        return None, f"이미 기록됨: {recorded[0].name}"
     path.parent.mkdir(parents=True, exist_ok=True)
     frame = table.reset_index()
     frame.insert(0, "origin", last.date().isoformat())
@@ -165,13 +167,21 @@ def write_signal_log(table: pd.DataFrame, kb: KBPanel, log_dir: str | Path) -> t
     return path, f"기록 완료: {path.name} ({len(frame)}개 지역)"
 
 
-def score_signal_log(log_dir: str | Path, kb: KBPanel, weeks: int = HORIZON) -> pd.DataFrame:
+def read_signal_logs(*log_dirs: str | Path) -> pd.DataFrame:
+    """Every record of the directories, one row per origin and region (the first directory wins)."""
+    paths = [p for d in log_dirs if Path(d).is_dir() for p in sorted(Path(d).glob("*.csv"))]
+    if not paths:
+        return pd.DataFrame(columns=["origin", "region"])
+    log = pd.concat([pd.read_csv(p, parse_dates=["origin"]) for p in paths], ignore_index=True)
+    return log.drop_duplicates(["origin", "region"], keep="first")
+
+
+def score_signal_log(log_dir: str | Path, kb: KBPanel, weeks: int = HORIZON, *more_dirs: str | Path) -> pd.DataFrame:
     """For recorded city / gu signals whose outcome is known: the mean `weeks`-week return and share of falls, by verdict."""
     columns = ["verdict", "n", "origins", "mean_return_pct", "fell_pct"]
-    frames = [pd.read_csv(p, parse_dates=["origin"]) for p in sorted(Path(log_dir).glob("*.csv"))] if Path(log_dir).is_dir() else []
-    if not frames:
+    log = read_signal_logs(log_dir, *more_dirs)
+    if log.empty:
         return pd.DataFrame(columns=columns)
-    log = pd.concat(frames, ignore_index=True)
     cities = training_regions(kb)
     logp = _log_price(kb, "sale", cities)
     ret = (logp.shift(-weeks) - logp).stack().to_dict()

@@ -57,8 +57,9 @@ def write_selection_log(ranked: pd.DataFrame, kb: KBPanel, log_dir: str | Path) 
 
     last = kb.sale.index.max()
     path = Path(log_dir) / "selection" / f"{last.date().isoformat()}_{hashlib.sha256(kb.fingerprint.encode()).hexdigest()[:10]}.csv"
-    if path.exists():
-        return None, f"이미 기록됨: {path.name}"
+    recorded = sorted(path.parent.glob(f"{last.date().isoformat()}_*.csv"))
+    if recorded:
+        return None, f"이미 기록됨: {recorded[0].name}"
     path.parent.mkdir(parents=True, exist_ok=True)
     frame = ranked.rename_axis("region").reset_index()
     frame.insert(0, "origin", last.date().isoformat())

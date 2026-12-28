@@ -1,0 +1,2004 @@
+{
+ "built_from_week": "2026-12-21",
+ "regions": [
+  {
+   "key": "전국",
+   "name": "전국",
+   "level": "agg",
+   "province": null,
+   "parent": null,
+   "sentiment_scope": "전국",
+   "code": "0000000000",
+   "via": null
+  },
+  {
+   "key": "서울특별시",
+   "name": "서울특별시",
+   "level": "province",
+   "province": "서울특별시",
+   "parent": null,
+   "sentiment_scope": "서울특별시",
+   "code": "1100000000",
+   "via": null
+  },
+  {
+   "key": "강북14개구",
+   "name": "강북14개구",
+   "level": "group",
+   "province": "서울특별시",
+   "parent": "서울특별시",
+   "sentiment_scope": "강북14개구",
+   "code": "1A0000",
+   "via": null
+  },
+  {
+   "key": "강북구",
+   "name": "강북구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강북14개구",
+   "sentiment_scope": "강북14개구",
+   "code": "1130500000",
+   "via": "1100000000"
+  },
+  {
+   "key": "광진구",
+   "name": "광진구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강북14개구",
+   "sentiment_scope": "강북14개구",
+   "code": "1121500000",
+   "via": "1100000000"
+  },
+  {
+   "key": "노원구",
+   "name": "노원구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강북14개구",
+   "sentiment_scope": "강북14개구",
+   "code": "1135000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "도봉구",
+   "name": "도봉구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강북14개구",
+   "sentiment_scope": "강북14개구",
+   "code": "1132000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "동대문구",
+   "name": "동대문구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강북14개구",
+   "sentiment_scope": "강북14개구",
+   "code": "1123000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "마포구",
+   "name": "마포구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강북14개구",
+   "sentiment_scope": "강북14개구",
+   "code": "1144000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "서대문구",
+   "name": "서대문구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강북14개구",
+   "sentiment_scope": "강북14개구",
+   "code": "1141000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "성동구",
+   "name": "성동구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강북14개구",
+   "sentiment_scope": "강북14개구",
+   "code": "1120000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "성북구",
+   "name": "성북구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강북14개구",
+   "sentiment_scope": "강북14개구",
+   "code": "1129000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "용산구",
+   "name": "용산구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강북14개구",
+   "sentiment_scope": "강북14개구",
+   "code": "1117000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "은평구",
+   "name": "은평구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강북14개구",
+   "sentiment_scope": "강북14개구",
+   "code": "1138000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "종로구",
+   "name": "종로구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강북14개구",
+   "sentiment_scope": "강북14개구",
+   "code": "1111000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "중구",
+   "name": "중구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강북14개구",
+   "sentiment_scope": "강북14개구",
+   "code": "1114000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "중랑구",
+   "name": "중랑구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강북14개구",
+   "sentiment_scope": "강북14개구",
+   "code": "1126000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "강남11개구",
+   "name": "강남11개구",
+   "level": "group",
+   "province": "서울특별시",
+   "parent": "서울특별시",
+   "sentiment_scope": "강남11개구",
+   "code": "1B0000",
+   "via": null
+  },
+  {
+   "key": "강남구",
+   "name": "강남구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강남11개구",
+   "sentiment_scope": "강남11개구",
+   "code": "1168000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "강동구",
+   "name": "강동구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강남11개구",
+   "sentiment_scope": "강남11개구",
+   "code": "1174000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "강서구",
+   "name": "강서구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강남11개구",
+   "sentiment_scope": "강남11개구",
+   "code": "1150000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "관악구",
+   "name": "관악구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강남11개구",
+   "sentiment_scope": "강남11개구",
+   "code": "1162000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "구로구",
+   "name": "구로구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강남11개구",
+   "sentiment_scope": "강남11개구",
+   "code": "1153000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "금천구",
+   "name": "금천구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강남11개구",
+   "sentiment_scope": "강남11개구",
+   "code": "1154500000",
+   "via": "1100000000"
+  },
+  {
+   "key": "동작구",
+   "name": "동작구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강남11개구",
+   "sentiment_scope": "강남11개구",
+   "code": "1159000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "서초구",
+   "name": "서초구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강남11개구",
+   "sentiment_scope": "강남11개구",
+   "code": "1165000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "송파구",
+   "name": "송파구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강남11개구",
+   "sentiment_scope": "강남11개구",
+   "code": "1171000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "양천구",
+   "name": "양천구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강남11개구",
+   "sentiment_scope": "강남11개구",
+   "code": "1147000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "영등포구",
+   "name": "영등포구",
+   "level": "gu",
+   "province": "서울특별시",
+   "parent": "강남11개구",
+   "sentiment_scope": "강남11개구",
+   "code": "1156000000",
+   "via": "1100000000"
+  },
+  {
+   "key": "6개광역시",
+   "name": "6개광역시",
+   "level": "agg",
+   "province": null,
+   "parent": null,
+   "sentiment_scope": "6개광역시",
+   "code": "2A0000",
+   "via": null
+  },
+  {
+   "key": "부산광역시",
+   "name": "부산광역시",
+   "level": "province",
+   "province": "부산광역시",
+   "parent": null,
+   "sentiment_scope": "부산광역시",
+   "code": "2600000000",
+   "via": null
+  },
+  {
+   "key": "부산광역시 중구",
+   "name": "중구",
+   "level": "gu",
+   "province": "부산광역시",
+   "parent": "부산광역시",
+   "sentiment_scope": "부산광역시",
+   "code": "2611000000",
+   "via": "2600000000"
+  },
+  {
+   "key": "부산광역시 서구",
+   "name": "서구",
+   "level": "gu",
+   "province": "부산광역시",
+   "parent": "부산광역시",
+   "sentiment_scope": "부산광역시",
+   "code": "2614000000",
+   "via": "2600000000"
+  },
+  {
+   "key": "부산광역시 동구",
+   "name": "동구",
+   "level": "gu",
+   "province": "부산광역시",
+   "parent": "부산광역시",
+   "sentiment_scope": "부산광역시",
+   "code": "2617000000",
+   "via": "2600000000"
+  },
+  {
+   "key": "영도구",
+   "name": "영도구",
+   "level": "gu",
+   "province": "부산광역시",
+   "parent": "부산광역시",
+   "sentiment_scope": "부산광역시",
+   "code": "2620000000",
+   "via": "2600000000"
+  },
+  {
+   "key": "부산진구",
+   "name": "부산진구",
+   "level": "gu",
+   "province": "부산광역시",
+   "parent": "부산광역시",
+   "sentiment_scope": "부산광역시",
+   "code": "2623000000",
+   "via": "2600000000"
+  },
+  {
+   "key": "동래구",
+   "name": "동래구",
+   "level": "gu",
+   "province": "부산광역시",
+   "parent": "부산광역시",
+   "sentiment_scope": "부산광역시",
+   "code": "2626000000",
+   "via": "2600000000"
+  },
+  {
+   "key": "부산광역시 남구",
+   "name": "남구",
+   "level": "gu",
+   "province": "부산광역시",
+   "parent": "부산광역시",
+   "sentiment_scope": "부산광역시",
+   "code": "2629000000",
+   "via": "2600000000"
+  },
+  {
+   "key": "부산광역시 북구",
+   "name": "북구",
+   "level": "gu",
+   "province": "부산광역시",
+   "parent": "부산광역시",
+   "sentiment_scope": "부산광역시",
+   "code": "2632000000",
+   "via": "2600000000"
+  },
+  {
+   "key": "해운대구",
+   "name": "해운대구",
+   "level": "gu",
+   "province": "부산광역시",
+   "parent": "부산광역시",
+   "sentiment_scope": "부산광역시",
+   "code": "2635000000",
+   "via": "2600000000"
+  },
+  {
+   "key": "사하구",
+   "name": "사하구",
+   "level": "gu",
+   "province": "부산광역시",
+   "parent": "부산광역시",
+   "sentiment_scope": "부산광역시",
+   "code": "2638000000",
+   "via": "2600000000"
+  },
+  {
+   "key": "금정구",
+   "name": "금정구",
+   "level": "gu",
+   "province": "부산광역시",
+   "parent": "부산광역시",
+   "sentiment_scope": "부산광역시",
+   "code": "2641000000",
+   "via": "2600000000"
+  },
+  {
+   "key": "연제구",
+   "name": "연제구",
+   "level": "gu",
+   "province": "부산광역시",
+   "parent": "부산광역시",
+   "sentiment_scope": "부산광역시",
+   "code": "2647000000",
+   "via": "2600000000"
+  },
+  {
+   "key": "수영구",
+   "name": "수영구",
+   "level": "gu",
+   "province": "부산광역시",
+   "parent": "부산광역시",
+   "sentiment_scope": "부산광역시",
+   "code": "2650000000",
+   "via": "2600000000"
+  },
+  {
+   "key": "사상구",
+   "name": "사상구",
+   "level": "gu",
+   "province": "부산광역시",
+   "parent": "부산광역시",
+   "sentiment_scope": "부산광역시",
+   "code": "2653000000",
+   "via": "2600000000"
+  },
+  {
+   "key": "기장군",
+   "name": "기장군",
+   "level": "gu",
+   "province": "부산광역시",
+   "parent": "부산광역시",
+   "sentiment_scope": "부산광역시",
+   "code": "2671000000",
+   "via": "2600000000"
+  },
+  {
+   "key": "부산광역시 강서구",
+   "name": "강서구",
+   "level": "gu",
+   "province": "부산광역시",
+   "parent": "부산광역시",
+   "sentiment_scope": "부산광역시",
+   "code": "2644000000",
+   "via": "2600000000"
+  },
+  {
+   "key": "대구광역시",
+   "name": "대구광역시",
+   "level": "province",
+   "province": "대구광역시",
+   "parent": null,
+   "sentiment_scope": "대구광역시",
+   "code": "2700000000",
+   "via": null
+  },
+  {
+   "key": "대구광역시 중구",
+   "name": "중구",
+   "level": "gu",
+   "province": "대구광역시",
+   "parent": "대구광역시",
+   "sentiment_scope": "대구광역시",
+   "code": "2711000000",
+   "via": "2700000000"
+  },
+  {
+   "key": "대구광역시 동구",
+   "name": "동구",
+   "level": "gu",
+   "province": "대구광역시",
+   "parent": "대구광역시",
+   "sentiment_scope": "대구광역시",
+   "code": "2714000000",
+   "via": "2700000000"
+  },
+  {
+   "key": "대구광역시 서구",
+   "name": "서구",
+   "level": "gu",
+   "province": "대구광역시",
+   "parent": "대구광역시",
+   "sentiment_scope": "대구광역시",
+   "code": "2717000000",
+   "via": "2700000000"
+  },
+  {
+   "key": "대구광역시 남구",
+   "name": "남구",
+   "level": "gu",
+   "province": "대구광역시",
+   "parent": "대구광역시",
+   "sentiment_scope": "대구광역시",
+   "code": "2720000000",
+   "via": "2700000000"
+  },
+  {
+   "key": "대구광역시 북구",
+   "name": "북구",
+   "level": "gu",
+   "province": "대구광역시",
+   "parent": "대구광역시",
+   "sentiment_scope": "대구광역시",
+   "code": "2723000000",
+   "via": "2700000000"
+  },
+  {
+   "key": "수성구",
+   "name": "수성구",
+   "level": "gu",
+   "province": "대구광역시",
+   "parent": "대구광역시",
+   "sentiment_scope": "대구광역시",
+   "code": "2726000000",
+   "via": "2700000000"
+  },
+  {
+   "key": "달서구",
+   "name": "달서구",
+   "level": "gu",
+   "province": "대구광역시",
+   "parent": "대구광역시",
+   "sentiment_scope": "대구광역시",
+   "code": "2729000000",
+   "via": "2700000000"
+  },
+  {
+   "key": "달성군",
+   "name": "달성군",
+   "level": "gu",
+   "province": "대구광역시",
+   "parent": "대구광역시",
+   "sentiment_scope": "대구광역시",
+   "code": "2771000000",
+   "via": "2700000000"
+  },
+  {
+   "key": "인천광역시",
+   "name": "인천광역시",
+   "level": "province",
+   "province": "인천광역시",
+   "parent": null,
+   "sentiment_scope": "인천광역시",
+   "code": "2800000000",
+   "via": null
+  },
+  {
+   "key": "인천광역시 중구",
+   "name": "중구",
+   "level": "gu",
+   "province": "인천광역시",
+   "parent": "인천광역시",
+   "sentiment_scope": "인천광역시",
+   "code": "2811000000",
+   "via": "2800000000"
+  },
+  {
+   "key": "인천광역시 동구",
+   "name": "동구",
+   "level": "gu",
+   "province": "인천광역시",
+   "parent": "인천광역시",
+   "sentiment_scope": "인천광역시",
+   "code": "2814000000",
+   "via": "2800000000"
+  },
+  {
+   "key": "미추홀구",
+   "name": "미추홀구",
+   "level": "gu",
+   "province": "인천광역시",
+   "parent": "인천광역시",
+   "sentiment_scope": "인천광역시",
+   "code": "2817700000",
+   "via": "2800000000"
+  },
+  {
+   "key": "연수구",
+   "name": "연수구",
+   "level": "gu",
+   "province": "인천광역시",
+   "parent": "인천광역시",
+   "sentiment_scope": "인천광역시",
+   "code": "2818500000",
+   "via": "2800000000"
+  },
+  {
+   "key": "남동구",
+   "name": "남동구",
+   "level": "gu",
+   "province": "인천광역시",
+   "parent": "인천광역시",
+   "sentiment_scope": "인천광역시",
+   "code": "2820000000",
+   "via": "2800000000"
+  },
+  {
+   "key": "부평구",
+   "name": "부평구",
+   "level": "gu",
+   "province": "인천광역시",
+   "parent": "인천광역시",
+   "sentiment_scope": "인천광역시",
+   "code": "2823700000",
+   "via": "2800000000"
+  },
+  {
+   "key": "계양구",
+   "name": "계양구",
+   "level": "gu",
+   "province": "인천광역시",
+   "parent": "인천광역시",
+   "sentiment_scope": "인천광역시",
+   "code": "2824500000",
+   "via": "2800000000"
+  },
+  {
+   "key": "인천광역시 서구",
+   "name": "서구",
+   "level": "gu",
+   "province": "인천광역시",
+   "parent": "인천광역시",
+   "sentiment_scope": "인천광역시",
+   "code": "2826000000",
+   "via": "2800000000"
+  },
+  {
+   "key": "제물포구",
+   "name": "제물포구",
+   "level": "gu",
+   "province": "인천광역시",
+   "parent": "인천광역시",
+   "sentiment_scope": "인천광역시",
+   "code": "2812500000",
+   "via": "2800000000"
+  },
+  {
+   "key": "영종구",
+   "name": "영종구",
+   "level": "gu",
+   "province": "인천광역시",
+   "parent": "인천광역시",
+   "sentiment_scope": "인천광역시",
+   "code": "2815500000",
+   "via": "2800000000"
+  },
+  {
+   "key": "서해구",
+   "name": "서해구",
+   "level": "gu",
+   "province": "인천광역시",
+   "parent": "인천광역시",
+   "sentiment_scope": "인천광역시",
+   "code": "2827500000",
+   "via": "2800000000"
+  },
+  {
+   "key": "검단구",
+   "name": "검단구",
+   "level": "gu",
+   "province": "인천광역시",
+   "parent": "인천광역시",
+   "sentiment_scope": "인천광역시",
+   "code": "2829000000",
+   "via": "2800000000"
+  },
+  {
+   "key": "전남광주통합특별시",
+   "name": "전남광주통합특별시",
+   "level": "province",
+   "province": "전남광주통합특별시",
+   "parent": null,
+   "sentiment_scope": "전남광주통합특별시",
+   "code": "1200000000",
+   "via": null
+  },
+  {
+   "key": "(구)광주광역시",
+   "name": "(구)광주광역시",
+   "level": "province",
+   "province": "(구)광주광역시",
+   "parent": null,
+   "sentiment_scope": "(구)광주광역시",
+   "code": "290000",
+   "via": null
+  },
+  {
+   "key": "(구)광주광역시 동구",
+   "name": "동구",
+   "level": "gu",
+   "province": "(구)광주광역시",
+   "parent": "(구)광주광역시",
+   "sentiment_scope": "(구)광주광역시",
+   "code": "1221000000",
+   "via": "1200000000"
+  },
+  {
+   "key": "(구)광주광역시 서구",
+   "name": "서구",
+   "level": "gu",
+   "province": "(구)광주광역시",
+   "parent": "(구)광주광역시",
+   "sentiment_scope": "(구)광주광역시",
+   "code": "1224000000",
+   "via": "1200000000"
+  },
+  {
+   "key": "(구)광주광역시 남구",
+   "name": "남구",
+   "level": "gu",
+   "province": "(구)광주광역시",
+   "parent": "(구)광주광역시",
+   "sentiment_scope": "(구)광주광역시",
+   "code": "1227000000",
+   "via": "1200000000"
+  },
+  {
+   "key": "(구)광주광역시 북구",
+   "name": "북구",
+   "level": "gu",
+   "province": "(구)광주광역시",
+   "parent": "(구)광주광역시",
+   "sentiment_scope": "(구)광주광역시",
+   "code": "1230000000",
+   "via": "1200000000"
+  },
+  {
+   "key": "광산구",
+   "name": "광산구",
+   "level": "gu",
+   "province": "(구)광주광역시",
+   "parent": "(구)광주광역시",
+   "sentiment_scope": "(구)광주광역시",
+   "code": "1233000000",
+   "via": "1200000000"
+  },
+  {
+   "key": "대전광역시",
+   "name": "대전광역시",
+   "level": "province",
+   "province": "대전광역시",
+   "parent": null,
+   "sentiment_scope": "대전광역시",
+   "code": "3000000000",
+   "via": null
+  },
+  {
+   "key": "대전광역시 동구",
+   "name": "동구",
+   "level": "gu",
+   "province": "대전광역시",
+   "parent": "대전광역시",
+   "sentiment_scope": "대전광역시",
+   "code": "3011000000",
+   "via": "3000000000"
+  },
+  {
+   "key": "대전광역시 중구",
+   "name": "중구",
+   "level": "gu",
+   "province": "대전광역시",
+   "parent": "대전광역시",
+   "sentiment_scope": "대전광역시",
+   "code": "3014000000",
+   "via": "3000000000"
+  },
+  {
+   "key": "대전광역시 서구",
+   "name": "서구",
+   "level": "gu",
+   "province": "대전광역시",
+   "parent": "대전광역시",
+   "sentiment_scope": "대전광역시",
+   "code": "3017000000",
+   "via": "3000000000"
+  },
+  {
+   "key": "유성구",
+   "name": "유성구",
+   "level": "gu",
+   "province": "대전광역시",
+   "parent": "대전광역시",
+   "sentiment_scope": "대전광역시",
+   "code": "3020000000",
+   "via": "3000000000"
+  },
+  {
+   "key": "대덕구",
+   "name": "대덕구",
+   "level": "gu",
+   "province": "대전광역시",
+   "parent": "대전광역시",
+   "sentiment_scope": "대전광역시",
+   "code": "3023000000",
+   "via": "3000000000"
+  },
+  {
+   "key": "울산광역시",
+   "name": "울산광역시",
+   "level": "province",
+   "province": "울산광역시",
+   "parent": null,
+   "sentiment_scope": "울산광역시",
+   "code": "3100000000",
+   "via": null
+  },
+  {
+   "key": "울산광역시 중구",
+   "name": "중구",
+   "level": "gu",
+   "province": "울산광역시",
+   "parent": "울산광역시",
+   "sentiment_scope": "울산광역시",
+   "code": "3111000000",
+   "via": "3100000000"
+  },
+  {
+   "key": "울산광역시 남구",
+   "name": "남구",
+   "level": "gu",
+   "province": "울산광역시",
+   "parent": "울산광역시",
+   "sentiment_scope": "울산광역시",
+   "code": "3114000000",
+   "via": "3100000000"
+  },
+  {
+   "key": "울산광역시 동구",
+   "name": "동구",
+   "level": "gu",
+   "province": "울산광역시",
+   "parent": "울산광역시",
+   "sentiment_scope": "울산광역시",
+   "code": "3117000000",
+   "via": "3100000000"
+  },
+  {
+   "key": "울산광역시 북구",
+   "name": "북구",
+   "level": "gu",
+   "province": "울산광역시",
+   "parent": "울산광역시",
+   "sentiment_scope": "울산광역시",
+   "code": "3120000000",
+   "via": "3100000000"
+  },
+  {
+   "key": "울주군",
+   "name": "울주군",
+   "level": "gu",
+   "province": "울산광역시",
+   "parent": "울산광역시",
+   "sentiment_scope": "울산광역시",
+   "code": "3171000000",
+   "via": "3100000000"
+  },
+  {
+   "key": "5개광역시",
+   "name": "5개광역시",
+   "level": "agg",
+   "province": null,
+   "parent": null,
+   "sentiment_scope": "5개광역시",
+   "code": "2B0000",
+   "via": null
+  },
+  {
+   "key": "수도권",
+   "name": "수도권",
+   "level": "agg",
+   "province": null,
+   "parent": null,
+   "sentiment_scope": "수도권",
+   "code": "1T0000",
+   "via": null
+  },
+  {
+   "key": "세종특별자치시",
+   "name": "세종특별자치시",
+   "level": "province",
+   "province": "세종특별자치시",
+   "parent": null,
+   "sentiment_scope": "세종특별자치시",
+   "code": "3600000000",
+   "via": null
+  },
+  {
+   "key": "경기도",
+   "name": "경기도",
+   "level": "province",
+   "province": "경기도",
+   "parent": null,
+   "sentiment_scope": "경기도",
+   "code": "4100000000",
+   "via": null
+  },
+  {
+   "key": "수원시",
+   "name": "수원시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4111000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "장안구",
+   "name": "장안구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "수원시",
+   "sentiment_scope": "경기도",
+   "code": "4111100000",
+   "via": "4100000000"
+  },
+  {
+   "key": "권선구",
+   "name": "권선구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "수원시",
+   "sentiment_scope": "경기도",
+   "code": "4111300000",
+   "via": "4100000000"
+  },
+  {
+   "key": "팔달구",
+   "name": "팔달구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "수원시",
+   "sentiment_scope": "경기도",
+   "code": "4111500000",
+   "via": "4100000000"
+  },
+  {
+   "key": "영통구",
+   "name": "영통구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "수원시",
+   "sentiment_scope": "경기도",
+   "code": "4111700000",
+   "via": "4100000000"
+  },
+  {
+   "key": "성남시",
+   "name": "성남시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4113000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "수정구",
+   "name": "수정구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "성남시",
+   "sentiment_scope": "경기도",
+   "code": "4113100000",
+   "via": "4100000000"
+  },
+  {
+   "key": "중원구",
+   "name": "중원구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "성남시",
+   "sentiment_scope": "경기도",
+   "code": "4113300000",
+   "via": "4100000000"
+  },
+  {
+   "key": "분당구",
+   "name": "분당구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "성남시",
+   "sentiment_scope": "경기도",
+   "code": "4113500000",
+   "via": "4100000000"
+  },
+  {
+   "key": "고양시",
+   "name": "고양시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4128000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "덕양구",
+   "name": "덕양구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "고양시",
+   "sentiment_scope": "경기도",
+   "code": "4128100000",
+   "via": "4100000000"
+  },
+  {
+   "key": "일산동구",
+   "name": "일산동구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "고양시",
+   "sentiment_scope": "경기도",
+   "code": "4128500000",
+   "via": "4100000000"
+  },
+  {
+   "key": "일산서구",
+   "name": "일산서구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "고양시",
+   "sentiment_scope": "경기도",
+   "code": "4128700000",
+   "via": "4100000000"
+  },
+  {
+   "key": "안양시",
+   "name": "안양시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4117000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "만안구",
+   "name": "만안구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "안양시",
+   "sentiment_scope": "경기도",
+   "code": "4117100000",
+   "via": "4100000000"
+  },
+  {
+   "key": "동안구",
+   "name": "동안구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "안양시",
+   "sentiment_scope": "경기도",
+   "code": "4117300000",
+   "via": "4100000000"
+  },
+  {
+   "key": "부천시",
+   "name": "부천시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4119000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "원미구",
+   "name": "원미구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "부천시",
+   "sentiment_scope": "경기도",
+   "code": "4119200000",
+   "via": "4100000000"
+  },
+  {
+   "key": "소사구",
+   "name": "소사구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "부천시",
+   "sentiment_scope": "경기도",
+   "code": "4119400000",
+   "via": "4100000000"
+  },
+  {
+   "key": "오정구",
+   "name": "오정구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "부천시",
+   "sentiment_scope": "경기도",
+   "code": "4119600000",
+   "via": "4100000000"
+  },
+  {
+   "key": "의정부시",
+   "name": "의정부시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4115000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "광명시",
+   "name": "광명시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4121000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "평택시",
+   "name": "평택시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4122000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "안산시",
+   "name": "안산시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4127000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "단원구",
+   "name": "단원구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "안산시",
+   "sentiment_scope": "경기도",
+   "code": "4127300000",
+   "via": "4100000000"
+  },
+  {
+   "key": "상록구",
+   "name": "상록구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "안산시",
+   "sentiment_scope": "경기도",
+   "code": "4127100000",
+   "via": "4100000000"
+  },
+  {
+   "key": "과천시",
+   "name": "과천시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4129000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "구리시",
+   "name": "구리시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4131000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "남양주시",
+   "name": "남양주시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4136000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "용인시",
+   "name": "용인시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4146000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "처인구",
+   "name": "처인구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "용인시",
+   "sentiment_scope": "경기도",
+   "code": "4146100000",
+   "via": "4100000000"
+  },
+  {
+   "key": "기흥구",
+   "name": "기흥구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "용인시",
+   "sentiment_scope": "경기도",
+   "code": "4146300000",
+   "via": "4100000000"
+  },
+  {
+   "key": "수지구",
+   "name": "수지구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "용인시",
+   "sentiment_scope": "경기도",
+   "code": "4146500000",
+   "via": "4100000000"
+  },
+  {
+   "key": "시흥시",
+   "name": "시흥시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4139000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "군포시",
+   "name": "군포시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4141000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "의왕시",
+   "name": "의왕시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4143000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "하남시",
+   "name": "하남시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4145000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "오산시",
+   "name": "오산시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4137000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "파주시",
+   "name": "파주시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4148000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "이천시",
+   "name": "이천시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4150000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "안성시",
+   "name": "안성시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4155000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "김포시",
+   "name": "김포시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4157000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "양주시",
+   "name": "양주시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4163000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "동두천시",
+   "name": "동두천시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4125000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "광주시",
+   "name": "광주시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4161000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "화성시",
+   "name": "화성시",
+   "level": "city",
+   "province": "경기도",
+   "parent": "경기도",
+   "sentiment_scope": "경기도",
+   "code": "4159000000",
+   "via": "4100000000"
+  },
+  {
+   "key": "만세구",
+   "name": "만세구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "화성시",
+   "sentiment_scope": "경기도",
+   "code": "4159100000",
+   "via": "4100000000"
+  },
+  {
+   "key": "효행구",
+   "name": "효행구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "화성시",
+   "sentiment_scope": "경기도",
+   "code": "4159300000",
+   "via": "4100000000"
+  },
+  {
+   "key": "병점구",
+   "name": "병점구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "화성시",
+   "sentiment_scope": "경기도",
+   "code": "4159500000",
+   "via": "4100000000"
+  },
+  {
+   "key": "동탄구",
+   "name": "동탄구",
+   "level": "gu",
+   "province": "경기도",
+   "parent": "화성시",
+   "sentiment_scope": "경기도",
+   "code": "4159700000",
+   "via": "4100000000"
+  },
+  {
+   "key": "강원특별자치도",
+   "name": "강원특별자치도",
+   "level": "province",
+   "province": "강원특별자치도",
+   "parent": null,
+   "sentiment_scope": "강원특별자치도",
+   "code": "5100000000",
+   "via": null
+  },
+  {
+   "key": "춘천시",
+   "name": "춘천시",
+   "level": "city",
+   "province": "강원특별자치도",
+   "parent": "강원특별자치도",
+   "sentiment_scope": "강원특별자치도",
+   "code": "5111000000",
+   "via": "5100000000"
+  },
+  {
+   "key": "강릉시",
+   "name": "강릉시",
+   "level": "city",
+   "province": "강원특별자치도",
+   "parent": "강원특별자치도",
+   "sentiment_scope": "강원특별자치도",
+   "code": "5115000000",
+   "via": "5100000000"
+  },
+  {
+   "key": "원주시",
+   "name": "원주시",
+   "level": "city",
+   "province": "강원특별자치도",
+   "parent": "강원특별자치도",
+   "sentiment_scope": "강원특별자치도",
+   "code": "5113000000",
+   "via": "5100000000"
+  },
+  {
+   "key": "충청북도",
+   "name": "충청북도",
+   "level": "province",
+   "province": "충청북도",
+   "parent": null,
+   "sentiment_scope": "충청북도",
+   "code": "4300000000",
+   "via": null
+  },
+  {
+   "key": "청주시",
+   "name": "청주시",
+   "level": "city",
+   "province": "충청북도",
+   "parent": "충청북도",
+   "sentiment_scope": "충청북도",
+   "code": "4311000000",
+   "via": "4300000000"
+  },
+  {
+   "key": "상당구",
+   "name": "상당구",
+   "level": "gu",
+   "province": "충청북도",
+   "parent": "청주시",
+   "sentiment_scope": "충청북도",
+   "code": "4311100000",
+   "via": "4300000000"
+  },
+  {
+   "key": "서원구",
+   "name": "서원구",
+   "level": "gu",
+   "province": "충청북도",
+   "parent": "청주시",
+   "sentiment_scope": "충청북도",
+   "code": "4311200000",
+   "via": "4300000000"
+  },
+  {
+   "key": "청원구",
+   "name": "청원구",
+   "level": "gu",
+   "province": "충청북도",
+   "parent": "청주시",
+   "sentiment_scope": "충청북도",
+   "code": "4311400000",
+   "via": "4300000000"
+  },
+  {
+   "key": "흥덕구",
+   "name": "흥덕구",
+   "level": "gu",
+   "province": "충청북도",
+   "parent": "청주시",
+   "sentiment_scope": "충청북도",
+   "code": "4311300000",
+   "via": "4300000000"
+  },
+  {
+   "key": "충주시",
+   "name": "충주시",
+   "level": "city",
+   "province": "충청북도",
+   "parent": "충청북도",
+   "sentiment_scope": "충청북도",
+   "code": "4313000000",
+   "via": "4300000000"
+  },
+  {
+   "key": "제천시",
+   "name": "제천시",
+   "level": "city",
+   "province": "충청북도",
+   "parent": "충청북도",
+   "sentiment_scope": "충청북도",
+   "code": "4315000000",
+   "via": "4300000000"
+  },
+  {
+   "key": "충청남도",
+   "name": "충청남도",
+   "level": "province",
+   "province": "충청남도",
+   "parent": null,
+   "sentiment_scope": "충청남도",
+   "code": "4400000000",
+   "via": null
+  },
+  {
+   "key": "천안시",
+   "name": "천안시",
+   "level": "city",
+   "province": "충청남도",
+   "parent": "충청남도",
+   "sentiment_scope": "충청남도",
+   "code": "4413000000",
+   "via": "4400000000"
+  },
+  {
+   "key": "동남구",
+   "name": "동남구",
+   "level": "gu",
+   "province": "충청남도",
+   "parent": "천안시",
+   "sentiment_scope": "충청남도",
+   "code": "4413100000",
+   "via": "4400000000"
+  },
+  {
+   "key": "서북구",
+   "name": "서북구",
+   "level": "gu",
+   "province": "충청남도",
+   "parent": "천안시",
+   "sentiment_scope": "충청남도",
+   "code": "4413300000",
+   "via": "4400000000"
+  },
+  {
+   "key": "공주시",
+   "name": "공주시",
+   "level": "city",
+   "province": "충청남도",
+   "parent": "충청남도",
+   "sentiment_scope": "충청남도",
+   "code": "4415000000",
+   "via": "4400000000"
+  },
+  {
+   "key": "아산시",
+   "name": "아산시",
+   "level": "city",
+   "province": "충청남도",
+   "parent": "충청남도",
+   "sentiment_scope": "충청남도",
+   "code": "4420000000",
+   "via": "4400000000"
+  },
+  {
+   "key": "논산시",
+   "name": "논산시",
+   "level": "city",
+   "province": "충청남도",
+   "parent": "충청남도",
+   "sentiment_scope": "충청남도",
+   "code": "4423000000",
+   "via": "4400000000"
+  },
+  {
+   "key": "계룡시",
+   "name": "계룡시",
+   "level": "city",
+   "province": "충청남도",
+   "parent": "충청남도",
+   "sentiment_scope": "충청남도",
+   "code": "4425000000",
+   "via": "4400000000"
+  },
+  {
+   "key": "당진시",
+   "name": "당진시",
+   "level": "city",
+   "province": "충청남도",
+   "parent": "충청남도",
+   "sentiment_scope": "충청남도",
+   "code": "4427000000",
+   "via": "4400000000"
+  },
+  {
+   "key": "서산시",
+   "name": "서산시",
+   "level": "city",
+   "province": "충청남도",
+   "parent": "충청남도",
+   "sentiment_scope": "충청남도",
+   "code": "4421000000",
+   "via": "4400000000"
+  },
+  {
+   "key": "전북특별자치도",
+   "name": "전북특별자치도",
+   "level": "province",
+   "province": "전북특별자치도",
+   "parent": null,
+   "sentiment_scope": "전북특별자치도",
+   "code": "5200000000",
+   "via": null
+  },
+  {
+   "key": "전주시",
+   "name": "전주시",
+   "level": "city",
+   "province": "전북특별자치도",
+   "parent": "전북특별자치도",
+   "sentiment_scope": "전북특별자치도",
+   "code": "5211000000",
+   "via": "5200000000"
+  },
+  {
+   "key": "완산구",
+   "name": "완산구",
+   "level": "gu",
+   "province": "전북특별자치도",
+   "parent": "전주시",
+   "sentiment_scope": "전북특별자치도",
+   "code": "5211100000",
+   "via": "5200000000"
+  },
+  {
+   "key": "덕진구",
+   "name": "덕진구",
+   "level": "gu",
+   "province": "전북특별자치도",
+   "parent": "전주시",
+   "sentiment_scope": "전북특별자치도",
+   "code": "5211300000",
+   "via": "5200000000"
+  },
+  {
+   "key": "익산시",
+   "name": "익산시",
+   "level": "city",
+   "province": "전북특별자치도",
+   "parent": "전북특별자치도",
+   "sentiment_scope": "전북특별자치도",
+   "code": "5214000000",
+   "via": "5200000000"
+  },
+  {
+   "key": "군산시",
+   "name": "군산시",
+   "level": "city",
+   "province": "전북특별자치도",
+   "parent": "전북특별자치도",
+   "sentiment_scope": "전북특별자치도",
+   "code": "5213000000",
+   "via": "5200000000"
+  },
+  {
+   "key": "(구)전라남도",
+   "name": "(구)전라남도",
+   "level": "province",
+   "province": "(구)전라남도",
+   "parent": null,
+   "sentiment_scope": "(구)전라남도",
+   "code": "460000",
+   "via": null
+  },
+  {
+   "key": "목포시",
+   "name": "목포시",
+   "level": "city",
+   "province": "(구)전라남도",
+   "parent": "(구)전라남도",
+   "sentiment_scope": "(구)전라남도",
+   "code": "1211000000",
+   "via": "1200000000"
+  },
+  {
+   "key": "순천시",
+   "name": "순천시",
+   "level": "city",
+   "province": "(구)전라남도",
+   "parent": "(구)전라남도",
+   "sentiment_scope": "(구)전라남도",
+   "code": "1215000000",
+   "via": "1200000000"
+  },
+  {
+   "key": "광양시",
+   "name": "광양시",
+   "level": "city",
+   "province": "(구)전라남도",
+   "parent": "(구)전라남도",
+   "sentiment_scope": "(구)전라남도",
+   "code": "1219000000",
+   "via": "1200000000"
+  },
+  {
+   "key": "여수시",
+   "name": "여수시",
+   "level": "city",
+   "province": "(구)전라남도",
+   "parent": "(구)전라남도",
+   "sentiment_scope": "(구)전라남도",
+   "code": "1213000000",
+   "via": "1200000000"
+  },
+  {
+   "key": "경상북도",
+   "name": "경상북도",
+   "level": "province",
+   "province": "경상북도",
+   "parent": null,
+   "sentiment_scope": "경상북도",
+   "code": "4700000000",
+   "via": null
+  },
+  {
+   "key": "포항시",
+   "name": "포항시",
+   "level": "city",
+   "province": "경상북도",
+   "parent": "경상북도",
+   "sentiment_scope": "경상북도",
+   "code": "4711000000",
+   "via": "4700000000"
+  },
+  {
+   "key": "포항시 남구",
+   "name": "남구",
+   "level": "gu",
+   "province": "경상북도",
+   "parent": "포항시",
+   "sentiment_scope": "경상북도",
+   "code": "4711100000",
+   "via": "4700000000"
+  },
+  {
+   "key": "포항시 북구",
+   "name": "북구",
+   "level": "gu",
+   "province": "경상북도",
+   "parent": "포항시",
+   "sentiment_scope": "경상북도",
+   "code": "4711300000",
+   "via": "4700000000"
+  },
+  {
+   "key": "구미시",
+   "name": "구미시",
+   "level": "city",
+   "province": "경상북도",
+   "parent": "경상북도",
+   "sentiment_scope": "경상북도",
+   "code": "4719000000",
+   "via": "4700000000"
+  },
+  {
+   "key": "경산시",
+   "name": "경산시",
+   "level": "city",
+   "province": "경상북도",
+   "parent": "경상북도",
+   "sentiment_scope": "경상북도",
+   "code": "4729000000",
+   "via": "4700000000"
+  },
+  {
+   "key": "안동시",
+   "name": "안동시",
+   "level": "city",
+   "province": "경상북도",
+   "parent": "경상북도",
+   "sentiment_scope": "경상북도",
+   "code": "4717000000",
+   "via": "4700000000"
+  },
+  {
+   "key": "김천시",
+   "name": "김천시",
+   "level": "city",
+   "province": "경상북도",
+   "parent": "경상북도",
+   "sentiment_scope": "경상북도",
+   "code": "4715000000",
+   "via": "4700000000"
+  },
+  {
+   "key": "경상남도",
+   "name": "경상남도",
+   "level": "province",
+   "province": "경상남도",
+   "parent": null,
+   "sentiment_scope": "경상남도",
+   "code": "4800000000",
+   "via": null
+  },
+  {
+   "key": "창원시",
+   "name": "창원시",
+   "level": "city",
+   "province": "경상남도",
+   "parent": "경상남도",
+   "sentiment_scope": "경상남도",
+   "code": "4812000000",
+   "via": "4800000000"
+  },
+  {
+   "key": "마산합포구",
+   "name": "마산합포구",
+   "level": "gu",
+   "province": "경상남도",
+   "parent": "창원시",
+   "sentiment_scope": "경상남도",
+   "code": "4812500000",
+   "via": "4800000000"
+  },
+  {
+   "key": "마산회원구",
+   "name": "마산회원구",
+   "level": "gu",
+   "province": "경상남도",
+   "parent": "창원시",
+   "sentiment_scope": "경상남도",
+   "code": "4812700000",
+   "via": "4800000000"
+  },
+  {
+   "key": "성산구",
+   "name": "성산구",
+   "level": "gu",
+   "province": "경상남도",
+   "parent": "창원시",
+   "sentiment_scope": "경상남도",
+   "code": "4812300000",
+   "via": "4800000000"
+  },
+  {
+   "key": "의창구",
+   "name": "의창구",
+   "level": "gu",
+   "province": "경상남도",
+   "parent": "창원시",
+   "sentiment_scope": "경상남도",
+   "code": "4812100000",
+   "via": "4800000000"
+  },
+  {
+   "key": "진해구",
+   "name": "진해구",
+   "level": "gu",
+   "province": "경상남도",
+   "parent": "창원시",
+   "sentiment_scope": "경상남도",
+   "code": "4812900000",
+   "via": "4800000000"
+  },
+  {
+   "key": "양산시",
+   "name": "양산시",
+   "level": "city",
+   "province": "경상남도",
+   "parent": "경상남도",
+   "sentiment_scope": "경상남도",
+   "code": "4833000000",
+   "via": "4800000000"
+  },
+  {
+   "key": "거제시",
+   "name": "거제시",
+   "level": "city",
+   "province": "경상남도",
+   "parent": "경상남도",
+   "sentiment_scope": "경상남도",
+   "code": "4831000000",
+   "via": "4800000000"
+  },
+  {
+   "key": "진주시",
+   "name": "진주시",
+   "level": "city",
+   "province": "경상남도",
+   "parent": "경상남도",
+   "sentiment_scope": "경상남도",
+   "code": "4817000000",
+   "via": "4800000000"
+  },
+  {
+   "key": "김해시",
+   "name": "김해시",
+   "level": "city",
+   "province": "경상남도",
+   "parent": "경상남도",
+   "sentiment_scope": "경상남도",
+   "code": "4825000000",
+   "via": "4800000000"
+  },
+  {
+   "key": "통영시",
+   "name": "통영시",
+   "level": "city",
+   "province": "경상남도",
+   "parent": "경상남도",
+   "sentiment_scope": "경상남도",
+   "code": "4822000000",
+   "via": "4800000000"
+  },
+  {
+   "key": "제주특별자치도",
+   "name": "제주특별자치도",
+   "level": "city",
+   "province": "제주도",
+   "parent": "제주도",
+   "sentiment_scope": "제주특별자치도",
+   "code": "5000000000",
+   "via": null
+  },
+  {
+   "key": "기타지방",
+   "name": "기타지방",
+   "level": "agg",
+   "province": null,
+   "parent": null,
+   "sentiment_scope": "기타지방",
+   "code": "4A0000",
+   "via": null
+  }
+ ],
+ "sentiment_codes": {
+  "강원특별자치도": "5100000000",
+  "경기도": "4100000000",
+  "경상남도": "4800000000",
+  "경상북도": "4700000000",
+  "대구광역시": "2700000000",
+  "대전광역시": "3000000000",
+  "부산광역시": "2600000000",
+  "서울특별시": "1100000000",
+  "세종특별자치시": "3600000000",
+  "울산광역시": "3100000000",
+  "인천광역시": "2800000000",
+  "전국": "0000000000",
+  "전남광주통합특별시": "1200000000",
+  "전북특별자치도": "5200000000",
+  "제주특별자치도": "5000000000",
+  "충청남도": "4400000000",
+  "충청북도": "4300000000"
+ },
+ "sentiment_proxy": {
+  "(구)광주광역시": "전국",
+  "(구)전라남도": "전국",
+  "5개광역시": "전국",
+  "6개광역시": "전국",
+  "강남11개구": "서울특별시",
+  "강북14개구": "서울특별시",
+  "기타지방": "전국",
+  "수도권": "전국"
+ }
+}
