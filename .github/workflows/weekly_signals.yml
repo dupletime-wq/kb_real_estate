@@ -1,7 +1,8 @@
 name: weekly-signals
 
-# Reads the newest KB weekly data from the data hub, records the buy / sell signals and the region ranking, and reports what changed
-# (the run's summary page). Records go to the `signal-data` branch, never to the default branch. No secrets are used and no raw KB data
+# Reads the newest KB weekly data from the data hub, records the buy / sell signals and the region ranking, trains the forecast engine on the
+# whole country and writes the Seoul / Gyeonggi results the app shows, and reports what changed (the run's summary page). Both go to the
+# `signal-data` branch, never to the default branch. No secrets are used and no raw KB data
 # is stored. It runs daily because KB's publication day is not fixed here; when the newest week is already recorded it makes one request
 # and stops. A failed run (for example the unofficial hub API changed) is what GitHub notifies about.
 #
@@ -10,10 +11,25 @@ on:
   schedule:
     - cron: "17 2 * * *"   # 11:17 KST
   workflow_dispatch:
+  push:
+    branches: [main]   # a merged change to the pipeline is applied at once
+    paths:
+      - ".github/workflows/weekly_signals.yml"
+      - "scripts/update_signals.py"
+      - "kbforecast/engine.py"
+      - "kbforecast/features.py"
+      - "kbforecast/signals.py"
+      - "kbforecast/snapshot.py"
+      - "kbforecast/hub*.py"
+      - "kbforecast/hub_regions.json"
   pull_request:
     paths:
       - ".github/workflows/weekly_signals.yml"
       - "scripts/update_signals.py"
+      - "kbforecast/engine.py"
+      - "kbforecast/features.py"
+      - "kbforecast/signals.py"
+      - "kbforecast/snapshot.py"
       - "kbforecast/hub*.py"
       - "kbforecast/hub_regions.json"
 
@@ -52,17 +68,18 @@ jobs:
           fi
       - name: Update signals
         run: |
-          args=(--log-dir data/signal_log --history signal_log --summary "$GITHUB_STEP_SUMMARY")
+          args=(--log-dir data/signal_log --history signal_log --snapshot data/latest.json --summary "$GITHUB_STEP_SUMMARY")
           if [ "$PUBLISH" != "true" ]; then args+=(--dry-run); fi
           python scripts/update_signals.py "${args[@]}"
       - name: Publish to the signal-data branch
         if: env.PUBLISH == 'true'
         run: |
           cd data
-          [ -d signal_log ] || { echo "nothing to publish"; exit 0; }
+          if [ ! -d signal_log ] && [ ! -f latest.json ]; then echo "nothing to publish"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A signal_log
+          if [ -d signal_log ]; then git add -A signal_log; fi
+          if [ -f latest.json ]; then git add latest.json; fi
           if git diff --cached --quiet; then echo "nothing new to publish"; exit 0; fi
           git commit -m "Weekly signals: run ${GITHUB_RUN_ID}"
           git push origin HEAD:signal-data

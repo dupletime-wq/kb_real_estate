@@ -15,7 +15,7 @@ import streamlit as st
 from kbforecast.engine import ENGINE_VERSION, EngineFit, fit_engine, forecast_region, recommended_workers, validation_summary
 from kbforecast.hub import HubData, HubReport, extend_kb_panel, fetch_hub
 from kbforecast.hub_panel import load_hub_panel
-from kbforecast import downturn, indicator_signals, selection, signals
+from kbforecast import downturn, indicator_signals, light_view, selection, signals
 from kbforecast.timing import SELL, observed_prices, turning_alerts
 from kbforecast.indicators import IndicatorResult, evaluate_indicators
 from kbforecast.kb_panel import KBPanel, parse_kb_panel, seoul_region_keys
@@ -787,6 +787,12 @@ def main() -> None:
     st.set_page_config(page_title=APP_TITLE, page_icon="KB", layout="wide")
     _style()
     st.title(APP_TITLE)
+    with st.sidebar:
+        mode = st.radio("화면", ("간단 (서울·경기)", "상세 분석 (전국, 수 분 걸림)"), key="mode",
+                        help="간단 화면은 매주 미리 계산한 결과를 보여 줍니다. 상세 분석은 이 서버에서 전국 자료로 모델을 학습합니다.")
+    if mode.startswith("간단"):
+        light_view.render()
+        return
     st.markdown(
         """
         <div class="app-note">
