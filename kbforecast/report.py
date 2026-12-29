@@ -16,11 +16,12 @@ VALIDATION_COLUMNS = (
 )
 
 
-def validation_table(fit: EngineFit, region: str, seoul: tuple[str, ...], horizons: tuple[int, ...]) -> tuple[pd.DataFrame, list[str]]:
-    """(full table with display names, display columns that exist). Missing columns are skipped instead of raising."""
+def validation_table(fit: EngineFit, region: str, seoul: tuple[str, ...], horizons: tuple[int, ...], national: pd.DataFrame | None = None) -> tuple[pd.DataFrame, list[str]]:
+    """(full table with display names, display columns that exist). Missing columns are skipped instead of raising.
+    `national`: rows for the whole panel computed elsewhere, for a fit that holds only part of it."""
     frames = []
     for label, regions in ((f"{region} (선택 지역)", (region,)), ("서울 28개 지역 평균", seoul), ("전국 패널 전체", None)):
-        v = validation_summary(fit, regions, horizons=tuple(h for h in horizons if h in fit.anchors))
+        v = national if regions is None and national is not None else validation_summary(fit, regions, horizons=tuple(h for h in horizons if h in fit.anchors))
         if not v.empty:
             frames.append(v.assign(대상=label))
     if not frames:

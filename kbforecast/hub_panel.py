@@ -68,9 +68,15 @@ def load_hub_panel(get: Getter | None = None, spec: dict | None = None, workers:
     spec = spec or json.loads(REGIONS.read_text(encoding="utf-8"))
     get = full_history(get or http_getter())
     regions = spec["regions"]
+    codes = spec["sentiment_codes"]
+    jobs = [(key, scope) for key in SENTIMENT_ENDPOINTS for scope in codes]
+    # everything is asked for at once: one full-history price response takes over ten seconds
+    with ThreadPoolExecutor(max_workers=len(PRICE_KINDS)) as outer, ThreadPoolExecutor(max_workers=workers) as pool:
+        price_jobs = {name: outer.submit(_fetch_kind, get, kind, regions, workers) for name, kind in PRICE_KINDS.items()}
+        fetched = dict(zip(jobs, pool.map(lambda job: _fetch_scope(get, job[0], codes[job[1]]), jobs)))
     frames, observed = {}, {}
-    for name, kind in PRICE_KINDS.items():
-        nodes = _fetch_kind(get, kind, regions, workers)
+    for name in PRICE_KINDS:
+        nodes = price_jobs[name].result()
         missing = [r["key"] for r in regions if r["code"] not in nodes]
         if missing:
             raise HubError(f"허브에 없는 지역 {len(missing)}개({', '.join(missing[:5])}). 행정구역 개편이면 지역 매핑을 다시 만들어야 합니다.")
@@ -87,10 +93,6 @@ def load_hub_panel(get: Getter | None = None, spec: dict | None = None, workers:
     if latest < MIN_COVERAGE:
         raise HubError(f"마지막 주({end.date()}) 자료가 있는 지역이 {latest:.0%}뿐입니다")
 
-    codes = spec["sentiment_codes"]
-    jobs = [(key, scope) for key in SENTIMENT_ENDPOINTS for scope in codes]
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        fetched = dict(zip(jobs, pool.map(lambda job: _fetch_scope(get, job[0], codes[job[1]]), jobs)))
     sentiment = {}
     for key in SENTIMENT_ENDPOINTS:
         columns = {scope: fetched[(key, scope)] for scope in codes}

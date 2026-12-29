@@ -1,10 +1,10 @@
 """Weekly unattended run: read the newest KB data from the data hub, record signals and region ranking, report what changed.
 
-    python scripts/update_signals.py --log-dir data/signal_log --history signal_log [--snapshot data/latest.json] [--summary summary.md] [--dry-run]
+    python scripts/update_signals.py --log-dir data/signal_log --history signal_log [--bundle data/bundle.npz] [--summary summary.md] [--dry-run]
 
-Nothing is downloaded beyond one request when the newest week is already recorded (and the snapshot, if asked for, is current). No workbook
-or key is needed. Raw KB data is not saved. With --snapshot the engine is trained on the whole country and the Seoul / Gyeonggi results the
-app shows are written there.
+Nothing is downloaded beyond one request when the newest week is already recorded (and the bundle, if asked for, is current). No workbook
+or key is needed. Raw KB data is not saved. With --bundle the sale and jeonse engines are trained on the whole country and what the app
+needs to draw its Seoul / Gyeonggi screen is written there (kbforecast/bundle.py).
 """
 from __future__ import annotations
 
@@ -16,10 +16,11 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kbforecast import hub, hub_panel, selection, signals, snapshot  # noqa: E402
+from kbforecast import bundle, downturn, hub, hub_panel, selection, signals  # noqa: E402
 from kbforecast.engine import fit_engine, recommended_workers  # noqa: E402
 from kbforecast.kb_panel import KBPanel, _monday  # noqa: E402
 from kbforecast.overlay import load_base_rate, load_cd91  # noqa: E402
+from kbforecast.stat_validation import forward_status, run_family  # noqa: E402
 
 STALE_DAYS = 24
 
@@ -63,9 +64,12 @@ def report(kb: KBPanel, table: pd.DataFrame, ranked: pd.DataFrame, dirs: list[Pa
     return "\n".join(lines) + "\n"
 
 
-def make_snapshot(kb: KBPanel, table: pd.DataFrame) -> dict:
-    fit = fit_engine(kb, rate=load_base_rate(None), cd=load_cd91(None), workers=recommended_workers())
-    return snapshot.build(kb, fit, table)
+def make_bundle(kb: KBPanel, table: pd.DataFrame, path: Path) -> None:
+    fits = {"sale": fit_engine(kb, rate=load_base_rate(None), cd=load_cd91(None), workers=recommended_workers()),
+            "jeonse": fit_engine(kb.swap_target(), target="jeonse", workers=recommended_workers())}
+    family = {target: run_family(fit, kb, target) for target, fit in fits.items()}
+    bundle.write(path, kb, fits, table, family, downturn.evaluate_flags(kb, downturn.downturn_flags(kb)),
+                 forward_status(Path(__file__).resolve().parents[1] / "forecast_log", kb))
 
 
 def main(argv: list[str] | None = None, get: hub.Getter | None = None, today: pd.Timestamp | None = None) -> int:
@@ -73,7 +77,7 @@ def main(argv: list[str] | None = None, get: hub.Getter | None = None, today: pd
     ap.add_argument("--log-dir", type=Path, required=True, help="where new records are written")
     ap.add_argument("--history", type=Path, action="append", default=[], help="older records to compare with (read only)")
     ap.add_argument("--summary", type=Path, help="append the markdown report to this file")
-    ap.add_argument("--snapshot", type=Path, help="train the engine and write the Seoul / Gyeonggi results here")
+    ap.add_argument("--bundle", type=Path, help="train the engines and write what the app's Seoul / Gyeonggi screen needs here")
     ap.add_argument("--dry-run", action="store_true", help="compute and report even if already recorded; write no record")
     args = ap.parse_args(argv)
     get = get or hub.http_getter()
@@ -82,7 +86,7 @@ def main(argv: list[str] | None = None, get: hub.Getter | None = None, today: pd
     today = today or pd.Timestamp.now().normalize()
     if (today - week).days > STALE_DAYS:
         print(f"::warning::KB 데이터허브의 최신 주가 {week.date()}로 오래됐습니다. API가 바뀌었는지 확인하세요.")
-    fresh = args.snapshot is None or snapshot.is_current(args.snapshot, week)
+    fresh = args.bundle is None or bundle.is_current(args.bundle, week)
     if recorded(week, dirs) and fresh and not args.dry_run:
         text = f"## KB 주간 신호\n\n새 자료가 없습니다. {week.date()} 주는 이미 기록돼 있습니다.\n"
     else:
@@ -90,8 +94,8 @@ def main(argv: list[str] | None = None, get: hub.Getter | None = None, today: pd
         table = signals.signal_table(kb)
         ranked = selection.ranking(kb, table.loc[signals.training_regions(kb)])
         text = report(kb, table, ranked, dirs)
-        if args.snapshot:
-            snapshot.write(make_snapshot(kb, table), args.snapshot)
+        if args.bundle:
+            make_bundle(kb, table, args.bundle)
             text += f"\n앱에 보여 줄 서울·경기 결과를 만들었습니다 (기준일 {kb.sale.index.max().date()}).\n"
         if not args.dry_run:
             print(signals.write_signal_log(table, kb, args.log_dir)[1])
