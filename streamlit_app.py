@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import hashlib
+import json
 import pickle
 import time
 from typing import Any
@@ -9,13 +10,14 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
+import requests
 from plotly.subplots import make_subplots
 import streamlit as st
 
 from kbforecast.engine import ENGINE_VERSION, EngineFit, fit_engine, forecast_region, recommended_workers, validation_summary
 from kbforecast.hub import HubData, HubReport, extend_kb_panel, fetch_hub
-from kbforecast.hub_panel import load_hub_panel
-from kbforecast import downturn, indicator_signals, light_view, selection, signals
+from kbforecast.hub_panel import REGIONS as HUB_REGIONS, load_hub_panel
+from kbforecast import bundle, downturn, indicator_signals, selection, signals
 from kbforecast.timing import SELL, observed_prices, turning_alerts
 from kbforecast.indicators import IndicatorResult, evaluate_indicators
 from kbforecast.kb_panel import KBPanel, parse_kb_panel, seoul_region_keys
@@ -27,6 +29,7 @@ from kbforecast.stat_validation import display_table, forward_status, run_family
 from kbforecast.overlay import RateSeries, load_base_rate, load_cd91, scenario_adjustments
 
 APP_TITLE = "KB 부동산 시세 예측 대시보드"
+BUNDLE_URL = "https://raw.githubusercontent.com/dupletime-wq/kb_real_estate/app-bundle/bundle.npz"
 CACHE_DIR = Path(".cache")
 HUB_TTL_SECONDS = 6 * 3600
 HORIZONS = (13, 26, 52, 104)
@@ -47,6 +50,25 @@ def load_panel(file_bytes: bytes) -> KBPanel:
 def load_latest_panel() -> KBPanel:
     """The whole weekly panel straight from the KB data hub, shared by every visitor for six hours. Errors are not cached."""
     return load_hub_panel()
+
+
+@st.cache_data(show_spinner=False, ttl=6 * 3600)
+def load_view_panel() -> KBPanel:
+    """The Seoul / Gyeonggi part of the weekly panel from the data hub (about a third of the requests of the whole panel)."""
+    return load_hub_panel(spec=bundle.view_spec(json.loads(HUB_REGIONS.read_text(encoding="utf-8"))))
+
+
+@st.cache_data(show_spinner=False, ttl=3600)
+def load_bundle_bytes() -> bytes:
+    """This week's nationwide fit, as published by the weekly run. Errors are not cached."""
+    response = requests.get(BUNDLE_URL, timeout=30)
+    response.raise_for_status()
+    return response.content
+
+
+@st.cache_data(show_spinner=False, ttl=3600)
+def read_bundle(content: bytes, _kb: KBPanel, fingerprint: str) -> bundle.Bundle:
+    return bundle.read(content, _kb)
 
 
 @st.cache_data(show_spinner=False, ttl=24 * 3600)
@@ -459,11 +481,13 @@ def _indicator_tab(series: pd.Series, horizon: int) -> None:
     st.plotly_chart(make_technical_chart(series, ind), width="stretch")
 
 
-def _statistics_section(fit: EngineFit, kb: KBPanel) -> None:
+def _statistics_section(fit: EngineFit, kb: KBPanel, pre: bundle.Bundle | None = None) -> None:
     """Fixed family of comparisons with block sign-flip p-values, Holm correction and 95% intervals (a walk-forward backtest, not a forward result)."""
     target = fit.settings.get("target", "sale")
     store = st.session_state.setdefault("stat_family", {})
     key = (fit.kb_fingerprint, str(fit.last_date), target, ENGINE_VERSION)
+    if pre is not None:  # these compare errors pooled over the whole country
+        store[key] = pre.family[target]
     if key not in store:
         with st.spinner("통계 검증을 계산하는 중입니다."):
             store[key] = run_family(fit, kb, target)
@@ -473,7 +497,7 @@ def _statistics_section(fit: EngineFit, kb: KBPanel) -> None:
         "아래는 **과거 자료를 시점마다 다시 학습해 맞혀 본 백테스트**입니다. 모델·보정·후보를 같은 자료로 연구하며 골랐으므로 선택 편향이 있고, "
         "실제 미래 예측의 성적(전향 검증)이 아닙니다."
     )
-    info = forward_status("forecast_log", kb)
+    info = forward_status("forecast_log", kb) if pre is None else pre.forward
     st.caption(f"전향 검증(기록한 예측의 실제 결과): 기록 {info['logged']:,}행 중 결과가 확정된 행 {info['matured']:,}개, 원점 {info['origins']}개. "
                + ("확정된 결과가 없어 아직 보여 드릴 성적이 없습니다." if not info["matured"] else "별도로 `scripts/forecast_log.py score`로 집계합니다."))
     shown = display_table(frame)
@@ -490,9 +514,10 @@ def _statistics_section(fit: EngineFit, kb: KBPanel) -> None:
     )
 
 
-def _validation_tab(fit: EngineFit, kb: KBPanel, region: str, horizon: int) -> None:
+def _validation_tab(fit: EngineFit, kb: KBPanel, region: str, horizon: int, pre: bundle.Bundle | None = None) -> None:
     seoul = tuple(sorted(seoul_region_keys(kb.hierarchy)))
-    table, cols = validation_table(fit, region, seoul, HORIZONS)
+    national = None if pre is None else pre.national[fit.settings.get("target", "sale")]
+    table, cols = validation_table(fit, region, seoul, HORIZONS, national)
     if table.empty:
         st.info("검증 결과가 없습니다.")
         return
@@ -500,7 +525,7 @@ def _validation_tab(fit: EngineFit, kb: KBPanel, region: str, horizon: int) -> N
         table[cols], width="stretch", hide_index=True,
         column_config={c: st.column_config.NumberColumn(format="%.2f") for c in cols[3:]} | {"구간 적중률": st.column_config.NumberColumn(format="%.1f%%")},
     )
-    _statistics_section(fit, kb)
+    _statistics_section(fit, kb, pre)
     if fit.overlay:
         seoul_rows = table[(table["대상"] == "서울 28개 지역 평균") & table["raw_model_MAE_pp"].notna()].copy() if "raw_model_MAE_pp" in table else table.iloc[0:0]
         if not seoul_rows.empty:
@@ -572,10 +597,12 @@ def _rank_tab(fit: EngineFit, kb: KBPanel, horizon: int) -> None:
 
 
 # ----------------------------------------------------------------------------- main
-def show_trade_signal(kb: KBPanel, region: str) -> None:
+def show_trade_signal(kb: KBPanel, region: str, precomputed: pd.DataFrame | None = None) -> None:
     """Buy / sell verdict of the two rules of kbforecast/signals.py, with what they did on 2019-2026."""
     store = st.session_state.setdefault("trade_signals", {})
     key = (kb.fingerprint, str(kb.sale.index.max()), signals.RULE)
+    if precomputed is not None:  # the model rule is trained on the whole country, which a capital-only panel cannot redo
+        store[key] = precomputed
     if key not in store:
         store[key] = signals.signal_table(kb)
     table = store[key]
@@ -600,7 +627,7 @@ def show_trade_signal(kb: KBPanel, region: str) -> None:
                f"계속 보유 연 {t['always_hold']['annual_pct']:.1f}%. 평균 최대 낙폭은 {t['model']['max_drawdown_pct']:.0f}% · {t['price_only']['max_drawdown_pct']:.0f}% 대 "
                f"{t['always_hold']['max_drawdown_pct']:.0f}%. **이득은 대부분 2022–2023년 급락을 피한 데서 나왔고**, 2012–2018년에는 보유와 거의 같았습니다. 통계적으로 확정된 우위가 아닙니다. "
                "지수 기준이라 실거래가·세금·대출은 반영하지 않습니다. 아래 주간 '실험 신호'는 같은 검증에서 계속 보유보다 낮았습니다(연 1.6%).")
-    show_selection(kb, region, table)
+    show_selection(kb, region, table, capital_only=precomputed is not None)
     with st.expander("지표별 신호 (이동평균 · MACD · TRIX · RSI · 볼린저 등)"):
         listing = indicator_signals.region_table(kb, region)
         holding = int((listing["지금"] == "매수·보유").sum())
@@ -609,7 +636,7 @@ def show_trade_signal(kb: KBPanel, region: str) -> None:
                      column_config={c: st.column_config.NumberColumn(format="%.1f") for c in ("검증 연수익(%)", "최대 낙폭(%)", "싸게 되산 비율(%)")})
         st.caption("참고용입니다. 설정은 2009–2018년에서 고르고 2019–2026년 시·구에서 채점했습니다(계속 보유 연 2.6%, 낙폭 13%). 가격 규칙보다 통계적으로 나은 지표는 없었습니다. "
                    "RSI·볼린저를 '과열이면 매도'로 읽는 방식은 두 기간 모두 손해여서 뺐고, 차트의 표준 MACD(12·26·9)·TRIX 교차는 너무 자주 뒤집혀 거래비용을 빼면 수익이 거의 없었습니다.")
-    with st.expander("전국 신호 현황"):
+    with st.expander("전국 신호 현황" if precomputed is None else "서울·경기 신호 현황"):
         view = table.loc[signals.training_regions(kb)].copy()
         view["판정"] = view.apply(signals.verdict, axis=1)
         st.write(" · ".join(f"{k} {v}곳" for k, v in view["판정"].value_counts().items()))
@@ -621,7 +648,7 @@ def show_trade_signal(kb: KBPanel, region: str) -> None:
                                    "가격 전환일": pd.to_datetime(recent["price_since"]).dt.date.to_numpy()}), width="stretch", hide_index=True)
 
 
-def show_selection(kb: KBPanel, region: str, table: pd.DataFrame) -> None:
+def show_selection(kb: KBPanel, region: str, table: pd.DataFrame, capital_only: bool = False) -> None:
     """Where to buy: the region's place in the 26-week ranking, and the current top fifth."""
     store = st.session_state.setdefault("selection", {})
     key = (kb.fingerprint, str(kb.sale.index.max()))
@@ -632,7 +659,8 @@ def show_selection(kb: KBPanel, region: str, table: pd.DataFrame) -> None:
         row = ranked.loc[region]
         st.write(f"**지역 선택** · 최근 26주 매매지수 {row['sale_pct']:+.1f}% · 시·구 {len(ranked)}곳 중 {row['rank']}위" + (" · **상위 20%**" if row["top"] else ""))
     with st.expander("어디를 살까: 최근 26주 상승률 상위 지역"):
-        group = st.radio("권역", selection.GROUPS, horizontal=True, key="selection_group")
+        groups = ("전체", "서울") if capital_only else selection.GROUPS
+        group = st.radio("권역", groups, horizontal=True, key="selection_group_capital" if capital_only else "selection_group")
         pool = ranked if group == "전체" else ranked[ranked["area"].isin(["서울", "수도권"] if group == "수도권" else [group])]
         top = pool.head(max(1, round(len(pool) * selection.TOP_SHARE)))
         st.dataframe(pd.DataFrame({"지역": top.index, "26주 매매(%)": top["sale_pct"].to_numpy(), "26주 전세(%)": top["jeonse_pct"].to_numpy(), "매수·매도 판정": top["verdict"].to_numpy()}),
@@ -643,6 +671,10 @@ def show_selection(kb: KBPanel, region: str, table: pd.DataFrame) -> None:
             st.caption(f"검증(월간 지수, 시·구 2009~2026): 상위 20% 지역은 이후 1년 동안 평균 지역보다 연 {monthly['excess_pct_per_year']:+.1f}%p 더 올랐고 "
                        f"{monthly['years_top_beats_average']}개 해에서 앞섰습니다. 2021·2022년처럼 시장이 꺾이는 해에는 뒤졌습니다. "
                        "조사 기반 KB 지수라 실거래에서는 효과가 더 작을 수 있습니다. 매년 갈아타면 거래비용과 단기 양도세가 이익을 넘을 수 있으니, 살 지역을 고를 때 쓰세요.")
+            if capital_only:
+                capital = result["robustness_posthoc_city_gu"]["momentum"]["group capital_area_only"]
+                st.caption(f"위 순위는 서울·경기 안의 순위입니다. 수도권 안에서만 골랐을 때의 검증 효과는 더 작습니다: 연 {capital['excess_pct_per_year']:+.1f}%p "
+                           f"({capital['years_top_beats_average']}개 해에서 앞섬, 결과를 본 뒤 나눠 본 참고값).")
 
 
 def show_timing(kb: KBPanel, region: str) -> None:
@@ -711,13 +743,13 @@ def relative_momentum_path(kb: KBPanel, fit: EngineFit, region: str) -> pd.DataF
     return candidate_path(candidate, region)
 
 
-def show_downturn_flag(kb: KBPanel, fit: EngineFit, region: str, horizon: int) -> None:
+def show_downturn_flag(kb: KBPanel, fit: EngineFit, region: str, horizon: int, record: dict | None = None) -> None:
     """Warning level of the region next to the forecast: a rule on the data up to the origin, never an input of the forecast."""
     store = st.session_state.setdefault("downturn", {})
     key = (kb.fingerprint, str(kb.sale.index.max()), ENGINE_VERSION)
     if key not in store:
         flags = downturn.downturn_flags(kb)
-        store[key] = (flags, downturn.evaluate_flags(kb, flags))
+        store[key] = (flags, record or downturn.evaluate_flags(kb, flags))
     flags, evaluated = store[key]
     last = flags.index.get_level_values("date").max()
     if (last, region) not in flags.index:
@@ -738,7 +770,7 @@ def show_downturn_flag(kb: KBPanel, fit: EngineFit, region: str, horizon: int) -
                       f"'상승 중' 기준일끼리 2단계와 그 외를 비교하면 이후 26주 하락 비율이 {evaluated['flagged_fell_pct']:.0f}% 대 {evaluated['others_fell_pct']:.0f}%였지만 검정에서 유의하지 않아(부호반전 p={test['p']:.2f}, 검정 표본 {evaluated['test_dates']}개 기준일) 근거가 약합니다. ")
                    + "예측값에는 반영하지 않았고 참고 신호입니다. 규칙은 결과를 보기 전에 고정했고 이후 조정하지 않았습니다.")
     cur = flags.xs(last, level="date")
-    with st.expander("전국 경고 현황"):
+    with st.expander("전국 경고 현황" if record is None else "서울·경기 경고 현황"):
         st.write(" · ".join(f"{downturn.LEVELS[k]} {int((cur['level'] == k).sum())}개" for k in sorted(downturn.LEVELS)))
         hot = cur[cur["level"] >= 2].assign(지역=lambda x: x.index, 단계=lambda x: x["label"], **{"최근 13주(%)": lambda x: x["r13"] * 100})
         if horizon in fit.anchors:
@@ -783,15 +815,138 @@ def show_relative_momentum(kb: KBPanel, fit: EngineFit, region: str, horizon: in
     st.caption("서울·경기의 104주 상대 모멘텀으로 기본 예측을 보정한 실험값입니다. 차트와 예측구간은 기본 모델 기준입니다.")
 
 
+def _warn_stale_rates(kb: KBPanel, rate: RateSeries | None, cd: RateSeries | None, hint: str = "ECOS 인증키를 넣으면 최신 자료로 갱신됩니다") -> None:
+    stale = [name for name, series in (("기준금리", rate), ("CD91", cd)) if series is not None and series.known_through < kb.last_date]
+    if stale:
+        st.sidebar.warning(f"{', '.join(stale)} 자료가 지수 기준일보다 오래되어 그 이후 금리 변화는 보정에 들어가지 않습니다 ({hint}).")
+
+
+def render_results(kb: KBPanel, fit: EngineFit, region: str, horizon: int, target: str, target_label: str, rate: RateSeries | None,
+                   cd: RateSeries | None, source_name: str, pre: bundle.Bundle | None = None) -> None:
+    """Metrics, charts and tabs for one region. `pre` is set on the precomputed Seoul / Gyeonggi screen."""
+    series = _series(kb, target, region)
+    latest = float(series.iloc[-1])
+    prev13 = float(series.iloc[-14]) if len(series) > 14 else np.nan
+    prev52 = float(series.iloc[-53]) if len(series) > 53 else np.nan
+    top = st.columns(4)
+    top[0].metric("최근 기준일", str(series.index.max().date()), help=f"데이터 시작: {series.index.min().date()}")
+    top[1].metric("분석 지역 수", f"{kb.sale.shape[1]:,}개")
+    top[2].metric("최근 지수", _format_value(latest, 2))
+    top[3].metric("13주 변화율", _format_pct((latest / prev13 - 1) * 100, 2) if pd.notna(prev13) else "-",
+                  delta=_format_pct((latest / prev52 - 1) * 100, 2) if pd.notna(prev52) else None,
+                  help="큰 숫자는 13주 변화율, 델타는 52주 변화율입니다.")
+    st.caption(f"파일 지문: `{kb.fingerprint[:12]}` · 원본: `{source_name}`")
+    st.subheader("주요 권역 최근 변화율")
+    st.plotly_chart(make_comparison_chart(kb), width="stretch")
+
+    st.subheader(f"{region} {target_label} 예측 결과")
+    try:
+        fc = forecast_region(fit, region, horizon)
+    except (ValueError, KeyError) as exc:
+        st.warning(f"이 지역은 예측할 수 없습니다: {exc}")
+        fc = None
+
+    tab_names = ["예측", "예측 근거", "검증", "지역 순위", "기술지표"]
+    tabs = st.tabs(tab_names)
+    with tabs[0]:
+        if fc is None:
+            st.info("데이터 이력이 충분한 다른 지역을 선택해 주세요.")
+        else:
+            end = fc.path.iloc[-1]
+            cols = st.columns(3)
+            cols[0].metric(f"{horizon}주 후 예측 지수", _format_value(end["p50"], 2), delta=_format_pct((end["p50"] / fc.last_value - 1) * 100, 2))
+            cols[1].metric("예측구간 (하단 ~ 상단)", f"{_format_value(end['p10'], 1)} ~ {_format_value(end['p90'], 1)}")
+            cols[2].metric("기준일", str(fc.origin.date()))
+            if target == "sale":
+                show_sale_signals(kb, fit, region, horizon)
+                show_relative_momentum(kb, fit, region, horizon)
+                show_downturn_flag(kb, fit, region, horizon, None if pre is None else pre.downturn)
+            overlay = relative_momentum_path(kb, fit, region) if (target == "sale" and horizon == 104) else None
+            st.plotly_chart(make_forecast_chart(series, fc.path, f"KB {target_label}", overlay), width="stretch")
+            if horizon >= 78:
+                st.warning(
+                    "104주(2년) 예측은 검증 표본이 적습니다(중첩 없는 원점 5개 안팎). 2~4년 뒤에는 '무변화'가 아니라 '과거 평균 상승률'이 현실적인 비교 기준이며, "
+                    "관측값 전용 검증에서 그 기준 대비 개선은 서울 약 18%(평균오차 7.9%p vs 9.7%p), 전국 약 10%(8.6%p vs 9.6%p)이고 전국은 2020년 이후 구간에서 무변화보다 낫지 않았습니다. "
+                    "서울은 과소예측 편향(−2.6%p)도 있습니다. "
+                    + (
+                        "예측구간(목표 90%)은 2014년 이후 검증 전체에서 실제로 서울·전국 모두 약 90% 들어왔지만, 2020–21년 상승기에는 79–86%에 그쳤습니다(검증 탭). "
+                        if target == "sale"
+                        else "예측구간의 실제 적중률은 검증 탭에서 확인하세요(전세는 구간이 넓게 잡혀 목표 90%보다 높게 나옵니다). "
+                    )
+                    + "참고용으로만 보세요."
+                )
+            _overlay_note(fit, region, horizon)
+            _drift_note(fit, region, horizon)
+            _rate_scenario(fit, region, horizon, rate, cd)
+            _four_year_scenarios(series, region)
+            with st.expander("기간별 예측 수익률", expanded=False):
+                st.dataframe(
+                    fc.anchor_table.rename(columns={"h": "기간(주)", "pred_pct": "예측 수익률(%)", "lo_pct": "하단(%)", "hi_pct": "상단(%)"}),
+                    width="stretch", hide_index=True,
+                    column_config={c: st.column_config.NumberColumn(format="%.2f") for c in ("예측 수익률(%)", "하단(%)", "상단(%)")},
+                )
+    with tabs[1]:
+        anchor = min(fit.anchors, key=lambda a: abs(a - horizon))
+        contrib = fit.contributions.get(anchor)
+        if contrib is None or contrib.empty or region not in contrib.index:
+            st.info("이 지역의 기여도 분해를 계산할 수 없습니다.")
+        else:
+            st.markdown(f"**{anchor}주 예측에서 각 정보군이 미친 영향** (선형 모형 절반의 분해, 평균 대비 %p)")
+            st.plotly_chart(make_contribution_chart(contrib.loc[region]), width="stretch")
+            st.caption("양수는 예측을 위로, 음수는 아래로 미는 요인입니다. 블렌드의 다른 절반(트리 모형)은 비선형이라 분해하지 않았습니다.")
+        fig = make_sentiment_chart(kb, region)
+        if fig is not None:
+            st.markdown("**KB 심리지표 (최근 3년, 해당 지역이 속한 권역 기준)**")
+            st.plotly_chart(fig, width="stretch")
+    with tabs[2]:
+        _validation_tab(fit, kb, region, horizon, pre)
+    with tabs[3]:
+        _rank_tab(fit, kb, horizon)
+    with tabs[4]:
+        _indicator_tab(series, horizon)
+
+
+def render_precomputed() -> None:
+    """Seoul / Gyeonggi with every chart, from the weekly nationwide fit: nothing is trained in the app."""
+    try:
+        with st.spinner("이번 주 계산 결과와 서울·경기 자료를 불러오는 중입니다 (처음 한 번 수십 초)."):
+            content = load_bundle_bytes()
+            view = load_view_panel()
+            pre = read_bundle(content, view, view.fingerprint)
+    except Exception as exc:  # noqa: BLE001 - any hub or download problem leaves the nationwide screen available
+        st.error(f"이번 주 계산 결과를 불러오지 못했습니다: {exc}")
+        st.info("저장소의 Actions에서 weekly-signals 실행이 끝났는지 확인하세요. 바로 보려면 왼쪽에서 '전국 분석'을 고르세요 (몇 분 걸립니다).")
+        return
+    kb = pre.kb
+    groups = region_groups(kb)
+    order = [g for g in bundle.PROVINCES if g in groups] + [g for g in groups if g not in bundle.PROVINCES]
+    with st.sidebar:
+        st.header("분석 설정")
+        target_label = st.selectbox("분석 지표", ["매매지수", "전세지수"], index=0, key="pre_target")
+        target = "sale" if target_label == "매매지수" else "jeonse"
+        horizon = st.selectbox("예측 기간", list(HORIZONS), index=1, format_func=lambda v: f"{v}주", key="pre_horizon")
+        group = st.selectbox("권역", order, key="pre_group")
+        region = st.selectbox("지역", groups[group], index=0, key="pre_region")
+    st.caption(f"서울·경기 · 기준일 {kb.last_date.date()} · 매주 전국 자료로 미리 학습한 결과를 씁니다. 여기서는 학습하지 않습니다.")
+    if (pd.Timestamp.now().normalize() - kb.last_date).days > 24:
+        st.warning("계산 결과가 3주 넘게 갱신되지 않았습니다. 저장소의 Actions 실행 기록을 확인하세요.")
+    rate = load_rate(ecos_api_key()) if target == "sale" else None
+    cd = load_cd(ecos_api_key()) if target == "sale" else None
+    _warn_stale_rates(kb, rate, cd, "보정은 주간 실행 때 저장소의 금리 자료로 계산합니다")
+    if target == "sale":
+        show_trade_signal(kb, region, pre.signal_table)
+    render_results(kb, pre.fits[target], region, horizon, target, target_label, rate, cd, "KB 데이터허브", pre)
+
+
 def main() -> None:
     st.set_page_config(page_title=APP_TITLE, page_icon="KB", layout="wide")
     _style()
     st.title(APP_TITLE)
     with st.sidebar:
-        mode = st.radio("화면", ("간단 (서울·경기)", "상세 분석 (전국, 수 분 걸림)"), key="mode",
-                        help="간단 화면은 매주 미리 계산한 결과를 보여 줍니다. 상세 분석은 이 서버에서 전국 자료로 모델을 학습합니다.")
-    if mode.startswith("간단"):
-        light_view.render()
+        mode = st.radio("화면", ("서울·경기 (바로 열림)", "전국 분석 (직접 학습, 수 분)"), key="mode",
+                        help="서울·경기 화면은 매주 전국 자료로 미리 학습한 결과를 씁니다. 전국 분석은 이 서버에서 직접 학습하며 파일을 올릴 수 있습니다.")
+    if mode.startswith("서울"):
+        render_precomputed()
         return
     st.markdown(
         """
@@ -869,98 +1024,14 @@ def main() -> None:
     overlay_on = seoul_overlay and target == "sale"
     rate = load_rate(api_key or ecos_api_key()) if overlay_on else None
     cd = load_cd(api_key or ecos_api_key()) if overlay_on else None
-    stale = [name for name, series in (("기준금리", rate), ("CD91", cd)) if series is not None and series.known_through < kb.last_date]
-    if stale:
-        st.sidebar.warning(
-            f"{', '.join(stale)} 자료가 지수 기준일보다 오래되어 그 이후 금리 변화는 보정에 들어가지 않습니다 "
-            "(ECOS 인증키를 넣으면 최신 자료로 갱신됩니다)."
-        )
+    _warn_stale_rates(kb, rate, cd)
     if target == "sale":  # the buy / sell signals need no model training, so they appear before it
         show_trade_signal(kb, region)
     fit, fit_warnings = get_engine(kb, target, use_macro and bool(api_key), api_key, rate, cd)
     for message in fit_warnings:
         st.sidebar.warning(message)
 
-    series = _series(kb, target, region)
-    latest = float(series.iloc[-1])
-    prev13 = float(series.iloc[-14]) if len(series) > 14 else np.nan
-    prev52 = float(series.iloc[-53]) if len(series) > 53 else np.nan
-    top = st.columns(4)
-    top[0].metric("최근 기준일", str(series.index.max().date()), help=f"데이터 시작: {series.index.min().date()}")
-    top[1].metric("분석 지역 수", f"{kb.sale.shape[1]:,}개")
-    top[2].metric("최근 지수", _format_value(latest, 2))
-    top[3].metric("13주 변화율", _format_pct((latest / prev13 - 1) * 100, 2) if pd.notna(prev13) else "-",
-                  delta=_format_pct((latest / prev52 - 1) * 100, 2) if pd.notna(prev52) else None,
-                  help="큰 숫자는 13주 변화율, 델타는 52주 변화율입니다.")
-    st.caption(f"파일 지문: `{kb.fingerprint[:12]}` · 원본: `{source_name}`")
-    st.subheader("주요 권역 최근 변화율")
-    st.plotly_chart(make_comparison_chart(kb), width="stretch")
-
-    st.subheader(f"{region} {target_label} 예측 결과")
-    try:
-        fc = forecast_region(fit, region, horizon)
-    except (ValueError, KeyError) as exc:
-        st.warning(f"이 지역은 예측할 수 없습니다: {exc}")
-        fc = None
-
-    tab_names = ["예측", "예측 근거", "검증", "지역 순위", "기술지표"]
-    tabs = st.tabs(tab_names)
-    with tabs[0]:
-        if fc is None:
-            st.info("데이터 이력이 충분한 다른 지역을 선택해 주세요.")
-        else:
-            end = fc.path.iloc[-1]
-            cols = st.columns(3)
-            cols[0].metric(f"{horizon}주 후 예측 지수", _format_value(end["p50"], 2), delta=_format_pct((end["p50"] / fc.last_value - 1) * 100, 2))
-            cols[1].metric("예측구간 (하단 ~ 상단)", f"{_format_value(end['p10'], 1)} ~ {_format_value(end['p90'], 1)}")
-            cols[2].metric("기준일", str(fc.origin.date()))
-            if target == "sale":
-                show_sale_signals(kb, fit, region, horizon)
-                show_relative_momentum(kb, fit, region, horizon)
-                show_downturn_flag(kb, fit, region, horizon)
-            overlay = relative_momentum_path(kb, fit, region) if (target == "sale" and horizon == 104) else None
-            st.plotly_chart(make_forecast_chart(series, fc.path, f"KB {target_label}", overlay), width="stretch")
-            if horizon >= 78:
-                st.warning(
-                    "104주(2년) 예측은 검증 표본이 적습니다(중첩 없는 원점 5개 안팎). 2~4년 뒤에는 '무변화'가 아니라 '과거 평균 상승률'이 현실적인 비교 기준이며, "
-                    "관측값 전용 검증에서 그 기준 대비 개선은 서울 약 18%(평균오차 7.9%p vs 9.7%p), 전국 약 10%(8.6%p vs 9.6%p)이고 전국은 2020년 이후 구간에서 무변화보다 낫지 않았습니다. "
-                    "서울은 과소예측 편향(−2.6%p)도 있습니다. "
-                    + (
-                        "예측구간(목표 90%)은 2014년 이후 검증 전체에서 실제로 서울·전국 모두 약 90% 들어왔지만, 2020–21년 상승기에는 79–86%에 그쳤습니다(검증 탭). "
-                        if target == "sale"
-                        else "예측구간의 실제 적중률은 검증 탭에서 확인하세요(전세는 구간이 넓게 잡혀 목표 90%보다 높게 나옵니다). "
-                    )
-                    + "참고용으로만 보세요."
-                )
-            _overlay_note(fit, region, horizon)
-            _drift_note(fit, region, horizon)
-            _rate_scenario(fit, region, horizon, rate, cd)
-            _four_year_scenarios(series, region)
-            with st.expander("기간별 예측 수익률", expanded=False):
-                st.dataframe(
-                    fc.anchor_table.rename(columns={"h": "기간(주)", "pred_pct": "예측 수익률(%)", "lo_pct": "하단(%)", "hi_pct": "상단(%)"}),
-                    width="stretch", hide_index=True,
-                    column_config={c: st.column_config.NumberColumn(format="%.2f") for c in ("예측 수익률(%)", "하단(%)", "상단(%)")},
-                )
-    with tabs[1]:
-        anchor = min(fit.anchors, key=lambda a: abs(a - horizon))
-        contrib = fit.contributions.get(anchor)
-        if contrib is None or contrib.empty or region not in contrib.index:
-            st.info("이 지역의 기여도 분해를 계산할 수 없습니다.")
-        else:
-            st.markdown(f"**{anchor}주 예측에서 각 정보군이 미친 영향** (선형 모형 절반의 분해, 평균 대비 %p)")
-            st.plotly_chart(make_contribution_chart(contrib.loc[region]), width="stretch")
-            st.caption("양수는 예측을 위로, 음수는 아래로 미는 요인입니다. 블렌드의 다른 절반(트리 모형)은 비선형이라 분해하지 않았습니다.")
-        fig = make_sentiment_chart(kb, region)
-        if fig is not None:
-            st.markdown("**KB 심리지표 (최근 3년, 해당 지역이 속한 권역 기준)**")
-            st.plotly_chart(fig, width="stretch")
-    with tabs[2]:
-        _validation_tab(fit, kb, region, horizon)
-    with tabs[3]:
-        _rank_tab(fit, kb, horizon)
-    with tabs[4]:
-        _indicator_tab(series, horizon)
+    render_results(kb, fit, region, horizon, target, target_label, rate, cd, source_name)
 
 
 if __name__ == "__main__":

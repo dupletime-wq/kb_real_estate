@@ -1,10 +1,11 @@
 name: weekly-signals
 
-# Reads the newest KB weekly data from the data hub, records the buy / sell signals and the region ranking, trains the forecast engine on the
-# whole country and writes the Seoul / Gyeonggi results the app shows, and reports what changed (the run's summary page). Both go to the
-# `signal-data` branch, never to the default branch. No secrets are used and no raw KB data
-# is stored. It runs daily because KB's publication day is not fixed here; when the newest week is already recorded it makes one request
-# and stops. A failed run (for example the unofficial hub API changed) is what GitHub notifies about.
+# Reads the newest KB weekly data from the data hub, records the buy / sell signals and the region ranking, trains the forecast engines
+# on the whole country and writes what the app's Seoul / Gyeonggi screen needs, and reports what changed (the run's summary page). Nothing
+# goes to the default branch: the records are appended to `signal-data`, and the app's file replaces the single commit of `app-bundle`
+# (so the repository does not grow by several megabytes a week). No secrets are used and no raw KB data is stored. It runs daily because
+# KB's publication day is not fixed here; when the newest week is already recorded it makes one request and stops. A failed run (for
+# example the unofficial hub API changed) is what GitHub notifies about.
 #
 # On a pull request that touches this pipeline it does a dry run, which shows that a GitHub runner can reach the hub.
 on:
@@ -19,7 +20,9 @@ on:
       - "kbforecast/engine.py"
       - "kbforecast/features.py"
       - "kbforecast/signals.py"
-      - "kbforecast/snapshot.py"
+      - "kbforecast/bundle.py"
+      - "kbforecast/downturn.py"
+      - "kbforecast/stat_validation.py"
       - "kbforecast/hub*.py"
       - "kbforecast/hub_regions.json"
   pull_request:
@@ -29,7 +32,9 @@ on:
       - "kbforecast/engine.py"
       - "kbforecast/features.py"
       - "kbforecast/signals.py"
-      - "kbforecast/snapshot.py"
+      - "kbforecast/bundle.py"
+      - "kbforecast/downturn.py"
+      - "kbforecast/stat_validation.py"
       - "kbforecast/hub*.py"
       - "kbforecast/hub_regions.json"
 
@@ -45,7 +50,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      contents: write  # only for the signal-data branch
+      contents: write  # only for the signal-data and app-bundle branches
     env:
       PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
       OMP_NUM_THREADS: "2"
@@ -66,20 +71,37 @@ jobs:
           else
             git worktree add --orphan -b signal-data data
           fi
+      - name: Results file the app reads now
+        run: |
+          mkdir -p app
+          if git ls-remote --exit-code --heads origin app-bundle >/dev/null 2>&1; then
+            git fetch --no-tags --depth 1 origin app-bundle:refs/remotes/origin/app-bundle
+            git show origin/app-bundle:bundle.npz > app/bundle.npz
+          fi
       - name: Update signals
         run: |
-          args=(--log-dir data/signal_log --history signal_log --snapshot data/latest.json --summary "$GITHUB_STEP_SUMMARY")
+          args=(--log-dir data/signal_log --history signal_log --bundle app/bundle.npz --summary "$GITHUB_STEP_SUMMARY")
           if [ "$PUBLISH" != "true" ]; then args+=(--dry-run); fi
           python scripts/update_signals.py "${args[@]}"
-      - name: Publish to the signal-data branch
+      - name: Publish the app's file (replaces the app-bundle branch)
+        if: env.PUBLISH == 'true'
+        run: |
+          if [ ! -f app/bundle.npz ]; then echo "nothing to publish"; exit 0; fi
+          blob=$(git hash-object -w app/bundle.npz)
+          if [ "$blob" = "$(git rev-parse -q --verify origin/app-bundle:bundle.npz || true)" ]; then echo "unchanged"; exit 0; fi
+          tree=$(printf '100644 blob %s\tbundle.npz\n' "$blob" | git mktree)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          commit=$(git commit-tree "$tree" -m "Weekly results for the app: run ${GITHUB_RUN_ID}")
+          git push --force origin "$commit:refs/heads/app-bundle"
+      - name: Append the records to the signal-data branch
         if: env.PUBLISH == 'true'
         run: |
           cd data
-          if [ ! -d signal_log ] && [ ! -f latest.json ]; then echo "nothing to publish"; exit 0; fi
+          if [ ! -d signal_log ]; then echo "nothing to publish"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -d signal_log ]; then git add -A signal_log; fi
-          if [ -f latest.json ]; then git add latest.json; fi
+          git add -A signal_log
           if git diff --cached --quiet; then echo "nothing new to publish"; exit 0; fi
           git commit -m "Weekly signals: run ${GITHUB_RUN_ID}"
           git push origin HEAD:signal-data
