@@ -28,15 +28,34 @@ def _ema(x, n):
     return x.ewm(span=n, adjust=False, min_periods=n).mean()
 
 
+def lines(p: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """Every indicator line the rules read, from log prices `p` (dates × regions). The charts draw exactly these."""
+    sma = lambda n: p.rolling(n, min_periods=n).mean()
+    std = lambda n: p.rolling(n, min_periods=n).std()
+    high = lambda n: p.rolling(n, min_periods=n).max()
+    low = lambda n: p.rolling(n, min_periods=n).min()
+    macd = _ema(p, 26) - _ema(p, 52)
+    delta = p.diff()
+    up = delta.clip(lower=0).ewm(alpha=1 / 26, adjust=False, min_periods=26).mean()
+    down = (-delta.clip(upper=0)).ewm(alpha=1 / 26, adjust=False, min_periods=26).mean()
+    tenkan, kijun = (high(9) + low(9)) / 2, (high(26) + low(26)) / 2
+    return {
+        "sma4": sma(4), "sma26": sma(26), "sma52": sma(52), "ema4": _ema(p, 4), "ema26": _ema(p, 26),
+        "macd": macd, "macd_signal": _ema(macd, 9), "macd_zero": _ema(p, 19) - _ema(p, 39),
+        "trix": _ema(_ema(_ema(p, 26), 26), 26).diff(),
+        "rsi": 100 * up / (up + down).replace(0, np.nan),
+        "bb_upper": sma(52) + 2 * std(52), "bb_lower": sma(52) - 2 * std(52), "high52": high(52), "low52": low(52),
+        "stochastic": 100 * (p - low(52)) / (high(52) - low(52)).replace(0, np.nan),
+        "tenkan": tenkan, "kijun": kijun, "span_a": (tenkan + kijun) / 2, "span_b": (high(52) + low(52)) / 2,
+    }
+
+
 def conditions(kb: KBPanel, regions: list[str]) -> tuple[pd.DatetimeIndex, dict]:
     """(dates, name -> (sell, buy) boolean arrays). A week without an observed price fires nothing."""
     logp = _log_price(kb, "sale", regions)
     p = logp.ffill(limit=4)
     seen = logp.notna().to_numpy()
-    sma = lambda n: p.rolling(n, min_periods=n).mean()
-    std = lambda n: p.rolling(n, min_periods=n).std()
-    high = lambda n: p.rolling(n, min_periods=n).max()
-    low = lambda n: p.rolling(n, min_periods=n).min()
+    v = lines(p)
     out: dict = {}
 
     def add(name, sell, buy):
@@ -48,25 +67,20 @@ def conditions(kb: KBPanel, regions: list[str]) -> tuple[pd.DatetimeIndex, dict]
         add(name, v < -b, v > b)
 
     with np.errstate(invalid="ignore"):
-        band("sma_price", p - sma(26), 0.005)
-        band("sma_cross", sma(4) - sma(26), 0.005)
-        band("ema_cross", _ema(p, 4) - _ema(p, 26), 0.005)
-        macd = _ema(p, 26) - _ema(p, 52)
-        band("macd_signal", macd - _ema(macd, 9), 0.001)
-        band("macd_zero", _ema(p, 19) - _ema(p, 39), 0.002)
-        band("trix_zero", _ema(_ema(_ema(p, 26), 26), 26).diff(), 0.0002)
-        delta = p.diff()
-        up = delta.clip(lower=0).ewm(alpha=1 / 26, adjust=False, min_periods=26).mean()
-        down = (-delta.clip(upper=0)).ewm(alpha=1 / 26, adjust=False, min_periods=26).mean()
-        rsi = (100 * up / (up + down).replace(0, np.nan)).to_numpy()
+        band("sma_price", p - v["sma26"], 0.005)
+        band("sma_cross", v["sma4"] - v["sma26"], 0.005)
+        band("ema_cross", v["ema4"] - v["ema26"], 0.005)
+        band("macd_signal", v["macd"] - v["macd_signal"], 0.001)
+        band("macd_zero", v["macd_zero"], 0.002)
+        band("trix_zero", v["trix"], 0.0002)
+        rsi = v["rsi"].to_numpy()
         add("rsi_trend", rsi < 20, rsi > 80)
-        add("bollinger_breakout", p < sma(52) - 2 * std(52), p > sma(52) + 2 * std(52))
-        add("donchian", p < low(52).shift(1), p > high(52).shift(1))
-        k = (100 * (p - low(52)) / (high(52) - low(52)).replace(0, np.nan)).to_numpy()
+        add("bollinger_breakout", p < v["bb_lower"], p > v["bb_upper"])
+        add("donchian", p < v["low52"].shift(1), p > v["high52"].shift(1))
+        k = v["stochastic"].to_numpy()
         add("stochastic", k < 20, k > 80)
-        tenkan, kijun = (high(9) + low(9)) / 2, (high(26) + low(26)) / 2
-        a, b = (tenkan + kijun) / 2, (high(52) + low(52)) / 2
-        add("ichimoku", (p < np.minimum(a, b)) & (tenkan < kijun), (p > np.maximum(a, b)) & (tenkan > kijun))
+        a, b = v["span_a"], v["span_b"]
+        add("ichimoku", (p < np.minimum(a, b)) & (v["tenkan"] < v["kijun"]), (p > np.maximum(a, b)) & (v["tenkan"] > v["kijun"]))
         change = (p - p.shift(4)).to_numpy()
         add("momentum", change < -0.01, change > 0.005)
         alerts = turning_alerts(np.exp(logp)).to_numpy()

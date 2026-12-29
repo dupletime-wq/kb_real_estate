@@ -17,7 +17,7 @@ import streamlit as st
 from kbforecast.engine import ENGINE_VERSION, EngineFit, fit_engine, forecast_region, recommended_workers, validation_summary
 from kbforecast.hub import HubData, HubReport, extend_kb_panel, fetch_hub
 from kbforecast.hub_panel import REGIONS as HUB_REGIONS, load_hub_panel
-from kbforecast import bundle, downturn, indicator_signals, selection, signals
+from kbforecast import bundle, charts, downturn, indicator_signals, selection, signals
 from kbforecast.timing import SELL, observed_prices, turning_alerts
 from kbforecast.indicators import IndicatorResult, evaluate_indicators
 from kbforecast.kb_panel import KBPanel, parse_kb_panel, seoul_region_keys
@@ -285,7 +285,6 @@ def make_technical_chart(history: pd.Series, ind: IndicatorResult) -> go.Figure:
     passed = ind.passed_summary
     events = ind.passed_events.copy()
     active = set(passed["indicator"]) if not passed.empty else set()
-    show_macd = "MACD" in active
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.72, 0.28], vertical_spacing=0.04)
     fig.add_trace(go.Scatter(x=indicators["date"], y=indicators["value"], name="지수", line=dict(color="#263238", width=2)), row=1, col=1)
     fig.add_trace(go.Scatter(x=indicators["date"], y=indicators["ma13"], name="MA13", line=dict(color="#7e57c2", width=1)), row=1, col=1)
@@ -304,16 +303,12 @@ def make_technical_chart(history: pd.Series, ind: IndicatorResult) -> go.Figure:
             if not sub.empty:
                 fig.add_trace(go.Scatter(x=sub["date"], y=sub["value"], mode="markers", name=label,
                                          marker=dict(symbol=symbol, color=color, size=9), text=sub["indicator"] + " " + sub["signal"]), row=1, col=1)
-    if show_macd:
-        fig.add_trace(go.Scatter(x=indicators["date"], y=indicators["macd"], name="MACD", line=dict(color="#1565c0", width=1.5)), row=2, col=1)
-        fig.add_trace(go.Scatter(x=indicators["date"], y=indicators["macd_signal"], name="MACD Signal", line=dict(color="#ef6c00", width=1)), row=2, col=1)
+    fig.add_trace(go.Scatter(x=indicators["date"], y=indicators["macd"], name="MACD (12·26·9)", line=dict(color="#1565c0", width=1.5)), row=2, col=1)
+    fig.add_trace(go.Scatter(x=indicators["date"], y=indicators["macd_signal"], name="MACD Signal", line=dict(color="#ef6c00", width=1)), row=2, col=1)
     fig.update_layout(height=520, margin=dict(l=20, r=20, t=35, b=20), hovermode="x unified",
                       legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0))
     fig.update_yaxes(title_text="KB 가격지수", row=1, col=1)
-    if show_macd:
-        fig.update_yaxes(title_text="MACD", row=2, col=1)
-    else:
-        fig.update_yaxes(visible=False, row=2, col=1)
+    fig.update_yaxes(title_text="MACD", row=2, col=1)
     return fig
 
 
@@ -521,6 +516,11 @@ def _validation_tab(fit: EngineFit, kb: KBPanel, region: str, horizon: int, pre:
     if table.empty:
         st.info("검증 결과가 없습니다.")
         return
+    mine = table[table["대상"] == f"{region} (선택 지역)"]
+    if not mine.empty:
+        st.markdown(f"**{region}: 모델과 단순 기준선의 과거 평균오차**")
+        st.plotly_chart(charts.error_figure(mine, {"모델 평균오차(%p)": "모델", "추세연장 평균오차(%p)": "추세연장", "무변화 평균오차(%p)": "무변화",
+                                                   "과거 평균수익률 평균오차(%p)": "과거 평균수익률"}), width="stretch")
     st.dataframe(
         table[cols], width="stretch", hide_index=True,
         column_config={c: st.column_config.NumberColumn(format="%.2f") for c in cols[3:]} | {"구간 적중률": st.column_config.NumberColumn(format="%.1f%%")},
@@ -568,7 +568,7 @@ def _validation_tab(fit: EngineFit, kb: KBPanel, region: str, horizon: int, pre:
     )
 
 
-def _rank_tab(fit: EngineFit, kb: KBPanel, horizon: int) -> None:
+def _rank_tab(fit: EngineFit, kb: KBPanel, horizon: int, region: str = "") -> None:
     anchor = min(fit.anchors, key=lambda a: abs(a - horizon))
     pred = fit.predictions[anchor]
     try:
@@ -591,12 +591,38 @@ def _rank_tab(fit: EngineFit, kb: KBPanel, horizon: int) -> None:
     table["구분"] = table["구분"].map(level_names).fillna("")
     kinds = st.multiselect("지역 구분", sorted(table["구분"].unique()), default=[k for k in ("구·군", "시") if k in set(table["구분"])])
     view = table[table["구분"].isin(kinds)] if kinds else table
+    st.plotly_chart(charts.ranked_forecast_figure(view, region), width="stretch")
     st.dataframe(view.sort_values("예측 수익률(%)", ascending=False), width="stretch", hide_index=True,
                  column_config={c: st.column_config.NumberColumn(format="%.2f") for c in ("예측 수익률(%)", "하단(%)", "상단(%)")})
     st.caption(f"{anchor}주 후 누적 수익률 예측(기준일 {fit.last_date.date()}). 하단·상단은 예측구간입니다.")
 
 
 # ----------------------------------------------------------------------------- main
+CHART_WINDOWS = {"3년": 156, "5년": 260, "10년": 520, "전체": None}
+
+
+def show_charts(kb: KBPanel, region: str, target: str = "sale") -> None:
+    """Moving averages, MACD and the other indicators as charts, with the turns of each rule."""
+    name = "매매지수" if target == "sale" else "전세지수"
+    model_kb = kb if target == "sale" else kb.swap_target()
+    if region not in model_kb.sale.columns or model_kb.sale[region].notna().sum() < 60:
+        st.caption("이 지역은 지표를 그릴 자료가 부족합니다.")
+        return
+    price, lines, states = charts.indicator_data(model_kb, region)
+    st.subheader(f"{region} {name} 차트 · 이동평균 · MACD · TRIX · RSI")
+    weeks = CHART_WINDOWS[st.radio("차트 기간", list(CHART_WINDOWS), index=1, horizontal=True, key="chart_window")]
+    st.plotly_chart(charts.trend_figure(price, lines, states, weeks), width="stretch", config={"displayModeBar": False})
+    st.plotly_chart(charts.band_figure(price, lines, weeks), width="stretch", config={"displayModeBar": False})
+    record = json.loads(indicator_signals.RECORD.read_text(encoding="utf-8"))["results"] if indicator_signals.RECORD.exists() else {}
+    order = sorted(states, key=lambda n: -record.get(n, {}).get("annual_pct", float("-inf")))
+    st.markdown("**지표별 매수·매도 상태** · 초록 = 매수·보유, 분홍 = 매도·관망 (검증 성적이 좋은 지표가 위)")
+    st.plotly_chart(charts.timeline_figure(states, indicator_signals.LABELS, order, weeks), width="stretch", config={"displayModeBar": False})
+    if target == "sale":
+        st.caption("참고용입니다. 지표 설정은 2009–2018년에서 고르고 2019–2026년 시·구에서 채점했습니다. 가격 규칙보다 통계적으로 나은 지표는 없었고, 화살표는 지난 뒤에 확정되는 전환점입니다.")
+    else:
+        st.caption("매매지수에서 고른 규칙을 전세지수에 그대로 적용한 그림입니다. 전세에서는 검증하지 않았습니다.")
+
+
 def show_trade_signal(kb: KBPanel, region: str, precomputed: pd.DataFrame | None = None) -> None:
     """Buy / sell verdict of the two rules of kbforecast/signals.py, with what they did on 2019-2026."""
     store = st.session_state.setdefault("trade_signals", {})
@@ -627,8 +653,9 @@ def show_trade_signal(kb: KBPanel, region: str, precomputed: pd.DataFrame | None
                f"계속 보유 연 {t['always_hold']['annual_pct']:.1f}%. 평균 최대 낙폭은 {t['model']['max_drawdown_pct']:.0f}% · {t['price_only']['max_drawdown_pct']:.0f}% 대 "
                f"{t['always_hold']['max_drawdown_pct']:.0f}%. **이득은 대부분 2022–2023년 급락을 피한 데서 나왔고**, 2012–2018년에는 보유와 거의 같았습니다. 통계적으로 확정된 우위가 아닙니다. "
                "지수 기준이라 실거래가·세금·대출은 반영하지 않습니다. 아래 주간 '실험 신호'는 같은 검증에서 계속 보유보다 낮았습니다(연 1.6%).")
+    show_charts(kb, region)
     show_selection(kb, region, table, capital_only=precomputed is not None)
-    with st.expander("지표별 신호 (이동평균 · MACD · TRIX · RSI · 볼린저 등)"):
+    with st.expander("지표별 신호 표 (검증 성적 포함)"):
         listing = indicator_signals.region_table(kb, region)
         holding = int((listing["지금"] == "매수·보유").sum())
         st.write(f"{len(listing)}개 지표 중 매수·보유 {holding}개, 매도·관망 {len(listing) - holding}개")
@@ -658,23 +685,25 @@ def show_selection(kb: KBPanel, region: str, table: pd.DataFrame, capital_only: 
     if region in ranked.index:
         row = ranked.loc[region]
         st.write(f"**지역 선택** · 최근 26주 매매지수 {row['sale_pct']:+.1f}% · 시·구 {len(ranked)}곳 중 {row['rank']}위" + (" · **상위 20%**" if row["top"] else ""))
-    with st.expander("어디를 살까: 최근 26주 상승률 상위 지역"):
-        groups = ("전체", "서울") if capital_only else selection.GROUPS
-        group = st.radio("권역", groups, horizontal=True, key="selection_group_capital" if capital_only else "selection_group")
-        pool = ranked if group == "전체" else ranked[ranked["area"].isin(["서울", "수도권"] if group == "수도권" else [group])]
-        top = pool.head(max(1, round(len(pool) * selection.TOP_SHARE)))
+    st.markdown("**어디를 살까: 최근 26주 상승률 상위 지역** · 색 = 판정(초록 매수·보유, 빨강 매도·관망, 노랑 엇갈림)")
+    groups = ("전체", "서울") if capital_only else selection.GROUPS
+    group = st.radio("권역", groups, horizontal=True, key="selection_group_capital" if capital_only else "selection_group")
+    pool = ranked if group == "전체" else ranked[ranked["area"].isin(["서울", "수도권"] if group == "수도권" else [group])]
+    st.plotly_chart(charts.momentum_figure(pool.head(15), region), width="stretch")
+    top = pool.head(max(1, round(len(pool) * selection.TOP_SHARE)))
+    with st.expander("상위 20% 표 (전세 변화율 포함)"):
         st.dataframe(pd.DataFrame({"지역": top.index, "26주 매매(%)": top["sale_pct"].to_numpy(), "26주 전세(%)": top["jeonse_pct"].to_numpy(), "매수·매도 판정": top["verdict"].to_numpy()}),
-                     width="stretch", hide_index=True, column_config={c: st.column_config.NumberColumn(format="%.1f") for c in ("26주 매매(%)", "26주 전세(%)")})
-        result = selection.record()
-        if result:
-            monthly = result["results"]["momentum"]["confirm city_gu 2009-2026"]
-            st.caption(f"검증(월간 지수, 시·구 2009~2026): 상위 20% 지역은 이후 1년 동안 평균 지역보다 연 {monthly['excess_pct_per_year']:+.1f}%p 더 올랐고 "
-                       f"{monthly['years_top_beats_average']}개 해에서 앞섰습니다. 2021·2022년처럼 시장이 꺾이는 해에는 뒤졌습니다. "
-                       "조사 기반 KB 지수라 실거래에서는 효과가 더 작을 수 있습니다. 매년 갈아타면 거래비용과 단기 양도세가 이익을 넘을 수 있으니, 살 지역을 고를 때 쓰세요.")
-            if capital_only:
-                capital = result["robustness_posthoc_city_gu"]["momentum"]["group capital_area_only"]
-                st.caption(f"위 순위는 서울·경기 안의 순위입니다. 수도권 안에서만 골랐을 때의 검증 효과는 더 작습니다: 연 {capital['excess_pct_per_year']:+.1f}%p "
-                           f"({capital['years_top_beats_average']}개 해에서 앞섬, 결과를 본 뒤 나눠 본 참고값).")
+                 width="stretch", hide_index=True, column_config={c: st.column_config.NumberColumn(format="%.1f") for c in ("26주 매매(%)", "26주 전세(%)")})
+    result = selection.record()
+    if result:
+        monthly = result["results"]["momentum"]["confirm city_gu 2009-2026"]
+        st.caption(f"검증(월간 지수, 시·구 2009~2026): 상위 20% 지역은 이후 1년 동안 평균 지역보다 연 {monthly['excess_pct_per_year']:+.1f}%p 더 올랐고 "
+                   f"{monthly['years_top_beats_average']}개 해에서 앞섰습니다. 2021·2022년처럼 시장이 꺾이는 해에는 뒤졌습니다. "
+                   "조사 기반 KB 지수라 실거래에서는 효과가 더 작을 수 있습니다. 매년 갈아타면 거래비용과 단기 양도세가 이익을 넘을 수 있으니, 살 지역을 고를 때 쓰세요.")
+        if capital_only:
+            capital = result["robustness_posthoc_city_gu"]["momentum"]["group capital_area_only"]
+            st.caption(f"위 순위는 서울·경기 안의 순위입니다. 수도권 안에서만 골랐을 때의 검증 효과는 더 작습니다: 연 {capital['excess_pct_per_year']:+.1f}%p "
+                       f"({capital['years_top_beats_average']}개 해에서 앞섬, 결과를 본 뒤 나눠 본 참고값).")
 
 
 def show_timing(kb: KBPanel, region: str) -> None:
@@ -879,7 +908,9 @@ def render_results(kb: KBPanel, fit: EngineFit, region: str, horizon: int, targe
             _drift_note(fit, region, horizon)
             _rate_scenario(fit, region, horizon, rate, cd)
             _four_year_scenarios(series, region)
-            with st.expander("기간별 예측 수익률", expanded=False):
+            st.markdown("**기간별 예측 수익률** · 막대 = 중앙값, 선 = 90% 예측구간")
+            st.plotly_chart(charts.horizon_figure(fc.anchor_table), width="stretch")
+            with st.expander("기간별 예측 수익률 표", expanded=False):
                 st.dataframe(
                     fc.anchor_table.rename(columns={"h": "기간(주)", "pred_pct": "예측 수익률(%)", "lo_pct": "하단(%)", "hi_pct": "상단(%)"}),
                     width="stretch", hide_index=True,
@@ -901,7 +932,7 @@ def render_results(kb: KBPanel, fit: EngineFit, region: str, horizon: int, targe
     with tabs[2]:
         _validation_tab(fit, kb, region, horizon, pre)
     with tabs[3]:
-        _rank_tab(fit, kb, horizon)
+        _rank_tab(fit, kb, horizon, region)
     with tabs[4]:
         _indicator_tab(series, horizon)
 
@@ -935,6 +966,8 @@ def render_precomputed() -> None:
     _warn_stale_rates(kb, rate, cd, "보정은 주간 실행 때 저장소의 금리 자료로 계산합니다")
     if target == "sale":
         show_trade_signal(kb, region, pre.signal_table)
+    else:
+        show_charts(kb, region, target)
     render_results(kb, pre.fits[target], region, horizon, target, target_label, rate, cd, "KB 데이터허브", pre)
 
 
@@ -1027,6 +1060,8 @@ def main() -> None:
     _warn_stale_rates(kb, rate, cd)
     if target == "sale":  # the buy / sell signals need no model training, so they appear before it
         show_trade_signal(kb, region)
+    else:
+        show_charts(kb, region, target)
     fit, fit_warnings = get_engine(kb, target, use_macro and bool(api_key), api_key, rate, cd)
     for message in fit_warnings:
         st.sidebar.warning(message)
