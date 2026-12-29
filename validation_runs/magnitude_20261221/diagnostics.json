@@ -1,0 +1,300 @@
+{
+  "note": "added after seeing the first results; descriptive only",
+  "downturn_2022_52w_further_fall": {
+    "2021-07..2021-12": {
+      "realised_mean_pct": -1.0244661046754415,
+      "price": {
+        "median_mean_pct": -0.01595791965996332,
+        "low10_mean_pct": -0.4889099561190937,
+        "worse_than_low10_pct": 26.455026455026452
+      },
+      "price_sentiment": {
+        "median_mean_pct": -0.034863428465587334,
+        "low10_mean_pct": -0.3504864584962636,
+        "worse_than_low10_pct": 27.07231040564374
+      },
+      "all": {
+        "median_mean_pct": -0.04680446141852939,
+        "low10_mean_pct": -0.5007750227250529,
+        "worse_than_low10_pct": 25.573192239858905
+      }
+    },
+    "2022-01..2022-06": {
+      "realised_mean_pct": -7.521081161895334,
+      "price": {
+        "median_mean_pct": -0.2588436215358014,
+        "low10_mean_pct": -1.5274910035334281,
+        "worse_than_low10_pct": 89.60905349794238
+      },
+      "price_sentiment": {
+        "median_mean_pct": -0.29303537190607454,
+        "low10_mean_pct": -1.444103022387821,
+        "worse_than_low10_pct": 90.4320987654321
+      },
+      "all": {
+        "median_mean_pct": -0.3757720494811212,
+        "low10_mean_pct": -1.5412440225255208,
+        "worse_than_low10_pct": 90.22633744855966
+      }
+    },
+    "2022-07..2022-12": {
+      "realised_mean_pct": -8.944856677523008,
+      "price": {
+        "median_mean_pct": -1.8692721044396206,
+        "low10_mean_pct": -4.222725420071561,
+        "worse_than_low10_pct": 88.18342151675485
+      },
+      "price_sentiment": {
+        "median_mean_pct": -2.9074447435601005,
+        "low10_mean_pct": -5.067385288469984,
+        "worse_than_low10_pct": 80.59964726631394
+      },
+      "all": {
+        "median_mean_pct": -1.801458776007734,
+        "low10_mean_pct": -3.5972489753661256,
+        "worse_than_low10_pct": 92.5925925925926
+      }
+    },
+    "2023-01..2023-06": {
+      "realised_mean_pct": -2.7634379910964904,
+      "price": {
+        "median_mean_pct": -2.2157880580406277,
+        "low10_mean_pct": -5.6220957964824105,
+        "worse_than_low10_pct": 18.641975308641975
+      },
+      "price_sentiment": {
+        "median_mean_pct": -3.695574089923369,
+        "low10_mean_pct": -6.926573731968801,
+        "worse_than_low10_pct": 4.074074074074074
+      },
+      "all": {
+        "median_mean_pct": -2.0213422376374477,
+        "low10_mean_pct": -3.9233706564734865,
+        "worse_than_low10_pct": 23.827160493827158
+      }
+    }
+  },
+  "lead_vs_price_momentum": {
+    "buyer": {
+      "peak": {
+        "turns": 37,
+        "median_lead_sentiment": 41.0,
+        "median_lead_price_speed4": 40.0,
+        "median_lead_price_speed13": 37.0,
+        "sentiment_earlier_than_speed4_pct": 64.86486486486487
+      },
+      "trough": {
+        "turns": 29,
+        "median_lead_sentiment": 38.0,
+        "median_lead_price_speed4": 49.0,
+        "median_lead_price_speed13": 46.0,
+        "sentiment_earlier_than_speed4_pct": 34.48275862068966
+      }
+    },
+    "sale_txn": {
+      "peak": {
+        "turns": 37,
+        "median_lead_sentiment": 45.0,
+        "median_lead_price_speed4": 40.0,
+        "median_lead_price_speed13": 37.0,
+        "sentiment_earlier_than_speed4_pct": 70.27027027027027
+      },
+      "trough": {
+        "turns": 29,
+        "median_lead_sentiment": 35.0,
+        "median_lead_price_speed4": 49.0,
+        "median_lead_price_speed13": 46.0,
+        "sentiment_earlier_than_speed4_pct": 41.37931034482759
+      }
+    }
+  },
+  "analogs_52w": {
+    "note": "added after seeing the first results; descriptive, in-sample, overlapping windows",
+    "rose_more_than_4pct_in_26w": {
+      "history": {
+        "buyer_0_45": {
+          "rows": 614,
+          "fell_more_than_5pct_pct": 22.149837133550488,
+          "negative_after_52w_pct": 38.11074918566775,
+          "median_further_fall_pct": -0.536436960237823,
+          "median_further_rise_pct": 1.5684256454101124,
+          "rows_by_year": {
+            "2009": 29,
+            "2010": 1,
+            "2011": 55,
+            "2012": 62,
+            "2014": 2,
+            "2015": 15,
+            "2016": 1,
+            "2017": 3,
+            "2018": 69,
+            "2019": 64,
+            "2020": 7,
+            "2021": 28,
+            "2022": 177,
+            "2023": 6,
+            "2024": 34,
+            "2025": 61
+          }
+        },
+        "buyer_45_60": {
+          "rows": 471,
+          "fell_more_than_5pct_pct": 13.800424628450106,
+          "negative_after_52w_pct": 30.36093418259023,
+          "median_further_fall_pct": -0.04320492649797796,
+          "median_further_rise_pct": 2.2883305007739634,
+          "rows_by_year": {
+            "2009": 11,
+            "2011": 31,
+            "2012": 6,
+            "2014": 8,
+            "2015": 11,
+            "2016": 6,
+            "2017": 8,
+            "2018": 62,
+            "2019": 10,
+            "2020": 21,
+            "2021": 195,
+            "2022": 67,
+            "2024": 13,
+            "2025": 22
+          }
+        },
+        "buyer_60_80": {
+          "rows": 1014,
+          "fell_more_than_5pct_pct": 4.043392504930966,
+          "negative_after_52w_pct": 20.01972386587771,
+          "median_further_fall_pct": 0.0,
+          "median_further_rise_pct": 5.483777903101301,
+          "rows_by_year": {
+            "2009": 9,
+            "2010": 12,
+            "2011": 49,
+            "2012": 47,
+            "2013": 8,
+            "2014": 48,
+            "2015": 66,
+            "2016": 6,
+            "2017": 19,
+            "2018": 63,
+            "2019": 7,
+            "2020": 175,
+            "2021": 340,
+            "2022": 96,
+            "2024": 3,
+            "2025": 66
+          }
+        },
+        "buyer_80_inf": {
+          "rows": 2558,
+          "fell_more_than_5pct_pct": 0.23455824863174357,
+          "negative_after_52w_pct": 2.541047693510555,
+          "median_further_fall_pct": 0.0,
+          "median_further_rise_pct": 11.528616984394816,
+          "rows_by_year": {
+            "2009": 31,
+            "2010": 145,
+            "2011": 309,
+            "2012": 58,
+            "2013": 68,
+            "2014": 56,
+            "2015": 129,
+            "2016": 19,
+            "2017": 19,
+            "2018": 138,
+            "2019": 18,
+            "2020": 476,
+            "2021": 1043,
+            "2022": 28,
+            "2025": 21
+          }
+        }
+      },
+      "regions_now": 43,
+      "regions_now_buyer_below_45": 43
+    },
+    "rose_more_than_8pct_in_26w": {
+      "history": {
+        "buyer_0_45": {
+          "rows": 126,
+          "fell_more_than_5pct_pct": 32.53968253968254,
+          "negative_after_52w_pct": 28.57142857142857,
+          "median_further_fall_pct": -1.4145739870662668,
+          "median_further_rise_pct": 1.723572445641318,
+          "rows_by_year": {
+            "2009": 4,
+            "2011": 9,
+            "2012": 4,
+            "2018": 16,
+            "2019": 6,
+            "2021": 9,
+            "2022": 53,
+            "2024": 3,
+            "2025": 22
+          }
+        },
+        "buyer_45_60": {
+          "rows": 164,
+          "fell_more_than_5pct_pct": 16.463414634146343,
+          "negative_after_52w_pct": 34.756097560975604,
+          "median_further_fall_pct": -0.07993450270972893,
+          "median_further_rise_pct": 2.6911860301674153,
+          "rows_by_year": {
+            "2009": 2,
+            "2011": 18,
+            "2012": 2,
+            "2018": 25,
+            "2019": 4,
+            "2020": 1,
+            "2021": 101,
+            "2022": 3,
+            "2025": 8
+          }
+        },
+        "buyer_60_80": {
+          "rows": 384,
+          "fell_more_than_5pct_pct": 6.25,
+          "negative_after_52w_pct": 26.822916666666668,
+          "median_further_fall_pct": 0.0,
+          "median_further_rise_pct": 4.592841750339633,
+          "rows_by_year": {
+            "2009": 1,
+            "2011": 39,
+            "2012": 11,
+            "2013": 2,
+            "2014": 5,
+            "2015": 1,
+            "2018": 21,
+            "2020": 32,
+            "2021": 198,
+            "2022": 32,
+            "2025": 42
+          }
+        },
+        "buyer_80_inf": {
+          "rows": 1133,
+          "fell_more_than_5pct_pct": 0.176522506619594,
+          "negative_after_52w_pct": 3.3539276257722856,
+          "median_further_fall_pct": 0.0,
+          "median_further_rise_pct": 11.144690715096766,
+          "rows_by_year": {
+            "2009": 1,
+            "2010": 46,
+            "2011": 206,
+            "2012": 16,
+            "2014": 6,
+            "2015": 11,
+            "2018": 39,
+            "2019": 1,
+            "2020": 148,
+            "2021": 634,
+            "2022": 14,
+            "2025": 11
+          }
+        }
+      },
+      "regions_now": 22,
+      "regions_now_buyer_below_45": 22
+    }
+  }
+}
