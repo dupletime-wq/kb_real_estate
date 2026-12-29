@@ -129,10 +129,12 @@ def test_the_precomputed_screen_shows_every_chart_without_training(built, monkey
     at = AppTest.from_function(script, default_timeout=120).run()
     assert not at.exception and not [e for e in at.error if "불러오지 못했습니다" in e.value]
     assert [t.label for t in at.tabs] == ["예측", "예측 근거", "검증", "지역 순위", "기술지표"]
-    assert len(at.get("plotly_chart")) >= 4
+    assert len(at.get("plotly_chart")) >= 8  # moving averages / MACD, bands, state timeline, ranking, comparison, forecast, by horizon, ...
+    assert any("이동평균" in s.value and "MACD" in s.value for s in at.subheader)
     at.selectbox(key="pre_group").set_value("경기도").run()
     at.selectbox(key="pre_region").set_value("수원시").run()
     at.selectbox(key="pre_horizon").set_value(104).run()
     assert not at.exception and "수원시 매매지수 예측 결과" in [s.value for s in at.subheader]
     at.selectbox(key="pre_target").set_value("전세지수").run()
     assert not at.exception and "수원시 전세지수 예측 결과" in [s.value for s in at.subheader]
+    assert "수원시 전세지수 차트 · 이동평균 · MACD · TRIX · RSI" in [s.value for s in at.subheader]
